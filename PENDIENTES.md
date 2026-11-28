@@ -10,19 +10,13 @@ La prioridad de esta lista ordena el backlog; la cola ordena qué se propone hac
 
 **Aplazados en la cola actual (20/11/2026):**
 
-- Crear folletos de Teclab con CTA al frente y lista de carreras al dorso (pendiente 8): bajado al final de la cola.
-- Crear un folleto de carreras relevantes de Teclab (pendiente 9): bajado al final de la cola.
 - Cargar Diseño y Desarrollo de IA y Comunicación Digital (pendiente 1): **Diseño y Desarrollo de IA cargado el 20/11/2026** (id 251, con el alta de Administración de Negocios Digitales Financieros, id 252) tras confirmarlo el asesor; sigue pendiente Comunicación Digital, esperar a que Teclab la publique. Quedan sin precio y sin resolución las dos del 20/11.
 
-**Reservados para Claude Code (20/11/2026, revisado el 22/11/2026):** los pendientes 8, 9 y 14 se dejan (el 5 se cerró el 27/11/2026) para cuando el usuario tenga Claude; no se abordan desde OpenCode. Siguen en su nivel de prioridad original.
+**Reservados para Claude Code (20/11/2026, revisado el 22/11/2026):** el pendiente 14 se deja (el 5 se cerró el 27/11/2026, y el 8 y el 9 el 28/11/2026) para cuando el usuario tenga Claude; no se abordan desde OpenCode. Siguen en su nivel de prioridad original.
 
 ## Alta
 
 Las altas de Teclab van primero; después las demás.
-
-8. **Crear folletos con CTA al frente y lista de carreras al dorso, empezando por Teclab** (41a).
-
-9. **Crear un folleto de carreras relevantes de Teclab** (52a).
 
 14. **Identidad Argentina: formulario y carpeta propia** (53; footer y modales rehechos el 26/11/2026). La Academia ya vive en `topykly.com` con el Worker `cau-identidad-20261126`; quedan pendientes el formulario, y separar todo Identidad en una carpeta propia del escritorio, fuera de `proyecto-cau`, para no mezclarlo con Siglo 21. No crear `/identidad` en este repo. [Detalle](odd/tasks/identidad-pendientes.md).
 
@@ -133,6 +127,8 @@ Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 - **Mirar las fichas de `siglo21online.com.ar` para sumar ideas a las páginas de carreras** (6.3; descartada el 22/11/2026 a pedido del usuario): se retira sin incorporar ideas de ese sitio a las fichas. No confundir con la revisión de las fichas de Teclab contra `siglo21online.com.ar/teclab` (pendiente 11), cerrada el 21/11/2026 con el diferimiento del CSS del formulario.
 
 ## Cerradas el 28/11/2026
+
+- **Folleto de Teclab con CTA al frente y carreras al dorso** (8, 41a) **y folleto de carreras relevantes de Teclab** (9, 52a): cerradas con una sola pieza, aprobada por el usuario el 28/11/2026. A5 de doble faz para imprenta (PDF vectorial con Poppins incrustada, PDF en imagen a 300 ppp y PNG con 3 mm de sangrado), más el frente y el dorso para WhatsApp y el frente en 4:5 para Instagram. El dorso agrupa la oferta (las 27 activas en D1, con Fintech sumada el 28/11) en Negocios y Gestión y Tecnología. Finales, fuente y `ficha.md` en `contenidos/teclab/aprobados/generales/` (la fuente, en `impresion/2026-11-27-folleto-cta-carreras/`); desde esa carpeta los comandos de la ficha reproducen los finales idénticos píxel a píxel. Queda del lado del usuario escanear el QR sobre una prueba impresa. La versión para Siglo 21 (51) sigue casi descartada.
 
 - **Mejorar los modales de Teclab** (4) **y el frontend de los `/slugs` de carreras de Teclab** (4b): cerradas por decisión del usuario el 28/11/2026, que no quiere más cambios en las fichas ni en el modal de Teclab salvo que los indique. Lo entregado: enlace al test vocacional en las fichas de tecnicaturas (`b9f7e29`), portada del modal sin desborde al redimensionar (`5edaace`) y accesibilidad del carrusel y de los formularios (`d6f32ad`). Los hallazgos del relevamiento —plan largo en celular, dos formularios seguidos, perfil y competencias después de pedir los datos— quedan como registro, no como tarea. Sólo sigue del lado del usuario pedir la indexación de `/teclab/test-vocacional` en Search Console. [Detalle](docs/historial-pendientes.md#fichas-y-modales-de-teclab-28112026).
 
