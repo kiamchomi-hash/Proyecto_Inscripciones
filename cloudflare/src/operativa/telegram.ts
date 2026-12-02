@@ -7,7 +7,7 @@
  */
 export const TEMAS_TELEGRAM = [
   'leads_siglo21', 'leads_teclab', 'leads_identidad', 'clases',
-  'clics', 'formularios', 'resumen', 'sistema', 'recordatorios', 'automatico',
+  'clics', 'clics_teclab', 'formularios', 'resumen', 'sistema', 'recordatorios', 'automatico',
 ] as const;
 
 export type TemaTelegram = typeof TEMAS_TELEGRAM[number];

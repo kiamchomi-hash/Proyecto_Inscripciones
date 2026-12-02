@@ -15,7 +15,8 @@ para el webhook de Cloudflare Notifications; `TELEGRAM_BOT_TOKEN` y
 Lugano Alertas», y `TELEGRAM_TEMAS` (var) con el hilo de cada tema del grupo:
 leads_siglo21, leads_teclab, leads_identidad (consultas y preinscripciones de
 cada casa, según la columna `casa`), clases (solicitudes de clase y preguntas
-frecuentes), clics, formularios, resumen, sistema, recordatorios y automatico. La
+frecuentes), clics, clics_teclab (clics a WhatsApp desde `/teclab` o desde la
+ficha de una carrera de Teclab; los modales de la home cuentan como `/`), formularios, resumen, sistema, recordatorios y automatico. La
 misma var la leen las herramientas de la máquina de casa
 (`herramientas/telegram-temas.mjs`); un tema sin hilo, o borrado, cae en el
 General; `CF_ANALYTICS_TOKEN` con `CF_ACCOUNT_TAG` y

@@ -15,7 +15,7 @@
     "PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAFncCnVXxSdGTsIO",
     "CF_ACCOUNT_TAG": "e4854090127ccb31fb50321d83411613",
     "CF_RUM_SITE_TAG": "0805b5ef8ecd4fa9ab53256033ac75de",
-    "TELEGRAM_TEMAS": { "leads_siglo21": 3, "leads_teclab": 18, "leads_identidad": 19, "clases": 20, "clics": 4, "formularios": 5, "resumen": 6, "sistema": 7, "recordatorios": 8, "automatico": 9 }
+    "TELEGRAM_TEMAS": { "leads_siglo21": 3, "leads_teclab": 18, "leads_identidad": 19, "clases": 20, "clics": 4, "clics_teclab": 21, "formularios": 5, "resumen": 6, "sistema": 7, "recordatorios": 8, "automatico": 9 }
   },
   "assets": {
     "directory": "../dist/client",

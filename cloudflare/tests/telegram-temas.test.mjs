@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registrarAlias } from './helpers/alias.mjs';
-import { crearD1 } from './helpers/d1.mjs';
+import { crearD1, insertarCarrera } from './helpers/d1.mjs';
 import { insertarConsulta } from './helpers/consultas.mjs';
 
 // Temas del grupo de avisos. `buscar` simulado: nada sale a la red.
@@ -12,6 +12,8 @@ const {
   TEMAS_TELEGRAM, idsDeTemas, enviarTelegramSeguro, enviarTelegramDirecto,
 } = await import('../src/operativa/telegram.ts');
 const { crearTransportes } = await import('../src/operativa/transportes.ts');
+const { esPaginaTeclab } = await import('../src/api/alertas-analytics.ts');
+const { carreraToSlug } = await import('../../components/index/types.ts');
 const { hiloDelTema } = await import('../../herramientas/telegram-temas.mjs');
 
 function espia(responder = () => new Response('{}', { status: 200 })) {
@@ -77,4 +79,20 @@ test('temas: cada lead va al tema de su casa, y sin casa al de Siglo 21', async 
     assert.equal(await transportes.telegram({ tipo: 'aviso-lead', fuente: 'consulta', id }), 'enviado');
   }
   assert.deepEqual(cuerpos.map(c => c.message_thread_id), [10, 11, 3, 3]);
+});
+
+test('temas: los clics de páginas de Teclab se separan del resto', async t => {
+  const { db } = await crearD1(t);
+  await insertarCarrera(db, 1, { nombre: 'Tecnicatura sintética', nivel: 'Teclab - Tecnología' });
+  await insertarCarrera(db, 2, { nombre: 'Licenciatura sintética', nivel: 'Pregrado' });
+  const teclab = carreraToSlug({ nombre: 'Tecnicatura sintética', nivel: 'Teclab - Tecnología' });
+  const siglo = carreraToSlug({ nombre: 'Licenciatura sintética', nivel: 'Pregrado' });
+  assert.equal(await esPaginaTeclab(db, '/teclab'), true);
+  assert.equal(await esPaginaTeclab(db, '/teclab/test-vocacional'), true);
+  assert.equal(await esPaginaTeclab(db, `/carreras/${teclab}`), true);
+  assert.equal(await esPaginaTeclab(db, `/carreras/${siglo}`), false);
+  assert.equal(await esPaginaTeclab(db, '/faq'), false);
+  assert.equal(await esPaginaTeclab(db, '/'), false);
+  assert.equal(await esPaginaTeclab(db, '/teclabx'), false);
+  assert.equal(await esPaginaTeclab(db, '/carreras/no-existe'), false);
 });

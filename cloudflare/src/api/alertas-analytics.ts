@@ -3,6 +3,8 @@ import { registrarSalidaCalendario } from '../datos/calendario.ts';
 import { registrarEventoVocacional } from '../datos/vocacional-embudo.ts';
 import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
+import { carrerasPublicas, carreraPorSlug } from '../datos/carreras.ts';
+import { esCursoTeclab, esTeclab } from '../../../components/index/teclab.ts';
 import { ipConfiable } from './ip.ts';
 
 /**
@@ -41,8 +43,27 @@ function enteroSeguro(valor: unknown, max = 99): number | null {
     : null;
 }
 
-/** Los clics van a su tema y todo lo de formularios al suyo. */
-export type AlertaPreparada = { texto: string; maximo: number; tema: 'clics' | 'formularios' };
+/** Los clics van a su tema (los de Teclab, aparte) y todo lo de formularios al suyo. */
+export type AlertaPreparada = { texto: string; maximo: number; tema: 'clics' | 'clics_teclab' | 'formularios' };
+
+/**
+ * ¿El clic salió de una página de Teclab? Las de `/teclab` lo dicen en la ruta;
+ * las fichas comparten `/carreras/<slug>` con Siglo 21 y se resuelven contra la
+ * base. Los modales de la home reportan `/` y quedan con el resto. Ante
+ * cualquier falla de la lectura, el clic va al tema general: el aviso no se
+ * pierde por esto.
+ */
+export async function esPaginaTeclab(db: D1Database, origen: string): Promise<boolean> {
+  if (origen === '/teclab' || origen.startsWith('/teclab/')) return true;
+  const ficha = /^\/carreras\/([^/?#]+)\/?$/.exec(origen);
+  if (!ficha) return false;
+  try {
+    const carrera = carreraPorSlug(await carrerasPublicas(db), decodeURIComponent(ficha[1]));
+    return Boolean(carrera && (esTeclab(carrera) || esCursoTeclab(carrera)));
+  } catch {
+    return false;
+  }
+}
 
 /** Devuelve `null` para cualquier combinación que no esté en la allowlist. */
 export function prepararAlerta(evento: string, datos: Record<string, unknown>): AlertaPreparada | null {
@@ -176,7 +197,10 @@ export async function manejarAlertaAnalytics(
     if (!permitido) return respuesta({ ok: true, skipped: true });
 
     if (!entorno.telegram) return respuesta({ ok: false }, 502);
-    const enviado = await entorno.telegram(alerta.texto, alerta.tema);
+    const tema = evento === 'whatsapp' && await esPaginaTeclab(db, textoSeguro(cuerpo.datos.origen, 200))
+      ? 'clics_teclab'
+      : alerta.tema;
+    const enviado = await entorno.telegram(alerta.texto, tema);
     return respuesta({ ok: enviado }, enviado ? 200 : 502);
   } catch (error) {
     console.error('[alertas-analytics]', {
