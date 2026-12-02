@@ -17,6 +17,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
+import { mandarAlTema } from './telegram-temas.mjs';
+
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const LOGS = path.join(RAIZ, 'herramientas', 'vigilancia-logs');
 const ESTADO = path.join(LOGS, 'estado.json');
@@ -324,14 +326,9 @@ async function avisarTelegram(clave, veredicto, cambio) {
       ].join('\n');
 
   try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      // Sin parse_mode a proposito: el resumen es la cola de un log y trae
-      // guiones bajos, asteriscos y corchetes que romperian el Markdown.
-      body: JSON.stringify({ chat_id: chat, text: texto, disable_web_page_preview: true }),
-      signal: AbortSignal.timeout(15000),
-    });
+    // Sin parse_mode a proposito: el resumen es la cola de un log y trae
+    // guiones bajos, asteriscos y corchetes que romperian el Markdown.
+    const r = await mandarAlTema({ token, chat, texto, tema: 'sistema' });
     if (!r.ok) {
       console.log(`Telegram respondio ${r.status}. El aviso quedo en el escritorio.`);
     }

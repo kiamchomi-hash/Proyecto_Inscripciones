@@ -41,7 +41,8 @@ function enteroSeguro(valor: unknown, max = 99): number | null {
     : null;
 }
 
-export type AlertaPreparada = { texto: string; maximo: number };
+/** Los clics van a su tema y todo lo de formularios al suyo. */
+export type AlertaPreparada = { texto: string; maximo: number; tema: 'clics' | 'formularios' };
 
 /** Devuelve `null` para cualquier combinación que no esté en la allowlist. */
 export function prepararAlerta(evento: string, datos: Record<string, unknown>): AlertaPreparada | null {
@@ -50,12 +51,12 @@ export function prepararAlerta(evento: string, datos: Record<string, unknown>): 
 
   if (evento === 'whatsapp') {
     if (!origen.startsWith('/')) return null;
-    return { texto: ['Clic a WhatsApp', `Página: ${origen}`].join('\n'), maximo: 5 };
+    return { texto: ['Clic a WhatsApp', `Página: ${origen}`].join('\n'), maximo: 5, tema: 'clics' };
   }
   if (evento === 'clase-whatsapp') {
     const materia = textoSeguro(datos.materia);
     if (!materia) return null;
-    return { texto: ['Clic a WhatsApp de clases', `Materia: ${materia}`].join('\n'), maximo: 5 };
+    return { texto: ['Clic a WhatsApp de clases', `Materia: ${materia}`].join('\n'), maximo: 5, tema: 'clics' };
   }
   if (evento === 'formulario-fallo') {
     const motivo = textoSeguro(datos.motivo);
@@ -63,6 +64,7 @@ export function prepararAlerta(evento: string, datos: Record<string, unknown>): 
     return {
       texto: ['Fallo técnico del formulario de contacto', `Origen: ${origen}`, `Tipo: ${motivo}`].join('\n'),
       maximo: 5,
+      tema: 'formularios',
     };
   }
   if (evento === 'formulario-intento') {
@@ -74,6 +76,7 @@ export function prepararAlerta(evento: string, datos: Record<string, unknown>): 
         'Intento de envío de formulario', `Origen: ${origen}`, `Modo: ${modo}`, `Resultado: ${resultado}`,
       ].join('\n'),
       maximo: 12,
+      tema: 'formularios',
     };
   }
   if (evento === 'formulario-abandonado') {
@@ -89,6 +92,7 @@ export function prepararAlerta(evento: string, datos: Record<string, unknown>): 
         `Último campo: ${ultimoCampo}`, `Motivo: ${motivo}`, `Campos completados: ${completados}`,
       ].join('\n'),
       maximo: 12,
+      tema: 'formularios',
     };
   }
   return null;
@@ -96,7 +100,7 @@ export function prepararAlerta(evento: string, datos: Record<string, unknown>): 
 
 export interface EntornoAlerta {
   /** Puede lanzar en error de red: el handler lo trata como el `catch` vigente. */
-  telegram?: (texto: string) => Promise<boolean>;
+  telegram?: (texto: string, tema: AlertaPreparada['tema']) => Promise<boolean>;
 }
 
 const respuesta = (cuerpo: Record<string, unknown>, status = 200) =>
@@ -172,7 +176,7 @@ export async function manejarAlertaAnalytics(
     if (!permitido) return respuesta({ ok: true, skipped: true });
 
     if (!entorno.telegram) return respuesta({ ok: false }, 502);
-    const enviado = await entorno.telegram(alerta.texto);
+    const enviado = await entorno.telegram(alerta.texto, alerta.tema);
     return respuesta({ ok: enviado }, enviado ? 200 : 502);
   } catch (error) {
     console.error('[alertas-analytics]', {

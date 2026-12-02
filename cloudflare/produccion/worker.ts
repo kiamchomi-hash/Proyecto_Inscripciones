@@ -1,7 +1,7 @@
 import aplicacion from '../dist/server/entry.mjs';
 import { manejarColaProduccion, manejarProgramado } from '../src/operativa/produccion.ts';
 import { resolverDb } from '../src/datos/binding.ts';
-import { enviarTelegramSeguro } from '../src/operativa/telegram.ts';
+import { enviarTelegramSeguro, idsDeTemas } from '../src/operativa/telegram.ts';
 import { crearTransportes, type CorreoBinding } from '../src/operativa/transportes.ts';
 import { usuariosActivos } from '../src/operativa/analytics.ts';
 import {
@@ -115,14 +115,14 @@ export default {
     // del módulo no está disponible y la base llegaba nula.
     const entorno = crudo as unknown as {
       DB?: D1Database; APP_STAGE?: string; DB_STAGE?: string; DB_NAME?: string;
-      CRON_SECRET?: string; TELEGRAM_BOT_TOKEN?: string; TELEGRAM_CHAT_ID?: string;
+      CRON_SECRET?: string; TELEGRAM_BOT_TOKEN?: string; TELEGRAM_CHAT_ID?: string; TELEGRAM_TEMAS?: unknown;
       EMAIL?: CorreoBinding;
       CF_ANALYTICS_TOKEN?: string; CF_ACCOUNT_TAG?: string; CF_RUM_SITE_TAG?: string;
     };
     const db = resolverDb(entorno);
     const buscar = (url: string, init: RequestInit) => fetch(url, init);
     const telegramConfig = entorno.TELEGRAM_BOT_TOKEN && entorno.TELEGRAM_CHAT_ID
-      ? { token: entorno.TELEGRAM_BOT_TOKEN, chatId: entorno.TELEGRAM_CHAT_ID }
+      ? { token: entorno.TELEGRAM_BOT_TOKEN, chatId: entorno.TELEGRAM_CHAT_ID, temas: idsDeTemas(entorno.TELEGRAM_TEMAS) }
       : undefined;
     // El correo sale por el binding; no hay clave que custodiar ni rotar.
     await manejarProgramado(evento.cron, {
@@ -132,7 +132,7 @@ export default {
       buscar,
       telegramConfig,
       correo: entorno.EMAIL,
-      telegram: (texto, timeoutMs) => enviarTelegramSeguro(telegramConfig, buscar, texto, timeoutMs),
+      telegram: (texto, timeoutMs, tema) => enviarTelegramSeguro(telegramConfig, buscar, texto, timeoutMs, tema),
       mail: entorno.EMAIL
         ? crearTransportes({ email: entorno.EMAIL }, buscar, db!).mail
         : undefined,

@@ -5,7 +5,7 @@ import { verificarTurnstile } from './turnstile.ts';
 import type { ProductorCola } from '../operativa/colas.ts';
 import { crearTransporteMail, type Buscar, type CorreoBinding } from '../operativa/transportes.ts';
 import {
-  enviarTelegramDirecto, enviarTelegramSeguro, type ConfigTelegram,
+  enviarTelegramDirecto, enviarTelegramSeguro, idsDeTemas, type ConfigTelegram, type TemaTelegram,
 } from '../operativa/telegram.ts';
 
 // Puente con el runtime del Worker. Sólo los adaptadores de `src/pages/api/` lo
@@ -30,6 +30,8 @@ type EntornoRuntime = {
   CORREO_PRUEBA_DESTINO?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  /** Hilo de cada tema del grupo; variable pública, no secreto. */
+  TELEGRAM_TEMAS?: unknown;
   ALERTA_CLOUDFLARE_SECRETO?: string;
 };
 
@@ -55,11 +57,11 @@ export const secretoAlertaCloudflare = (): string | undefined => runtime.ALERTA_
 
 export const secretoRevalidar = (): string | undefined => runtime.REVALIDATE_SECRET;
 
-/** Sólo el par token/chat; jamás el entorno completo. */
+/** Sólo token, chat y temas; jamás el entorno completo. */
 export const configTelegram = (): ConfigTelegram | undefined => {
   const token = runtime.TELEGRAM_BOT_TOKEN;
   const chatId = runtime.TELEGRAM_CHAT_ID;
-  return token && chatId ? { token, chatId } : undefined;
+  return token && chatId ? { token, chatId, temas: idsDeTemas(runtime.TELEGRAM_TEMAS) } : undefined;
 };
 
 export const buscarRed: Buscar = (url, init) => fetch(url, init);
@@ -79,11 +81,11 @@ export const secretoCorreoPrueba = (): string | undefined => runtime.CORREO_PRUE
 
 export const destinoCorreoPrueba = (): string | undefined => runtime.CORREO_PRUEBA_DESTINO;
 
-export const telegramCron = (texto: string, timeoutMs?: number) =>
-  enviarTelegramSeguro(configTelegram(), buscarRed, texto, timeoutMs);
+export const telegramCron = (texto: string, timeoutMs: number | undefined, tema: TemaTelegram) =>
+  enviarTelegramSeguro(configTelegram(), buscarRed, texto, timeoutMs, tema);
 
-export const telegramAlerta = (texto: string) =>
-  enviarTelegramDirecto(configTelegram(), buscarRed, texto);
+export const telegramAlerta = (texto: string, tema: TemaTelegram) =>
+  enviarTelegramDirecto(configTelegram(), buscarRed, texto, undefined, tema);
 
 /**
  * Configuración de la API de formularios. Falla cerrado: sin

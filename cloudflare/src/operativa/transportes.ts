@@ -8,6 +8,7 @@ import {
   type PedidoLeadSede, type PedidoMail, type PedidoTelegram,
   type ResultadoTransporte, type Transportes,
 } from './consumidores.ts';
+import { postearTelegram, type ConfigTelegram } from './telegram.ts';
 
 // Adaptadores de los proveedores externos. Este módulo no lee variables de
 // entorno ni llama a `fetch` por su cuenta: recibe la configuración y el
@@ -45,7 +46,7 @@ export interface CorreoBinding {
 }
 
 export interface ConfigEnvios {
-  telegram?: { token: string; chatId: string };
+  telegram?: ConfigTelegram;
   /** Correo por el binding de Cloudflare: no hay clave que custodiar. */
   email?: CorreoBinding;
   /** La URL viaja en el pedido, armada desde `casas.ts`; acá sólo se habilita. */
@@ -96,22 +97,28 @@ async function textoTelegram(db: D1Database, pedido: PedidoTelegram): Promise<{ 
   return { texto: buildConsultaMessage(consulta, { inscripcionRapida: pedido.origen === 'inscripcion-rapida' }), markdown: true };
 }
 
-/** Telegram: `sendMessage` con `parse_mode` Markdown, como la Edge Function. */
+/**
+ * Telegram: `sendMessage` con `parse_mode` Markdown, como la Edge Function, en
+ * el tema de leads. Misma regla de ambigüedad que `enviar`.
+ */
 function transportarTelegram(
   db: D1Database, config: ConfigEnvios, buscar: Buscar,
 ): NonNullable<Transportes['telegram']> {
   return async (pedido: PedidoTelegram) => {
-    if (!config.telegram?.token || !config.telegram.chatId) return 'sin-configurar';
+    const telegram = config.telegram;
+    if (!telegram?.token || !telegram.chatId) return 'sin-configurar';
     const { texto, markdown } = await textoTelegram(db, pedido);
-    return enviar(buscar, `https://api.telegram.org/bot${config.telegram.token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: config.telegram.chatId,
+    let respuesta: Response;
+    try {
+      respuesta = await postearTelegram(telegram, buscar, {
         text: texto,
         ...(markdown ? { parse_mode: 'Markdown' } : {}),
-      }),
-    }, TIMEOUT_TELEGRAM_MS);
+      }, TIMEOUT_TELEGRAM_MS, 'leads');
+    } catch (error) {
+      throw new ErrorAmbiguo(error instanceof Error ? error.name : 'red');
+    }
+    if (!respuesta.ok) throw new ErrorRechazo(codigoHttp(respuesta));
+    return 'enviado';
   };
 }
 

@@ -11,7 +11,12 @@ captcha; `CRON_SECRET` para `/api/vigilancia`, `/api/newsletter` y
 `/api/recordatorio-teclab`; `REVALIDATE_SECRET` para `/api/revalidar` (sin él
 responde 503, y hoy no lo dispara ningún trigger); `ALERTA_CLOUDFLARE_SECRETO`
 para el webhook de Cloudflare Notifications; `TELEGRAM_BOT_TOKEN` y
-`TELEGRAM_CHAT_ID` para los avisos; `CF_ANALYTICS_TOKEN` con `CF_ACCOUNT_TAG` y
+`TELEGRAM_CHAT_ID` (secretos) para los avisos, que van al grupo «Cau Villa
+Lugano Alertas», y `TELEGRAM_TEMAS` (var) con el hilo de cada tema del grupo:
+leads, clics, formularios, resumen, sistema, recordatorios y automatico. La
+misma var la leen las herramientas de la máquina de casa
+(`herramientas/telegram-temas.mjs`); un tema sin hilo, o borrado, cae en el
+General; `CF_ANALYTICS_TOKEN` con `CF_ACCOUNT_TAG` y
 `CF_RUM_SITE_TAG` para las visitas; y `CORREO_PRUEBA_SECRETO` /
 `CORREO_PRUEBA_DESTINO` para `/api/correo-prueba`, que sólo manda a una casilla.
 `DB`, `EFECTOS` y `EMAIL` son bindings, no variables: D1, la cola y el envío de

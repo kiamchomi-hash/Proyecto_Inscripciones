@@ -6,7 +6,7 @@ export const prerender = false;
 
 export const GET: APIRoute = ({ request }) => manejarRecordatorioPlanesTeclab(request, {
   secretoCron: secretoCron(),
-  telegram: texto => telegramCron(texto),
+  telegram: texto => telegramCron(texto, undefined, 'recordatorios'),
 });
 
 export const ALL: APIRoute = () => new Response(

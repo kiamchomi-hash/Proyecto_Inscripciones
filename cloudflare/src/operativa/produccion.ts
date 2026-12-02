@@ -9,6 +9,7 @@ import { avisarIndexNow } from '../../../lib/indexnow.ts';
 import { enviarDigest } from './digest.ts';
 import { manejarRecordatorioPlanesTeclab } from '../api/recordatorio-planes-teclab.ts';
 import { manejarRecordatorioPlanesSiglo21 } from '../api/recordatorio-planes-siglo21.ts';
+import { idsDeTemas, type ConfigTelegram, type TemaTelegram } from './telegram.ts';
 
 /**
  * Operativa de producción: consumo de la cola y barrido del outbox.
@@ -25,6 +26,8 @@ export interface EntornoProduccion {
   EFECTOS?: ProductorCola;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  /** Hilo de cada tema del grupo de avisos (variable pública). */
+  TELEGRAM_TEMAS?: unknown;
   /** Binding `send_email` de Cloudflare. Si está, manda por acá y no hay clave. */
   EMAIL?: CorreoBinding;
   HUBSPOT_HABILITADO?: string;
@@ -36,7 +39,12 @@ export const COLA_EFECTOS = 'cau-efectos';
 export function configEnvios(entorno: EntornoProduccion): ConfigEnvios {
   const config: ConfigEnvios = {};
   if (entorno.TELEGRAM_BOT_TOKEN && entorno.TELEGRAM_CHAT_ID) {
-    config.telegram = { token: entorno.TELEGRAM_BOT_TOKEN, chatId: entorno.TELEGRAM_CHAT_ID };
+    const temas = idsDeTemas(entorno.TELEGRAM_TEMAS);
+    config.telegram = {
+      token: entorno.TELEGRAM_BOT_TOKEN,
+      chatId: entorno.TELEGRAM_CHAT_ID,
+      ...(Object.keys(temas).length > 0 ? { temas } : {}),
+    };
   }
   if (entorno.EMAIL) config.email = entorno.EMAIL;
   if (entorno.HUBSPOT_HABILITADO === 'si') config.hubspot = { habilitado: true };
@@ -105,15 +113,27 @@ export const CRONES = {
 
 export type NombreCron = keyof typeof CRONES;
 
+/** El tema del grupo de Telegram donde avisa cada programado. */
+const TEMA_DEL_CRON: Record<NombreCron, TemaTelegram> = {
+  efectos: 'leads',
+  vigilancia: 'sistema',
+  indexnow: 'sistema',
+  newsletter: 'sistema',
+  recordatorio: 'recordatorios',
+  digest: 'resumen',
+  recordatorioPlanesMarzoAgosto: 'recordatorios',
+  recordatorioPlanesDiciembre: 'recordatorios',
+};
+
 export interface ContextoProgramado {
   db: D1Database | null;
   secretoCron?: string;
   origen: string;
   buscar: Buscar;
-  telegram?: (texto: string, timeoutMs?: number) => Promise<string>;
+  telegram?: (texto: string, timeoutMs?: number, tema?: TemaTelegram) => Promise<string>;
   mail?: EntornoNewsletter['mail'];
   usuariosActivos?: (fecha: string) => Promise<number>;
-  telegramConfig?: { token: string; chatId: string };
+  telegramConfig?: ConfigTelegram;
   /** Binding de correo; si viene, el barrido manda por acá. */
   correo?: CorreoBinding;
 }
@@ -127,6 +147,11 @@ export async function manejarProgramado(
 ): Promise<{ tarea: NombreCron; status: number; cuerpo: unknown }> {
   const tarea = tareaDe(expresion);
   if (!tarea) throw new Error('Cron no autorizado');
+  // Los handlers no saben de temas: el aviso de cada tarea sale en el suyo.
+  const avisar = contexto.telegram;
+  const telegram = avisar
+    ? (texto: string, timeoutMs?: number) => avisar(texto, timeoutMs, TEMA_DEL_CRON[tarea])
+    : undefined;
 
   // Cada aviso institucional se atiende en su propia ruta: el `Request` que
   // reciben los handlers lleva la misma credencial, nunca otra.
@@ -158,10 +183,10 @@ export async function manejarProgramado(
 
   if (tarea === 'digest') {
     if (!contexto.db) throw new Error('Digest sin base');
-    if (!contexto.telegram) throw new Error('Digest sin canal');
+    if (!telegram) throw new Error('Digest sin canal');
     const resultado = await enviarDigest({
       db: contexto.db,
-      telegram: (texto) => contexto.telegram!(texto),
+      telegram: (texto) => telegram!(texto),
       usuariosActivos: contexto.usuariosActivos,
     });
     return { tarea, status: resultado.enviados > 0 ? 200 : 503, cuerpo: resultado };
@@ -175,7 +200,7 @@ export async function manejarProgramado(
     const resultados = await Promise.allSettled(recordatorios.map(async ([institucion, ruta, manejar]) => {
       const respuesta = await manejar(pedido(ruta), {
         secretoCron: contexto.secretoCron,
-        telegram: contexto.telegram,
+        telegram,
       });
       return {
         institucion,
@@ -197,14 +222,14 @@ export async function manejarProgramado(
     ? await manejarVigilancia(request, {
       secretoCron: contexto.secretoCron,
       buscar: contexto.buscar,
-      telegram: contexto.telegram,
+      telegram,
       // Sin el lector, la corrida del cron informaría «sin lector» cada 6 horas
       // en vez de revisar los precios.
       ...(contexto.db ? { precios: lectorDePrecios(contexto.db) } : {}),
     })
     : tarea === 'newsletter'
       ? await manejarNewsletter(request, contexto.db, { secretoCron: contexto.secretoCron, mail: contexto.mail })
-      : await manejarRecordatorio(request, contexto.db, { secretoCron: contexto.secretoCron, telegram: contexto.telegram });
+      : await manejarRecordatorio(request, contexto.db, { secretoCron: contexto.secretoCron, telegram });
 
   const cuerpo = await respuesta.json().catch(() => null);
   return { tarea, status: respuesta.status, cuerpo };

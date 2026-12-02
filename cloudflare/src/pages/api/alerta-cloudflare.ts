@@ -5,7 +5,7 @@ import { bindingDb, secretoAlertaCloudflare, telegramAlerta } from '../../api/ru
 export const prerender = false;
 
 export const POST: APIRoute = ({ request }) => manejarAlertaCloudflare(request, bindingDb(), {
-  telegram: telegramAlerta,
+  telegram: texto => telegramAlerta(texto, 'sistema'),
   secreto: secretoAlertaCloudflare(),
 });
 

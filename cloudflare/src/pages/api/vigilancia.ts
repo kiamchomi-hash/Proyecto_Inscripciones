@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ request }) => {
   return manejarVigilancia(request, {
     secretoCron: secretoCron(),
     buscar: buscarRed,
-    telegram: (texto, timeoutMs) => telegramCron(texto, timeoutMs),
+    telegram: (texto, timeoutMs) => telegramCron(texto, timeoutMs, 'sistema'),
     ...(db ? { precios: lectorDePrecios(db) } : {}),
   });
 };
