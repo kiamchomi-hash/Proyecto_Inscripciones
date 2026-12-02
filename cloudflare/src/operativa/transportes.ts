@@ -8,7 +8,7 @@ import {
   type PedidoLeadSede, type PedidoMail, type PedidoTelegram,
   type ResultadoTransporte, type Transportes,
 } from './consumidores.ts';
-import { postearTelegram, type ConfigTelegram } from './telegram.ts';
+import { postearTelegram, type ConfigTelegram, type TemaTelegram } from './telegram.ts';
 
 // Adaptadores de los proveedores externos. Este módulo no lee variables de
 // entorno ni llama a `fetch` por su cuenta: recibe la configuración y el
@@ -75,31 +75,45 @@ async function enviar(
   return 'enviado';
 }
 
+/** Cada casa tiene su tema; las filas sin `casa` (anteriores al 23/08/2026) son de Siglo 21. */
+const TEMA_DE_CASA: Record<string, TemaTelegram> = {
+  teclab: 'leads_teclab',
+  identidad: 'leads_identidad',
+};
+
 /** El texto del aviso con los constructores vigentes; nunca se escribe acá. */
-async function textoTelegram(db: D1Database, pedido: PedidoTelegram): Promise<{ texto: string; markdown: boolean }> {
+async function textoTelegram(
+  db: D1Database, pedido: PedidoTelegram,
+): Promise<{ texto: string; markdown: boolean; tema: TemaTelegram }> {
   if (pedido.fuente === 'faq') {
     const fila = await db.prepare('SELECT * FROM faq_preguntas WHERE id = ?1')
       .bind(Number(pedido.id)).first<Record<string, unknown>>();
     if (!fila) throw new ErrorRechazo('fila-inexistente');
-    return { texto: buildFaqMessage(fila), markdown: true };
+    return { texto: buildFaqMessage(fila), markdown: true, tema: 'clases' };
   }
   if (pedido.fuente === 'clase') {
     const fila = await db.prepare('SELECT * FROM solicitudes_clase WHERE id = ?1')
       .bind(String(pedido.id)).first<Record<string, unknown>>();
     if (!fila) throw new ErrorRechazo('fila-inexistente');
-    return { texto: buildSolicitudClaseMessage(fila), markdown: true };
+    return { texto: buildSolicitudClaseMessage(fila), markdown: true, tema: 'clases' };
   }
   const consulta = await db.prepare('SELECT * FROM consultas WHERE id = ?1')
     .bind(Number(pedido.id)).first<Record<string, unknown>>();
   if (!consulta) throw new ErrorRechazo('fila-inexistente');
   // Sin `precio-visto` ni el enriquecimiento del aviso de consulta: las dos
   // consultas del contrato vigente van a la base por el adaptador propio.
-  return { texto: buildConsultaMessage(consulta, { inscripcionRapida: pedido.origen === 'inscripcion-rapida' }), markdown: true };
+  return {
+    texto: buildConsultaMessage(consulta, { inscripcionRapida: pedido.origen === 'inscripcion-rapida' }),
+    markdown: true,
+    tema: typeof consulta.casa === 'string' && Object.hasOwn(TEMA_DE_CASA, consulta.casa)
+      ? TEMA_DE_CASA[consulta.casa]
+      : 'leads_siglo21',
+  };
 }
 
 /**
  * Telegram: `sendMessage` con `parse_mode` Markdown, como la Edge Function, en
- * el tema de leads. Misma regla de ambigüedad que `enviar`.
+ * el tema de su casa (o el de clases). Misma regla de ambigüedad que `enviar`.
  */
 function transportarTelegram(
   db: D1Database, config: ConfigEnvios, buscar: Buscar,
@@ -107,13 +121,13 @@ function transportarTelegram(
   return async (pedido: PedidoTelegram) => {
     const telegram = config.telegram;
     if (!telegram?.token || !telegram.chatId) return 'sin-configurar';
-    const { texto, markdown } = await textoTelegram(db, pedido);
+    const { texto, markdown, tema } = await textoTelegram(db, pedido);
     let respuesta: Response;
     try {
       respuesta = await postearTelegram(telegram, buscar, {
         text: texto,
         ...(markdown ? { parse_mode: 'Markdown' } : {}),
-      }, TIMEOUT_TELEGRAM_MS, 'leads');
+      }, TIMEOUT_TELEGRAM_MS, tema);
     } catch (error) {
       throw new ErrorAmbiguo(error instanceof Error ? error.name : 'red');
     }

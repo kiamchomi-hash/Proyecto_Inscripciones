@@ -13,7 +13,9 @@ responde 503, y hoy no lo dispara ningún trigger); `ALERTA_CLOUDFLARE_SECRETO`
 para el webhook de Cloudflare Notifications; `TELEGRAM_BOT_TOKEN` y
 `TELEGRAM_CHAT_ID` (secretos) para los avisos, que van al grupo «Cau Villa
 Lugano Alertas», y `TELEGRAM_TEMAS` (var) con el hilo de cada tema del grupo:
-leads, clics, formularios, resumen, sistema, recordatorios y automatico. La
+leads_siglo21, leads_teclab, leads_identidad (consultas y preinscripciones de
+cada casa, según la columna `casa`), clases (solicitudes de clase y preguntas
+frecuentes), clics, formularios, resumen, sistema, recordatorios y automatico. La
 misma var la leen las herramientas de la máquina de casa
 (`herramientas/telegram-temas.mjs`); un tema sin hilo, o borrado, cae en el
 General; `CF_ANALYTICS_TOKEN` con `CF_ACCOUNT_TAG` y

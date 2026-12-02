@@ -115,7 +115,8 @@ export type NombreCron = keyof typeof CRONES;
 
 /** El tema del grupo de Telegram donde avisa cada programado. */
 const TEMA_DEL_CRON: Record<NombreCron, TemaTelegram> = {
-  efectos: 'leads',
+  // El barrido no avisa por acá: cada lead elige su tema en `transportes.ts`.
+  efectos: 'sistema',
   vigilancia: 'sistema',
   indexnow: 'sistema',
   newsletter: 'sistema',

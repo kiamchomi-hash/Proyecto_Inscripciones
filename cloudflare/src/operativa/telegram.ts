@@ -6,7 +6,8 @@
  * al tema General: nunca se pierde un aviso por falta de configuración.
  */
 export const TEMAS_TELEGRAM = [
-  'leads', 'clics', 'formularios', 'resumen', 'sistema', 'recordatorios', 'automatico',
+  'leads_siglo21', 'leads_teclab', 'leads_identidad', 'clases',
+  'clics', 'formularios', 'resumen', 'sistema', 'recordatorios', 'automatico',
 ] as const;
 
 export type TemaTelegram = typeof TEMAS_TELEGRAM[number];

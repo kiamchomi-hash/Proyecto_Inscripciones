@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registrarAlias } from './helpers/alias.mjs';
+import { crearD1 } from './helpers/d1.mjs';
+import { insertarConsulta } from './helpers/consultas.mjs';
 
 // Temas del grupo de avisos. `buscar` simulado: nada sale a la red.
 
@@ -9,6 +11,7 @@ registrarAlias();
 const {
   TEMAS_TELEGRAM, idsDeTemas, enviarTelegramSeguro, enviarTelegramDirecto,
 } = await import('../src/operativa/telegram.ts');
+const { crearTransportes } = await import('../src/operativa/transportes.ts');
 const { hiloDelTema } = await import('../../herramientas/telegram-temas.mjs');
 
 function espia(responder = () => new Response('{}', { status: 200 })) {
@@ -20,10 +23,10 @@ function espia(responder = () => new Response('{}', { status: 200 })) {
   return { buscar, cuerpos };
 }
 
-const config = { token: 't', chatId: '-100', temas: { sistema: 7, leads: 3 } };
+const config = { token: 't', chatId: '-100', temas: { sistema: 7, leads_teclab: 10 } };
 
 test('temas: se aceptan objeto o texto JSON y se descarta lo inválido', () => {
-  assert.deepEqual(idsDeTemas({ leads: 3, clics: 1, resumen: 'x', otro: 9, sistema: 7.5 }), { leads: 3 });
+  assert.deepEqual(idsDeTemas({ leads_teclab: 10, clics: 1, resumen: 'x', otro: 9, sistema: 7.5 }), { leads_teclab: 10 });
   assert.deepEqual(idsDeTemas('{"resumen":6}'), { resumen: 6 });
   assert.deepEqual(idsDeTemas('no es json'), {});
   assert.deepEqual(idsDeTemas(undefined), {});
@@ -62,4 +65,16 @@ test('temas: wrangler.json declara un hilo para cada tema y las herramientas lo 
   const temas = idsDeTemas(vars.TELEGRAM_TEMAS);
   assert.deepEqual(Object.keys(temas).sort(), [...TEMAS_TELEGRAM].sort());
   for (const tema of TEMAS_TELEGRAM) assert.equal(hiloDelTema(tema), temas[tema]);
+});
+
+test('temas: cada lead va al tema de su casa, y sin casa al de Siglo 21', async t => {
+  const { db } = await crearD1(t);
+  const temas = { leads_siglo21: 3, leads_teclab: 10, leads_identidad: 11 };
+  const { buscar, cuerpos } = espia();
+  const transportes = crearTransportes({ telegram: { token: 't', chatId: '-100', temas } }, buscar, db);
+  for (const casa of ['teclab', 'identidad', 'siglo21', null]) {
+    const id = await insertarConsulta(db, { casa });
+    assert.equal(await transportes.telegram({ tipo: 'aviso-lead', fuente: 'consulta', id }), 'enviado');
+  }
+  assert.deepEqual(cuerpos.map(c => c.message_thread_id), [10, 11, 3, 3]);
 });
