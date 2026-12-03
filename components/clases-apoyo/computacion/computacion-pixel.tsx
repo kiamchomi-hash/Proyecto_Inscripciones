@@ -63,7 +63,7 @@ export default function ComputacionPixel({ materia, parrafos }: { materia: Mater
         <VolverAClases compacto />
         <h1 className="cp-h1">
           <Image src="/imagenes/clases-apoyo/computacion/computadora.svg" alt="" width={27} height={25} unoptimized className="cp-h1-icono" />
-          <strong><NombrePixel texto={materia.label} /></strong>
+          <strong><NombrePixel texto="Excel y computación" /></strong>
         </h1>
       </header>
 
@@ -80,8 +80,8 @@ export default function ComputacionPixel({ materia, parrafos }: { materia: Mater
         />
       </div>
 
-      <Herramientas />
-      <Programacion />
+      <Herramientas whatsapp={materia.whatsapp} slug={materia.slug} />
+      <Programacion whatsapp={materia.whatsapp} slug={materia.slug} />
 
       {/* Al cliente viaja sólo lo que la reserva usa, no la ficha entera. */}
       <ReservaClase

@@ -15,9 +15,23 @@ if (!ficha) return new Response(null, { status: 404 });
 const BASE_URL = 'https://www.siglo21sur.com';
 const url = `${BASE_URL}/clases-apoyo/${ficha.slug}`;
 const turnstile = configTurnstile(env as unknown as Record<string, unknown>);
+// Computación es la ficha que más se busca por herramienta y no por materia:
+// "clases de Excel" mueve más que "clases de computación". El título y la
+// descripción llevan Excel adelante; el resto de la oferta sigue adentro.
+const esComputacion = ficha.slug === 'computacion' && !ficha.en_construccion;
+const tituloPagina = esComputacion
+  ? 'Clases de Excel y computación en Villa Lugano | CAU Siglo 21'
+  : `Clases particulares de ${ficha.label} en Villa Lugano | CAU Siglo 21`;
+const descripcionPagina = esComputacion
+  ? 'Clases de Excel en Villa Lugano: básico, BUSCARV y funciones lógicas. También Word, correo, trámites, IA y programación. Presenciales e individuales.'
+  : `Clases particulares y apoyo escolar de ${ficha.label} en Villa Lugano: presenciales, individuales o en grupo reducido, con horario a convenir. Guaminí 4876.`;
 const serviceSchema = {
-  '@context': 'https://schema.org', '@type': 'Service', name: `Clases particulares de ${ficha.label}`,
-  serviceType: 'Clases de apoyo escolar', description: `Clases particulares de ${ficha.label} en Villa Lugano, presenciales.`, url,
+  '@context': 'https://schema.org', '@type': 'Service',
+  name: esComputacion ? 'Clases de Excel y computación' : `Clases particulares de ${ficha.label}`,
+  serviceType: 'Clases de apoyo escolar',
+  description: esComputacion
+    ? 'Clases de Excel (básico, BUSCARV y funciones lógicas) y computación en Villa Lugano, presenciales e individuales.'
+    : `Clases particulares de ${ficha.label} en Villa Lugano, presenciales.`, url,
   areaServed: { '@type': 'Place', name: 'Villa Lugano, Ciudad Autónoma de Buenos Aires' },
   provider: { '@id': ORGANIZACION_ID, name: 'CAU Villa Lugano - Universidad Siglo 21' },
 };
@@ -27,8 +41,8 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   { '@type': 'ListItem', position: 3, name: ficha.label, item: url },
 ] };
 ---
-<Sitio titulo={`Clases particulares de ${ficha.label} en Villa Lugano | CAU Siglo 21`}
-  descripcion={`Clases particulares y apoyo escolar de ${ficha.label} en Villa Lugano: presenciales, individuales o en grupo reducido, con horario a convenir. Guaminí 4876.`}
+<Sitio titulo={tituloPagina}
+  descripcion={descripcionPagina}
   canonical={url} ruta={`/clases-apoyo/${ficha.slug}`} robots={ficha.en_construccion ? 'noindex, follow' : undefined}>
   <main>
     <PaginaMateria ficha={ficha} otras={otras} turnstile={turnstile} client:load />

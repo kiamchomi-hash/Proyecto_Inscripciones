@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import BarraVentana from './barra-ventana';
+import { trackWhatsappClase } from '@/lib/analytics';
 
 /* Herramientas: una ventana pixel con la ficha de la herramienta
    elegida en la barra de inventario de abajo. Al elegir Claude aparece su
@@ -29,7 +30,7 @@ const HERRAMIENTAS: Herramienta[] = [
   { id: 'capcut', nombre: 'CapCut', logo: 'capcut', texto: 'Editar videos para redes: cortes, textos y música.' },
 ];
 
-export default function Herramientas() {
+export default function Herramientas({ whatsapp, slug }: { whatsapp: string; slug: string }) {
   const [elegida, setElegida] = useState<Herramienta>(HERRAMIENTAS[0]);
   const conMascota = elegida.id === 'claude';
 
@@ -88,11 +89,23 @@ export default function Herramientas() {
           </li>
         ))}
       </ul>
+
+      {/* Un botón por tema, con el mensaje ya escrito: el que viene por Excel
+          no tiene que explicar para qué escribe. */}
+      <a
+        href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola! Quiero clases de ${elegida.nombre}`)}`}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="hr-consultar"
+        onClick={() => trackWhatsappClase(slug)}
+      >
+        Consultar por {elegida.nombre}
+      </a>
     </section>
   );
 }
 
-export function Programacion() {
+export function Programacion({ whatsapp, slug }: { whatsapp: string; slug: string }) {
   const directorio = '/imagenes/clases-apoyo/computacion/programacion';
   const tecnologias = [
     { nombre: 'Python', logo: 'python', texto: 'Python para dar tus primeros pasos en programación y automatizar tareas.' },
@@ -148,6 +161,16 @@ export function Programacion() {
           </li>
         ))}
       </ul>
+
+      <a
+        href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola! Quiero clases de ${elegida.nombre}`)}`}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="hr-consultar"
+        onClick={() => trackWhatsappClase(slug)}
+      >
+        Consultar por {elegida.nombre}
+      </a>
     </section>
   );
 }
