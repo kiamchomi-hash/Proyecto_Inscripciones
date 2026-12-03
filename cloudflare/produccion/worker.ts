@@ -8,6 +8,7 @@ import {
   CANONICO, claveDeCache, copiaParaGuardar, normalizarParaCache, servirDesdeCopia,
 } from '../src/entrega/cache-borde.ts';
 import { servirAssetR2, versionarRespuestaHtml } from '../src/entrega/assets-r2.ts';
+import { RETIRADAS, destinoRetirada } from '../../lib/vigilancia-esperado.ts';
 
 /**
  * Entry de producción.
@@ -40,6 +41,15 @@ const cacheDeBorde = (globalThis as unknown as { caches?: { default: Cache } }).
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Las fichas de la Academia se resuelven antes que cualquier caché: una
+    // copia vieja guardada en el borde las volvía a servir desde el CAU. Va
+    // primero para que el 301 no dependa de la versión ni de la copia.
+    if (RETIRADAS.includes(url.pathname.replace(/\.md$/, ''))) {
+      return new Response(null, {
+        status: 301,
+        headers: { Location: destinoRetirada(url.pathname), 'Cache-Control': 'no-store' },
+      });
+    }
     const asset = await servirAssetR2(request, env.ASSETS_HISTORICOS, caches?.default, ctx);
     if (asset) return asset;
     const version = env.CF_VERSION_METADATA?.id;
