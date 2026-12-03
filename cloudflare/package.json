@@ -58,5 +58,8 @@
     "@types/react-dom": "19.2.3",
     "typescript": "5.9.3",
     "wrangler": "4.158.0"
+  },
+  "overrides": {
+    "ws": "8.23.1"
   }
 }
