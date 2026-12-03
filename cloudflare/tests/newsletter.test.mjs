@@ -6,6 +6,11 @@ import { join } from 'node:path';
 import { crearD1, insertarCarrera, insertarPrecio } from './helpers/d1.mjs';
 import { manejarNewsletter } from '../src/api/newsletter.ts';
 import { manejarRecordatorio } from '../src/api/recordatorio-teclab.ts';
+import { suscribirNewsletter } from '../src/datos/newsletter.ts';
+import { registrarAlias } from './helpers/alias.mjs';
+
+registrarAlias();
+const { manejarBaja } = await import('../src/api/newsletter-baja.ts');
 import { ErrorAmbiguo, ErrorRechazo } from '../src/operativa/consumidores.ts';
 
 // Sólo fixtures D1 y puertos dobles. No se llama a SMTP2GO ni a Telegram y
@@ -32,6 +37,40 @@ function pedir(headers = {}) {
 }
 
 const entorno = (mail, extra = {}) => ({ secretoCron: 'secreto-sintetico', mail, ahora: () => AHORA, ...extra });
+
+test('la baja rechaza un formulario por encima del tope antes de leerlo', async () => {
+  const cuerpo = 'id=' + 'x'.repeat(5000);
+  const r = await manejarBaja(new Request('https://local.test/api/newsletter/baja', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': String(cuerpo.length) },
+    body: cuerpo,
+  }), null);
+  assert.equal(r.status, 413);
+  assert.deepEqual(await r.json(), { error: 'Solicitud inválida' });
+});
+
+test('el alta rechaza un correo sin forma de correo, aunque venga de una fila vieja', async () => {
+  // `correo()` valida antes de tocar la base: alcanza con no pasarle una.
+  await assert.rejects(suscribirNewsletter(null, { email: 'sin-arroba', carrera: null }), /Mail inválido/);
+  await assert.rejects(suscribirNewsletter(null, { email: 'a@b', carrera: null }), /Mail inválido/);
+  await assert.rejects(suscribirNewsletter(null, { email: 'a@b.com\r\nBcc: x@y.com', carrera: null }), /Mail inválido/);
+});
+
+test('newsletter: una suscripción importada con correo inválido se saltea sin reclamar', async t => {
+  const { db } = await crearD1(t);
+  await carreraTeclab(db);
+  await suscripcion(db, { email: 'a@b.com\r\nBcc: x@example.invalid' });
+
+  let enviados = 0;
+  const r = await manejarNewsletter(
+    pedir({ authorization: 'Bearer secreto-sintetico' }), db,
+    entorno(async () => { enviados += 1; return 'enviado'; }),
+  );
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { candidatas: 1, enviados: 0, salteados: 1, fallidos: 0 });
+  assert.equal(enviados, 0);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM newsletter_envios').first('n'), 0);
+});
 
 async function estadoClaim(db, id = UUID_A) {
   return db.prepare('SELECT estado, ultimo_error, updated_at FROM newsletter_envios WHERE suscripcion_id = ?1')

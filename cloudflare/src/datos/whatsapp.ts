@@ -29,7 +29,11 @@ export const SQL_CLICK_WHATSAPP = `
  */
 export function normalizarOrigen(valor: unknown): string | null {
   if (typeof valor !== 'string') return null;
-  const sinQuery = valor.split('#')[0].split('?')[0].trim();
+  // El origen se imprime en `herramientas/leads.mjs`: un control de terminal
+  // guardado acá movería la salida de quien corre el informe.
+  const sinQuery = valor.split('#')[0].split('?')[0]
+    .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+    .trim();
   if (!sinQuery.startsWith('/')) return null;
   return sinQuery.slice(0, 120);
 }

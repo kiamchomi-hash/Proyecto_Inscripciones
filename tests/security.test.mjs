@@ -107,3 +107,13 @@ test('la consulta guarda de que casa y de que formulario vino', async () => {
   assert.equal(fila.casa, 'siglo21');
   assert.equal(fila.tipo_formulario, 'contacto');
 });
+
+test('la carrera y el tipo no guardan controles que muevan la terminal del informe', async () => {
+  const { filaConsulta } = await import('../cloudflare/src/api/filas.ts');
+  const fila = filaConsulta({
+    casa: 'siglo21', tipoFormulario: 'contacto', email: 'prueba@example.com',
+    carrera: 'Contador\u001b]52;c;Zm9v', tipo: 'a\u0000b',
+  });
+  assert.doesNotMatch(String(fila.carrera), /[\u0000-\u001f\u007f]/);
+  assert.doesNotMatch(String(fila.tipo), /[\u0000-\u001f\u007f]/);
+});

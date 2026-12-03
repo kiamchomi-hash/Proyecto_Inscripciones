@@ -1,3 +1,5 @@
+import { EMAIL_VALIDO } from '../../../components/formularios/casas.ts';
+
 /**
  * Alta y renovación de una suscripción al newsletter, con la misma semántica que
  * el upsert del sitio vigente: conflicto por `email,carrera_id`, la repetición
@@ -28,7 +30,11 @@ export const SQL_SUSCRIBIR = `
 /** El mail, en minúsculas y sin espacios: así lo guarda y lo busca el cron. */
 function correo(valor: unknown): string {
   const email = typeof valor === 'string' ? valor.trim().toLowerCase() : '';
-  if (email.length < 3 || email.length > 254) throw new TypeError('Mail inválido.');
+  // Frontera de persistencia: aunque los formularios ya validan, una fila vieja
+  // importada o un llamador nuevo no puede llevar CRLF hasta `to`/`List-Unsubscribe`.
+  if (email.length < 3 || email.length > 254 || !EMAIL_VALIDO.test(email)) {
+    throw new TypeError('Mail inválido.');
+  }
   return email;
 }
 

@@ -7,6 +7,33 @@
 
 type Fila = Record<string, unknown>;
 
+/**
+ * Telegram recibe estos avisos con `parse_mode: 'Markdown'` (legacy). Un valor
+ * del lead con `*`, `_`, `` ` `` o `[` rompe el parseo o fabrica un enlace; los
+ * saltos de línea permiten forjar renglones. Se escapan sólo los valores: las
+ * etiquetas del aviso siguen en Markdown. Un control se colapsa a un espacio
+ * para que tampoco pueda mover la terminal de quien lee el aviso.
+ */
+export function limpiarValorTelegram(valor: string): string {
+  return valor
+    .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+    .trim()
+    .replace(/[\\_*`\[]/g, '\\$&');
+}
+
+/** Copia la fila con los textos ya escapados antes de armar el aviso. */
+export function prepararFilaTelegram(fila: Fila): Fila {
+  const salida: Fila = {};
+  for (const [clave, valor] of Object.entries(fila)) {
+    salida[clave] = typeof valor === 'string'
+      ? limpiarValorTelegram(valor)
+      : Array.isArray(valor)
+        ? valor.map(item => typeof item === 'string' ? limpiarValorTelegram(item) : item)
+        : valor;
+  }
+  return salida;
+}
+
 const CASAS: Record<string, string> = {
   siglo21: 'Siglo 21',
   teclab: 'Teclab',
@@ -109,7 +136,8 @@ export interface PrecioVistoAviso {
   created_at: string;
 }
 
-export function buildConsultaMessage(fila: Fila, { precioVisto = null, inscripcionRapida = false }: { precioVisto?: PrecioVistoAviso | null; inscripcionRapida?: boolean } = {}): string {
+export function buildConsultaMessage(cruda: Fila, { precioVisto = null, inscripcionRapida = false }: { precioVisto?: PrecioVistoAviso | null; inscripcionRapida?: boolean } = {}): string {
+  const fila = prepararFilaTelegram(cruda);
   const fecha = fila.created_at ? formatDate(fila.created_at as string) : '—';
   const nombre = `${fila.nombre || '—'} ${fila.apellido || ''}`.trim();
 
@@ -138,7 +166,7 @@ export function buildConsultaMessage(fila: Fila, { precioVisto = null, inscripci
     ? [
       `🔥 *YA VIO EL PRECIO*`,
       cabecera(fila),
-      `👀 *Vio el precio:* ${precioVisto.carrera || 'carrera no especificada'} el ${formatDate(precioVisto.created_at)}`,
+      `👀 *Vio el precio:* ${limpiarValorTelegram(precioVisto.carrera ?? '') || 'carrera no especificada'} el ${formatDate(precioVisto.created_at)}`,
     ]
     : [inscripcionRapida ? '📝 *Inscripción rápida — Teclab*' : cabecera(fila)];
 
@@ -179,7 +207,8 @@ export function buildConsultaMessage(fila: Fila, { precioVisto = null, inscripci
   ].join('\n');
 }
 
-export function buildSolicitudClaseMessage(fila: Fila): string {
+export function buildSolicitudClaseMessage(cruda: Fila): string {
+  const fila = prepararFilaTelegram(cruda);
   const fecha = fila.created_at ? formatDate(fila.created_at as string) : '—';
   const dias = Array.isArray(fila.dias) ? (fila.dias as string[]).join(', ') : '—';
   const horarios = Array.isArray(fila.horarios) ? (fila.horarios as string[]).join(', ') : '—';
@@ -196,7 +225,8 @@ export function buildSolicitudClaseMessage(fila: Fila): string {
   ].join('\n');
 }
 
-export function buildFaqMessage(fila: Fila): string {
+export function buildFaqMessage(cruda: Fila): string {
+  const fila = prepararFilaTelegram(cruda);
   const fecha = fila.created_at ? formatDate(fila.created_at as string) : '—';
 
   return [

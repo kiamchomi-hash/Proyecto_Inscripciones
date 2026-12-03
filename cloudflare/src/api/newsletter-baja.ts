@@ -3,11 +3,18 @@ import { darDeBaja } from '../datos/newsletter.ts';
 
 // Paridad del POST Next: el UUID es una capacidad opaca, no se consulta email.
 // GET jamás escribe. Query prevalece sobre cuerpo, incluso si está vacía.
+
+/** El formulario de baja manda sólo el UUID: 4 KB sobra. */
+const MAXIMO_CUERPO = 4 * 1024;
 export async function manejarBaja(request: Request, db: D1Database | null): Promise<Response> {
   const enQuery = new URL(request.url).searchParams.get('id');
   const desdeFormulario = !enQuery;
   let id: unknown = enQuery;
   if (enQuery === null) {
+    const declarado = request.headers.get('content-length');
+    if (declarado !== null && Number(declarado) > MAXIMO_CUERPO) {
+      return Response.json({ error: 'Solicitud inválida' }, { status: 413 });
+    }
     try { id = (await request.formData()).get('id'); } catch { id = null; }
   }
   if (!esIdSuscripcion(id)) return Response.json({ error: 'Solicitud inválida' }, { status: 400 });

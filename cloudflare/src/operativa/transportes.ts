@@ -1,3 +1,4 @@
+import { EMAIL_VALIDO } from '../../../components/formularios/casas.ts';
 import { armarMailPrecio, REMITENTE_MAIL } from '../../../components/formularios/mail-precio.ts';
 import type { PrecioDelMail } from '../../../components/formularios/mail-precio.ts';
 import {
@@ -249,6 +250,9 @@ function transportarMail(config: ConfigEnvios): NonNullable<Transportes['mail']>
   return async (pedido: PedidoMail) => {
     const binding = config.email;
     if (!binding) return 'sin-configurar';
+    // Última frontera antes del binding: una fila vieja importada no puede
+    // llevar CRLF ni espacios hasta `to` o los encabezados de baja.
+    if (!EMAIL_VALIDO.test(pedido.para)) throw new ErrorRechazo('email-invalido');
     if (pedido.precio.estado !== 'vigente') throw new ErrorRechazo('sin-precio-vigente');
     return porBinding(binding, pedido, armarMailDelPrecio(pedido, pedido.precio.precio));
   };

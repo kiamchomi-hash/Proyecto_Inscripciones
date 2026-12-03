@@ -491,3 +491,12 @@ test('si el lote no devuelve los ids del outbox, los efectos se publican igual',
   assert.ok(pendientes.length > 0, 'el alta tiene que dejar efectos pendientes');
   assert.deepEqual([...publicados].sort((a, b) => a - b), pendientes, 'se publican los efectos de este alta');
 });
+
+test('un cuerpo por encima del tope responde 413 sin tocar la base', async t => {
+  const { db } = await crearD1(t);
+  const respuesta = await pedir(`{"relleno":"${'x'.repeat(70000)}"}`, { db });
+  assert.equal(respuesta.status, 413);
+  assert.deepEqual(await respuesta.json(), { error: 'Solicitud demasiado grande' });
+  assert.equal((await db.prepare('SELECT count(*) AS n FROM consultas').first('n')), 0);
+  assert.equal((await filas(db)).length, 0);
+});

@@ -66,6 +66,9 @@ test('el origen se normaliza: sin query ni hash, y sólo rutas del sitio', async
   assert.equal(normalizarOrigen('https://evil.example/x'), null);
   assert.equal(normalizarOrigen(''), null);
   assert.equal(normalizarOrigen(null), null);
+  // Un control de terminal se colapsa: el origen se imprime en `npm run leads`.
+  assert.equal(normalizarOrigen('/teclab\u001b[31m'), '/teclab [31m');
+  assert.equal(normalizarOrigen('/x\u0000y'), '/x y');
 
   // Un origen que no es ruta se rechaza antes de escribir (allowlist del aviso).
   const r = await manejarAlertaAnalytics(

@@ -34,6 +34,9 @@ import { acceso as accesoGsc, consultar as consultarGsc } from './gsc.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
 
+/** Los valores vienen de la web: un control de terminal no puede mover la salida. */
+const limpio = (valor) => String(valor ?? '').replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ');
+
 const args = process.argv.slice(2);
 const opcion = (nombre, porDefecto) => {
   const encontrado = args.find(a => a.startsWith(`--${nombre}=`));
@@ -305,7 +308,7 @@ if (clicks instanceof Error) {
   for (const fila of clicks) porOrigen.set(fila.origen, (porOrigen.get(fila.origen) ?? 0) + fila.clicks);
   console.log('\n  Desde que paginas');
   for (const [origen, n] of [...porOrigen].sort((a, b) => b[1] - a[1]).slice(0, 8)) {
-    console.log(`    ${String(n).padStart(3)}  ${origen}`);
+    console.log(`    ${String(n).padStart(3)}  ${limpio(origen)}`);
   }
   console.log('  El escritorio abre WhatsApp Web y el que no tiene la sesion iniciada se');
   console.log('  queda ahi: el numero que predice mensajes recibidos es el del movil.');
@@ -446,7 +449,7 @@ if (embudoTeclab instanceof Error) {
     console.log(`    Por carrera (${conf.unidad[1]}, WhatsApp${superficie === 'ficha' ? ', consultas' : ''})`);
     for (const [carrera, c] of [...porCarrera].sort((a, b) => b[1].entradas - a[1].entradas).slice(0, 10)) {
       const extra = superficie === 'ficha' ? `  ${String(num(c.consultas)).padStart(3)}` : '';
-      console.log(`      ${String(num(c.entradas)).padStart(4)}  ${String(num(c.wa)).padStart(3)} (${pct(c.wa, c.entradas)})${extra}  ${carrera}`);
+      console.log(`      ${String(num(c.entradas)).padStart(4)}  ${String(num(c.wa)).padStart(3)} (${pct(c.wa, c.entradas)})${extra}  ${limpio(carrera)}`);
     }
   }
   console.log('\n  «Se fueron»: cerró el modal o la página sin escribir. En el modal es el slide');
@@ -465,7 +468,7 @@ if (consultas instanceof Error) {
   console.log('  Ninguna en la ventana.');
 } else {
   for (const c of consultas) {
-    console.log(`  ${c.cuando}  ${c.casa.padEnd(10)}${c.tipo.padEnd(16)}${c.carrera}`);
+    console.log(`  ${c.cuando}  ${c.casa.padEnd(10)}${limpio(c.tipo).padEnd(16)}${limpio(c.carrera)}`);
   }
   console.log(`  Total  ${plural(consultas.length, 'consulta', 'consultas')}`);
 

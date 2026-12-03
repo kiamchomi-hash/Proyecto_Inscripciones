@@ -1,3 +1,5 @@
+import { CABECERAS_SEGURIDAD } from './cabeceras.ts';
+
 const PREFIJO = '/__assets/';
 const VERSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DIGEST = /^[0-9a-f]{64}$/;
@@ -191,6 +193,11 @@ export async function servirAssetR2(
     'Content-Type': entrada.contentType,
     'X-Content-Type-Options': 'nosniff',
   });
+  // Los assets de R2 no pasan por el middleware: se les aplican las globales
+  // que sí importan fuera de un documento (HSTS, Referrer y Permissions).
+  for (const [nombre, valor] of Object.entries(CABECERAS_SEGURIDAD)) {
+    if (nombre !== 'Content-Security-Policy') headers.set(nombre, valor);
+  }
   if (entrada.contentLanguage) headers.set('Content-Language', entrada.contentLanguage);
   if (entrada.contentDisposition) headers.set('Content-Disposition', entrada.contentDisposition);
   if (objeto.httpMetadata?.contentEncoding) headers.set('Content-Encoding', objeto.httpMetadata.contentEncoding);

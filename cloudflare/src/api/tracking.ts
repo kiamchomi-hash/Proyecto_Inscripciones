@@ -1,5 +1,7 @@
 import { registrarApertura } from '../datos/control.ts';
+import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
 import { ipConfiable } from './ip.ts';
+import { esPedidoCrossSite } from './origen.ts';
 
 /**
  * Telemetría agregada de aperturas. Mismos códigos y cuerpos que
@@ -16,6 +18,9 @@ import { ipConfiable } from './ip.ts';
 
 export type OrigenApertura = 'modal' | 'directa';
 
+/** Un clic manda sólo `{ carrera }`: 4 KB sobra. */
+const MAXIMO_CUERPO = 4 * 1024;
+
 const MENSAJES: Record<OrigenApertura, string> = {
   modal: 'Carrera inválida',
   directa: 'Apertura inválida',
@@ -30,8 +35,10 @@ const respuesta = (cuerpo: Record<string, unknown>, status = 200) =>
 export async function manejarApertura(
   request: Request, db: D1Database | null, origen: OrigenApertura,
 ): Promise<Response> {
+  // La telemetría no acepta escrituras disparadas desde otro sitio.
+  if (esPedidoCrossSite(request)) return respuesta({ ok: false }, 403);
   try {
-    const cuerpo: unknown = await request.json();
+    const cuerpo: unknown = await leerJsonAcotado(request, MAXIMO_CUERPO);
     // `null` no se puede desestructurar: en el handler vigente cae en el catch.
     if (cuerpo === null) throw new TypeError('cuerpo nulo');
     const carrera = (cuerpo as { carrera?: unknown }).carrera;
@@ -45,6 +52,7 @@ export async function manejarApertura(
     const permitido = await registrarApertura(db, carrera, origen, ipConfiable(request));
     return permitido ? respuesta({ ok: true }) : respuesta({ ok: true, skipped: true });
   } catch (error) {
+    if (error instanceof ErrorCuerpoGrande) return respuesta({ ok: false }, 413);
     // Sólo el tipo: nunca el cuerpo, la carrera ni la IP.
     console.error(`[track-${origen === 'modal' ? 'click' : 'direct-open'}]`, {
       code: error instanceof Error ? error.name : 'desconocido',

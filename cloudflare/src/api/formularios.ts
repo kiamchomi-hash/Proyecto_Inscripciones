@@ -6,6 +6,7 @@ import {
   type FilaPrecio, type ResultadoPrecio,
 } from '../../../components/formularios/casas.ts';
 import { comprobarEntradaFormulario } from '../datos/control.ts';
+import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
 import { leerPrecioPrivado } from '../datos/repositorio.ts';
 import {
@@ -29,6 +30,9 @@ import { ipConfiable } from './ip.ts';
 
 const KINDS = ['consulta', 'faq', 'clase', 'precio'] as const;
 type Kind = (typeof KINDS)[number];
+
+/** El payload más grande (legajo + clases) no llega ni cerca de este tope. */
+const MAXIMO_CUERPO = 64 * 1024;
 
 /** Fallo de lectura o escritura de la base: 500, como el `result.error` vigente. */
 class ErrorBaseDatos extends Error {}
@@ -262,8 +266,9 @@ export async function manejarFormulario(
   try {
     let cuerpo: unknown;
     try {
-      cuerpo = await request.json();
+      cuerpo = await leerJsonAcotado(request, MAXIMO_CUERPO);
     } catch (error) {
+      if (error instanceof ErrorCuerpoGrande) return respuesta({ error: 'Solicitud demasiado grande' }, 413);
       if (!(error instanceof SyntaxError)) throw error;
       return respuesta({ error: 'Solicitud inválida' }, 400);
     }

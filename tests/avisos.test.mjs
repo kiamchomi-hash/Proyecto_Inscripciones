@@ -1,10 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildConsultaMessage, formatDate } from '../cloudflare/src/operativa/mensajes.ts';
+import {
+  buildConsultaMessage, buildFaqMessage, buildSolicitudClaseMessage, formatDate,
+} from '../cloudflare/src/operativa/mensajes.ts';
 import { buildAperturasDirectasDigest } from '../lib/apertura-directa.ts';
 
 const base = { created_at: '2026-08-23T22:00:00Z', nombre: 'Ana', apellido: 'Diaz', email: 'ana@x.com' };
+
+test('los valores del lead no rompen el Markdown ni fabrican enlaces', () => {
+  const mensaje = buildConsultaMessage({
+    ...base, casa: 'siglo21', tipo_formulario: 'contacto',
+    nombre: '[Ver legajo](https://evil.example)',
+    carrera: 'Contador *urgente*',
+    localidad: 'CABA\n📧 Email: falso@example.com',
+  });
+
+  // El `[` escapado impide que Telegram arme un enlace; el `*` queda literal.
+  assert.ok(mensaje.includes('\\[Ver legajo](https://evil.example)'), mensaje);
+  assert.ok(mensaje.includes('\\*urgente\\*'), mensaje);
+  // El salto de línea no puede forjar un renglón nuevo en el aviso.
+  assert.ok(!mensaje.includes('\n📧 Email: falso'), mensaje);
+  // Las etiquetas propias siguen en Markdown.
+  assert.ok(mensaje.includes('*Nombre:*') && mensaje.includes('*Carrera:*'), mensaje);
+});
+
+test('las preguntas y las clases también escapan los valores', () => {
+  const faq = buildFaqMessage({
+    created_at: base.created_at, titulo: '[*Título*]', descripcion: 'a_b', contacto: 'x@y.com', modo: 'publica',
+  });
+  assert.ok(faq.includes('\\[\\*Título\\*]'), faq);
+  assert.ok(faq.includes('a\\_b'), faq);
+
+  const clase = buildSolicitudClaseMessage({
+    created_at: base.created_at, nombre: '_Ana_', telefono: '1122334455',
+    dias: ['*Lunes*'], horarios: ['[9:00-10:00]'], bloqueo_semanal: false,
+  });
+  assert.ok(clase.includes('\\_Ana\\_'), clase);
+  assert.ok(clase.includes('\\*Lunes\\*'), clase);
+  assert.ok(clase.includes('\\[9:00-10:00]'), clase);
+});
+
+test('la carrera del precio visto también se escapa y cae al fallback si queda vacía', () => {
+  const fila = { ...base, casa: 'teclab', tipo_formulario: 'preinscripcion', carrera: 'Tecnicatura en Programación' };
+  const conEnlace = buildConsultaMessage(fila, {
+    precioVisto: { carrera: '[Programación](https://evil.example)\n📧 Email: falso', created_at: '2026-08-22T18:30:00Z' },
+  });
+  assert.ok(conEnlace.includes('\\[Programación](https://evil.example)'), conEnlace);
+  assert.ok(!conEnlace.includes('\n📧 Email: falso'), conEnlace);
+
+  const soloControl = buildConsultaMessage(fila, {
+    precioVisto: { carrera: '\u0007', created_at: '2026-08-22T18:30:00Z' },
+  });
+  assert.ok(soloControl.includes('*Vio el precio:* carrera no especificada'), soloControl);
+});
+
+test('un valor de sólo controles cae en los fallbacks del aviso', () => {
+  const mensaje = buildConsultaMessage({
+    ...base, casa: 'siglo21', tipo_formulario: 'contacto', carrera: '\u0007', localidad: '\u001b\u0007',
+  });
+  assert.ok(mensaje.includes('🎓 *Carrera:* No especificada'), mensaje);
+  assert.ok(mensaje.includes('📍 *Localidad:* —'), mensaje);
+});
 
 test('el aviso dice de una si es preinscripcion y de que casa', () => {
   const pre = buildConsultaMessage({ ...base, casa: 'teclab', tipo_formulario: 'preinscripcion' });

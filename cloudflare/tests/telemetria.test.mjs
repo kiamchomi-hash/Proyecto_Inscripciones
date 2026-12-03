@@ -88,6 +88,41 @@ test('track-click y track-direct-open: validación, 400/200 y escritura agregada
   assert.equal(caida.status, 200);
 });
 
+test('un pedido cross-site no escribe telemetría ni dispara avisos', async t => {
+  const { db } = await crearD1(t);
+  const cross = { 'sec-fetch-site': 'cross-site' };
+
+  const track = await manejarApertura(pedirTrack('/api/track-click', { carrera: 'X' }, cross), db, 'modal');
+  assert.equal(track.status, 403);
+  assert.deepEqual(await track.json(), { ok: false });
+  assert.deepEqual(await clicks(db), []);
+
+  let avisos = 0;
+  const alerta = await manejarAlertaAnalytics(
+    pedirAlerta({ evento: 'whatsapp', datos: { origen: '/x', movil: 0 } }, cross), db,
+    { telegram: async () => { avisos += 1; return true; } },
+  );
+  assert.equal(alerta.status, 403);
+  assert.deepEqual(await alerta.json(), { ok: false });
+  assert.equal(avisos, 0);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM whatsapp_clicks').first('n'), 0);
+});
+
+test('same-origin y same-site siguen escribiendo telemetría', async t => {
+  const { db } = await crearD1(t);
+  for (const [indice, site] of ['same-origin', 'same-site'].entries()) {
+    const r = await manejarApertura(
+      pedirTrack('/api/track-click', { carrera: `Carrera ${site}` }, {
+        'cf-connecting-ip': `203.0.113.${30 + indice}`,
+        'sec-fetch-site': site,
+      }), db, 'modal',
+    );
+    assert.equal(r.status, 200, site);
+    assert.deepEqual(await r.json(), { ok: true }, site);
+  }
+  assert.equal((await clicks(db)).length, 2);
+});
+
 test('tracking: el cupo es 60/20 y la IP falsificable no mueve la clave', async t => {
   const { db } = await crearD1(t);
   const ip = '198.51.100.20';
@@ -322,4 +357,27 @@ test('revalidar: mapeo conservado y sin efectos externos', async t => {
   assert.deepEqual(rutasA({ tabla: 'faq_preguntas', accion: 'UPDATE' }), [['/faq', 'page']]);
   assert.equal(fetchLlamado, 0, 'el endpoint no hace pedidos externos');
   assert.equal((await db.prepare('SELECT count(*) AS n FROM carreras').first('n')), 0);
+});
+
+test('un cuerpo por encima del tope no escribe telemetría', async t => {
+  const { db } = await crearD1(t);
+  const r = await manejarApertura(
+    pedirTrack('/api/track-click', { carrera: 'x'.repeat(5000) }), db, 'modal',
+  );
+  assert.equal(r.status, 413);
+  assert.deepEqual(await r.json(), { ok: false });
+  assert.deepEqual(await clicks(db), []);
+});
+
+test('un cuerpo por encima del tope no dispara avisos de analítica', async t => {
+  const { db } = await crearD1(t);
+  let avisos = 0;
+  const r = await manejarAlertaAnalytics(
+    pedirAlerta({ evento: 'whatsapp', datos: { origen: '/' + 'x'.repeat(9000), movil: 0 } }), db,
+    { telegram: async () => { avisos += 1; return true; } },
+  );
+  assert.equal(r.status, 413);
+  assert.deepEqual(await r.json(), { ok: false });
+  assert.equal(avisos, 0);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM whatsapp_clicks').first('n'), 0);
 });

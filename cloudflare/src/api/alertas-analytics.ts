@@ -5,7 +5,9 @@ import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
 import { carrerasPublicas, carreraPorSlug } from '../datos/carreras.ts';
 import { esCursoTeclab, esTeclab } from '../../../components/index/teclab.ts';
+import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
 import { ipConfiable } from './ip.ts';
+import { esPedidoCrossSite } from './origen.ts';
 
 /**
  * Alertas del embudo por Telegram y contadores de navegación.
@@ -24,6 +26,8 @@ import { ipConfiable } from './ip.ts';
  * externo como en Next (200 `{ ok: false }`). La cuota es la misma RPC, con la
  * IP de confianza del borde.
  */
+
+const MAXIMO_CUERPO = 8 * 1024;
 
 const ORIGENES_FORMULARIO = new Set(['home', 'teclab', 'contacto']);
 const MODOS_FORMULARIO = new Set(['contacto', 'preinscripcion', 'usuario']);
@@ -133,11 +137,14 @@ const respuesta = (cuerpo: Record<string, unknown>, status = 200) =>
 export async function manejarAlertaAnalytics(
   request: Request, db: D1Database | null, entorno: EntornoAlerta,
 ): Promise<Response> {
+  // Una página de otro sitio no escribe métricas ni dispara avisos.
+  if (esPedidoCrossSite(request)) return respuesta({ ok: false }, 403);
   try {
     let cuerpo: unknown;
     try {
-      cuerpo = await request.json();
+      cuerpo = await leerJsonAcotado(request, MAXIMO_CUERPO);
     } catch (error) {
+      if (error instanceof ErrorCuerpoGrande) return respuesta({ ok: false }, 413);
       if (!(error instanceof SyntaxError)) throw error;
       return respuesta({ ok: false }, 400);
     }

@@ -174,7 +174,10 @@ async function prepararEfecto(db: D1Database, fila: FilaOutbox, ahora: string): 
         await suscribirNewsletter(db, { email: correo, carrera: carrera ?? null, ahora });
         return { tipo: 'resuelto' };
       } catch (error) {
-        return { tipo: 'error', codigo: error instanceof Error ? error.name : 'desconocido' };
+        const codigo = error instanceof TypeError
+          ? 'email-invalido'
+          : error instanceof Error ? error.name : 'desconocido';
+        return { tipo: 'error', codigo };
       }
     }
 
@@ -194,13 +197,21 @@ async function prepararEfecto(db: D1Database, fila: FilaOutbox, ahora: string): 
       // Todo mail lleva baja, incluso para Siglo 21 o para quien no pidió
       // novedades: si no hay suscripción, se crea una fila inactiva sólo para
       // tener un id de baja válido, sin dar consentimiento de novedades.
-      const idBaja = detalle.newsletter === true && carrera.nivel.startsWith('Teclab')
-        ? await suscribirNewsletter(db, {
-          email,
-          carrera: { id: carrera.id, nombre: carrera.nombre },
-          ahora: fila.created_at,
-        })
-        : await idParaBaja(db, email);
+      let idBaja: string;
+      try {
+        idBaja = detalle.newsletter === true && carrera.nivel.startsWith('Teclab')
+          ? await suscribirNewsletter(db, {
+            email,
+            carrera: { id: carrera.id, nombre: carrera.nombre },
+            ahora: fila.created_at,
+          })
+          : await idParaBaja(db, email);
+      } catch (error) {
+        // Una fila vieja con un mail que no tiene forma de correo no se manda:
+        // omitirla es preferible a reintentar el outbox para siempre.
+        if (error instanceof TypeError) return { tipo: 'omitido', motivo: 'email-invalido' };
+        throw error;
+      }
       const bajaUrl = `${BASE_PROD}/newsletter/baja?id=${encodeURIComponent(idBaja)}`;
       return {
         tipo: 'pedido', transporte: 'mail',

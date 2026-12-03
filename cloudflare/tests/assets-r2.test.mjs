@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   servirAssetR2, versionarReferenciasTexto, versionarUrlAsset,
 } from '../src/entrega/assets-r2.ts';
+import { CABECERAS_SEGURIDAD } from '../src/entrega/cabeceras.ts';
 
 const VERSION = 'f2663f9a-d5b8-4577-a2f6-debc5f34ad48';
 const DIGEST = 'a'.repeat(64);
@@ -89,6 +90,11 @@ test('lee sólo el objeto bajo versión y ruta permitidas, con cache inmutable',
   assert.equal(response.headers.get('Content-Type'), 'image/webp');
   assert.equal(response.headers.get('ETag'), `"${DIGEST}"`);
   assert.equal(response.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+  // R2 no pasa por el middleware: las globales viajan igual, salvo la CSP.
+  assert.equal(response.headers.get('Strict-Transport-Security'), CABECERAS_SEGURIDAD['Strict-Transport-Security']);
+  assert.equal(response.headers.get('Referrer-Policy'), CABECERAS_SEGURIDAD['Referrer-Policy']);
+  assert.equal(response.headers.get('Permissions-Policy'), CABECERAS_SEGURIDAD['Permissions-Policy']);
+  assert.equal(response.headers.get('Content-Security-Policy'), null);
 });
 
 test('sirve las lecturas cacheadas sin volver a R2', async () => {

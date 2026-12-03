@@ -1,5 +1,5 @@
 import {
-  CASAS, CASAS_CON_PRECIO, carreraConPrecio, fechaArgentina, resultadoPrecio,
+  CASAS, CASAS_CON_PRECIO, EMAIL_VALIDO, carreraConPrecio, fechaArgentina, resultadoPrecio,
   type FilaPrecio,
 } from '../../../components/formularios/casas.ts';
 import { esCarreraVisible } from '../../../components/index/types.ts';
@@ -184,6 +184,12 @@ export async function manejarNewsletter(
   for (const suscripcion of candidatas) {
     const datos = vigentes.get(suscripcion.carrera_id);
     if (!datos || Date.now() - arranque > PLAZO_MS) {
+      resumen.salteados += 1;
+      continue;
+    }
+    // Una suscripción vieja con un correo inválido no se reclama ni se manda:
+    // marcarla `error` la haría reintentar en cada corrida para siempre.
+    if (!EMAIL_VALIDO.test(suscripcion.email)) {
       resumen.salteados += 1;
       continue;
     }

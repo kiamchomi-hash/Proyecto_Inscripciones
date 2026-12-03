@@ -218,6 +218,16 @@ test('remitente: el nombre y la dirección salen del mismo dueño', () => {
   assert.deepEqual(remitenteEstructurado('<solo@example.invalid>'), { email: 'solo@example.invalid' });
 });
 
+test('binding: un correo con CRLF no llega al proveedor', async () => {
+  const { email, enviados } = bindingCorreo();
+  const mail = crearTransporteMail({ email }, espia().buscar);
+  await assert.rejects(
+    mail({ para: 'a@b.com\r\nBcc: victima@example.invalid' }),
+    /email-invalido/,
+  );
+  assert.equal(enviados.length, 0);
+});
+
 test('binding: manda por Cloudflare sin clave y con el remitente estructurado', async t => {
   const { db } = await crearD1(t);
   const { id } = await escenarioMail(db);

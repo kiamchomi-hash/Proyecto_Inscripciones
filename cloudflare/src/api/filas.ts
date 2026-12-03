@@ -80,6 +80,10 @@ export function completarBooleanos(fila: FilaConsulta, aceptados: readonly Campo
   }
 }
 
+/** Los informes locales imprimen `carrera` y `tipo`: un control mueve la terminal. */
+const sinControl = (valor: string | null) =>
+  valor === null ? null : valor.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').trim() || null;
+
 /** La consulta validada. Un contacto inválido lanza `TypeError` (400). */
 export function filaConsulta(payload: JsonRecord): FilaConsulta {
   const email = text(payload.email, 254);
@@ -95,8 +99,8 @@ export function filaConsulta(payload: JsonRecord): FilaConsulta {
     && (payload.tipoFormulario !== 'usuario' || (casa !== null && camposDe(casa, 'usuario').length > 0))
     ? payload.tipoFormulario : null;
   const fila: FilaConsulta = {
-    carrera: nullableText(payload.carrera, 160),
-    tipo: nullableText(payload.tipo, 80),
+    carrera: sinControl(nullableText(payload.carrera, 160)),
+    tipo: sinControl(nullableText(payload.tipo, 80)),
     casa,
     tipo_formulario: modo,
   };
