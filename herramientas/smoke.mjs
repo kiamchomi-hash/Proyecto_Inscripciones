@@ -30,10 +30,11 @@ import {
   BASE_PROD,
   CABECERAS_ESPERADAS,
   HSTS_ESPERADO,
-  GONE,
+  RETIRADAS,
   NOINDEX,
   RUTAS,
   SONDAS,
+  destinoRetirada,
   redirectsEsperados,
 } from '../lib/vigilancia-esperado.ts';
 
@@ -186,14 +187,16 @@ for (const [ruta, esperado] of NOINDEX) {
   }
 }
 
-// ── 4. Fichas que ya no existen ─────────────────────────────────────────────
+// ── 4. Fichas que ya no se sirven desde el CAU ──────────────────────────────
 
-console.log('\nfichas que no se sirven desde el CAU');
-for (const ruta of GONE.flatMap(r => [r, `${r}.md`])) {
+console.log('\nfichas que se mudaron a topykly');
+for (const ruta of RETIRADAS.flatMap(r => [r, `${r}.md`])) {
   try {
     const r = await pedir(BASE + ruta);
-    if (r.status === 410) ok(`${ruta} → 410`);
-    else fallo(ruta, `HTTP ${r.status}, esperaba 410 — la Academia vuelve a ofrecerse desde Siglo 21`);
+    const destino = destinoRetirada(ruta);
+    const location = r.headers.location;
+    if (r.status === 301 && location === destino) ok(`${ruta} → 301 ${destino}`);
+    else fallo(ruta, `HTTP ${r.status} ${location ?? 'sin Location'}, esperaba 301 ${destino}`);
   } catch (e) {
     fallo(ruta, e.message);
   }

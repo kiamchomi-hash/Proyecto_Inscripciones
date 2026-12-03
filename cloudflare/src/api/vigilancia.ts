@@ -1,5 +1,5 @@
 import {
-  BASE_PROD, CABECERAS_ESPERADAS, GONE, HSTS_ESPERADO, NOINDEX, RUTAS, SONDAS, redirectsEsperados,
+  BASE_PROD, CABECERAS_ESPERADAS, HSTS_ESPERADO, NOINDEX, RETIRADAS, RUTAS, SONDAS, destinoRetirada, redirectsEsperados,
 } from '../../../lib/vigilancia-esperado.ts';
 import { preciosVencidos } from '../../../lib/vigilancia-precios.ts';
 import type { Buscar } from '../operativa/telegram.ts';
@@ -170,12 +170,16 @@ export async function correrChequeos(base: string, opciones: OpcionesChequeos) {
     }
   });
 
-  // 4. Fichas que tienen que responder 410: la Academia no se sirve desde el
-  // dominio de Siglo 21. Se prueban la ficha y su markdown.
-  await enTandas(GONE.flatMap(ruta => [ruta, `${ruta}.md`]), async ruta => {
+  // 4. Fichas que se mudaron a topykly: 301 al mismo slug. Se prueban la ficha
+  // y su markdown, y también el destino.
+  await enTandas(RETIRADAS.flatMap(ruta => [ruta, `${ruta}.md`]), async ruta => {
     try {
       const r = await pedir(base + ruta);
-      if (r.status !== 410) falla(ruta, `HTTP ${r.status}, esperaba 410`);
+      const location = r.headers.get('location');
+      const destino = destinoRetirada(ruta);
+      if (r.status !== 301 || location !== destino) {
+        falla(ruta, `HTTP ${r.status} ${location ?? 'sin Location'}, esperaba 301 ${destino}`);
+      }
     } catch (e) {
       falla(ruta, motivo(e));
     }

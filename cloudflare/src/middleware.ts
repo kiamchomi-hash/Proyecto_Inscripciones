@@ -3,7 +3,7 @@ import { aplicarCabeceras } from './entrega/cabeceras.ts';
 import {
   buscarRedireccion, redireccionDeHost, ubicacionRedireccion,
 } from './entrega/redirects.ts';
-import { esDestinoRetirado } from './entrega/retiradas.ts';
+import { destinoRetirada, esDestinoRetirado } from './entrega/retiradas.ts';
 
 // Primero los redirects (host, después ruta, como el borde de producción) y
 // después las cabeceras de entrega. Los redirects de `next.config.ts` no
@@ -21,10 +21,13 @@ export const onRequest = defineMiddleware(async (contexto, siguiente) => {
 
   const redireccion = buscarRedireccion(pedida.pathname);
   if (redireccion) {
-    // Un renombre que aterriza en una ficha retirada responde 410 en vez de
-    // encadenar hasta una página que este dominio ya no ofrece.
+    // Un renombre que aterriza en una ficha retirada va derecho a topykly, sin
+    // encadenar dos saltos.
     if (esDestinoRetirado(redireccion.destino)) {
-      return new Response(null, { status: 410 });
+      return new Response(null, {
+        status: 301,
+        headers: { Location: destinoRetirada(redireccion.destino) },
+      });
     }
     return new Response(null, {
       status: redireccion.estado,

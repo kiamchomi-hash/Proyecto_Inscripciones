@@ -366,8 +366,9 @@ dato; no con una figura.
 
 Decidido el 23/08/2026 y ejecutado el 03/12/2026: su oferta no tiene página en
 `siglo21sur.com`. **No hacer un `/identidad`** — ya se descartó. Las ocho
-diplomaturas se sirven en `topykly.com`; desde el CAU responden 410, y su nivel
-quedó fuera de la taxonomía del catálogo, del sitemap y del formulario.
+diplomaturas se sirven en `topykly.com`; desde el CAU responden 301 hacia la
+ficha de la Academia, y su nivel quedó fuera de la taxonomía del catálogo, del
+sitemap y del formulario.
 
 El código del segundo sitio salió de este repo el 03/12/2026: queda en la rama
 `archivo/identidad-2026-12-03` de GitHub, que es de donde se puede volver a

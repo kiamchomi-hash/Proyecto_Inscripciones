@@ -364,14 +364,27 @@ test('sitemap, robots y cabeceras reales en el build compilado', async t => {
     /<title>Tecnicatura Superior en Marketing Digital \| Teclab<\/title>/,
   );
 
-  // Las fichas de Identidad Argentina no se sirven desde el CAU: Siglo 21 no
-  // permite comercializar la Academia en su sitio, así que la URL responde 410
-  // (antes redirigía a topykly) y Google la retira. Vale también para el .md.
+  // Las fichas de la Academia se mudaron a topykly: el CAU responde 301 con el
+  // mismo slug. Oratoria, que la Academia también retiró, va a su portada.
   const oratoria = await astro.fetch('/carreras/diplomatura-en-oratoria?q=1', { redirect: 'manual' });
-  assert.equal(oratoria.status, 410);
-  assert.equal(oratoria.headers.get('location'), null);
+  assert.equal(oratoria.status, 301);
+  assert.equal(oratoria.headers.get('location'), 'https://topykly.com/');
   const oratoriaMd = await astro.fetch('/carreras/diplomatura-en-oratoria.md', { redirect: 'manual' });
-  assert.equal(oratoriaMd.status, 410);
+  assert.equal(oratoriaMd.status, 301);
+  assert.equal(oratoriaMd.headers.get('location'), 'https://topykly.com/');
+
+  // Una ficha que no está en la lista pública pero su nivel está retirado se
+  // busca en la base y también se redirige.
+  await db.prepare(`INSERT INTO carreras
+    (id, nombre, nivel, modalidad, orden, prefix, nombre_corto, duracion)
+    VALUES (35, 'Diplomatura en Compliance', 'Identidad Argentina', 'A distancia', 100,
+      'Diplomatura', 'Compliance', '4 meses')`).run();
+  const compliance = await astro.fetch('/carreras/diplomatura-en-compliance', { redirect: 'manual' });
+  assert.equal(compliance.status, 301);
+  assert.equal(compliance.headers.get('location'), 'https://topykly.com/carreras/diplomatura-en-compliance');
+  const complianceMd = await astro.fetch('/carreras/diplomatura-en-compliance.md', { redirect: 'manual' });
+  assert.equal(complianceMd.status, 301);
+  assert.equal(complianceMd.headers.get('location'), 'https://topykly.com/carreras/diplomatura-en-compliance.md');
 
   const robots = await astro.fetch('/robots.txt');
   assert.equal(robots.status, 200);  assert.equal(robots.headers.get('content-type'), 'text/plain');

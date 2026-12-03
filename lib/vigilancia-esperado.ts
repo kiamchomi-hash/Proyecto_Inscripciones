@@ -54,12 +54,12 @@ export const NOINDEX: Array<[string, RegExp]> = [
 ];
 
 /**
- * URLs que ya no existen y no pueden volver a responder 200: las fichas de
- * Identidad Argentina en el dominio de Siglo 21. Responden 410 desde el
- * 26/11/2026 porque Siglo 21 no permite comercializar la Academia en su sitio;
- * si alguna vuelve a servirse, salta la vigilancia y el smoke del deploy.
+ * Fichas de la Academia que este dominio ya no sirve: se mudaron a topykly.com.
+ * Responden 301 hacia su ficha nueva (o a la portada, si la Academia también
+ * la retiró). El vigilante y el smoke prueban el código y el destino: una
+ * ficha que vuelve a servirse desde acá también salta.
  */
-export const GONE = [
+export const RETIRADAS = [
   '/carreras/diplomatura-en-compliance',
   '/carreras/diplomatura-en-ciberseguridad-aplicada',
   '/carreras/diplomatura-en-gestion-de-equipos-de-alto-desempeno',
@@ -70,6 +70,14 @@ export const GONE = [
   '/carreras/masterclase-decisiones-inteligentes-en-inversion-hotelera',
   '/carreras/diplomatura-en-oratoria',
 ];
+
+/** Destino de una ficha retirada, conservando el `.md` si lo pidieron. */
+export function destinoRetirada(ruta: string): string {
+  const slug = /^\/carreras\/([^/]+?)(?:\.md)?$/.exec(ruta)?.[1] ?? '';
+  // La Academia también retiró Oratoria: su URL vieja va a la portada.
+  if (slug === 'diplomatura-en-oratoria') return 'https://topykly.com/';
+  return `https://topykly.com/carreras/${slug}${ruta.endsWith('.md') ? '.md' : ''}`;
+}
 
 /**
  * Sondas que no son GET, declaradas aca por el mismo motivo que RUTAS: los dos

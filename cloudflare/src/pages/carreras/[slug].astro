@@ -11,7 +11,7 @@ import { carrerasPublicas, carreraPorSlug } from '../../datos/carreras';
 import { seoCarrera } from '../../entrega/carrera-seo';
 import { configTurnstile } from '../../entrega/entorno-publico';
 import { redirectCarrera } from '../../entrega/redirects-carreras';
-import { esCarreraRetirada, esNivelRetirado } from '../../entrega/retiradas';
+import { destinoRetirada, esCarreraRetirada, esFichaRetirada, esNivelRetirado } from '../../entrega/retiradas';
 import { carreraToSlug } from '@/components/index/types';
 import { esCursoTeclab, esTeclab } from '@/components/index/teclab';
 import '@/estilos/poppins.css';
@@ -31,19 +31,19 @@ if (redirect) {
   return Astro.redirect(`${redirect.destino}${query}`, redirect.status);
 }
 const carreras = await carrerasPublicas(env.DB);
-const carrera = carreraPorSlug(carreras, Astro.params.slug!);
+const slug = Astro.params.slug!;
+const carrera = carreraPorSlug(carreras, slug);
 if (!carrera) {
-  // Una ficha retirada responde 410, no 404: le dice a Google que la página
-  // existió y se sacó de la oferta.
-  if (esCarreraRetirada(Astro.params.slug!)) {
-    return new Response(null, { status: 410 });
+  // Una ficha de la Academia se mudó a topykly: va derecho a su ficha nueva,
+  // con el mismo slug. El nivel ya no es visible, así que se busca en la base.
+  if (esCarreraRetirada(slug) || await esFichaRetirada(env.DB, slug)) {
+    return Astro.redirect(destinoRetirada(`/carreras/${slug}`), 301);
   }
   return new Response(null, { status: 404 });
 }
 const ruta = `/carreras/${carreraToSlug(carrera)}`;
-// Los niveles fuera de la oferta (las diplomaturas que se mudaron a topykly)
-// responden 410 en vez de publicarse en el dominio del CAU.
-if (esNivelRetirado(carrera.nivel)) return new Response(null, { status: 410 });
+// Por si alguna vuelve a quedar visible en la base: también va a topykly.
+if (esNivelRetirado(carrera.nivel)) return Astro.redirect(destinoRetirada(ruta), 301);
 if (Astro.params.slug !== carreraToSlug(carrera)) return Astro.redirect(ruta, 308);
 const SITIO = 'https://www.siglo21sur.com';
 const { titulo, descripcion, imagen, palabrasClave } = seoCarrera(carrera);
