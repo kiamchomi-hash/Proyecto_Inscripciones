@@ -3,8 +3,8 @@
 import ModalShell from './modal-shell';
 import { useFocoModal } from './use-foco-modal';
 import { comportamientoScroll } from './movimiento';
-// Modal de las tecnicaturas de Teclab. Mismo formato de slides que el modal de
-// convenio (ia-modal), pero con el lenguaje visual del render de Remotion
+// Modal de las tecnicaturas de Teclab. Mismo formato de slides que el resto de
+// la oferta, pero con el lenguaje visual del render de Remotion
 // (Desktop\Teclab Info\remotion-teclab-carreras): fondo tinta #071822, tarjetas
 // blancas con sombra dura de color, tipografia pesada en mayusculas y chips de
 // tipo. El acento cambia por familia: cian en tecnologia, violeta en gestion.

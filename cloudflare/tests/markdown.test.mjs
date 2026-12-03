@@ -120,24 +120,6 @@ test('una carrera de Teclab sale con sus competencias y su salida laboral', () =
   assert.match(markdown, /### Primer Año\n\n\*\*1er cuatrimestre\*\*/);
 });
 
-test('una diplomatura de Identidad Argentina sale con su docente y sin la cola', () => {
-  const markdown = construirMarkdownCarrera({
-    id: 3, nombre: 'Diplomatura en Oratoria', nivel: 'Identidad Argentina', duracion: '2 meses',
-    titulo: 'Certificación Nacional e Internacional', enfoque: 'Modalidad: 100% Online',
-    modalidad: 'A distancia',
-    descripcion: 'Mejorar la confianza. Docente: Lic. Marisol Poletti. Escuela de Liderazgo.',
-    prefix: 'Diplomatura', nombre_corto: 'Oratoria', seccion_duracion: null,
-    seccion_modalidad: 'Lic. Marisol Poletti\n· Belga en comunicación',
-    plan_estudios: 'Módulo 1: Introducción\n• Qué es la oratoria',
-    slides: null, orden: 1, activa: true, destacada: false, nueva: false, proximamente: false,
-  }, 'https://www.siglo21sur.com/carreras/diplomatura-en-oratoria');
-  assert.match(markdown, /- \*\*Institución:\*\* Academia Identidad Argentina/);
-  assert.match(markdown, /- \*\*Escuela:\*\* Diplomatura/);
-  assert.doesNotMatch(markdown, /Docente: Lic\. Marisol/);
-  assert.match(markdown, /> Mejorar la confianza\./);
-  assert.match(markdown, /## Tu docente\n\n\*\*Lic\. Marisol Poletti\*\*/);
-});
-
 // ── La clase de apoyo y el artículo ─────────────────────────────────────────
 
 test('la clase de apoyo sale con su descripción y su texto largo', () => {
@@ -220,20 +202,12 @@ test('la home sale con la oferta agrupada por área', () => {
       descripcion: 'Formación en gestión de organizaciones.', duracion: '4 años',
       titulo: 'Licenciatura en Administración', modalidad: 'A distancia', proximamente: false,
     },
-    {
-      nombre: 'Diplomatura en Oratoria', prefix: null, nivel: 'Identidad Argentina',
-      descripcion: 'Oratoria y expresión.', duracion: '8 meses',
-      titulo: 'Diplomatura en Oratoria', modalidad: 'Presencial', proximamente: false,
-    },
   ];
   const markdown = construirMarkdownInicio(carreras, 'https://www.siglo21sur.com');
 
   assert.match(markdown, /^# Universidad Siglo 21 online: carreras e inscripciones\n/);
   assert.match(markdown, /- \*\*Índice del sitio para agentes:\*\* https:\/\/www\.siglo21sur\.com\/llms\.txt/);
   assert.match(markdown, /### Licenciaturas\n\n- \[Licenciatura en Administración\]\(https:\/\/www\.siglo21sur\.com\/carreras\/licenciatura-en-administracion\)/);
-  // Identidad Argentina no está en la home: su ficha sigue publicada, pero la
-  // vidriera la oculta, igual que la página.
-  assert.doesNotMatch(markdown, /Oratoria/);
   assert.match(markdown, /## Contacto\n\n- \*\*WhatsApp:\*\* 11 3297-3801/);
 });
 

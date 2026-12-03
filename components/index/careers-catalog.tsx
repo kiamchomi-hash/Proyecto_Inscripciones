@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { sendGAEvent } from '@next/third-parties/google';
 import { type Carrera, type CarreraCatalogo, CATEGORIES, getCategoryForCarrera, findCarreraBySlug, carreraToSlug, carreraFullName, AREAS, type AreaId, getAreaForCarrera, DURATION_GROUPS, type DurationGroupId, getDurationGroup, MARCA_MODAL, CASAS, type CasaId, casaDelNivel, casaDelParametro, nivelesDeCasa } from './types';
 import { bajarDetalle, completar, useDetalleCarreras } from './detalle-carreras';
-import { getEscuelaIA } from './identidad-argentina';
 import { CATEGORIAS_TECNOLOGIA, esCursoTeclab, getCategoriaTeclabTecnologia, getFamiliaTeclab, getTipoTeclab, TIPOS_GESTION, type TeclabFamilia } from './teclab';
 import CareerInfoModal from './career-info-modal';
 import { encodeImagePath } from '@/lib/imagenes/rutas';
@@ -111,11 +110,10 @@ interface Props {
   textoDetalle?: string;
 }
 
-// Identidad sigue dentro del catálogo general, pero no ocupa una píldora propia.
-// El curso conserva su lugar en Teclab Tecnología y suma este acceso directo al
-// final de los filtros, tanto en la home como en la landing de Teclab.
+// El curso de Teclab conserva su lugar en Teclab Tecnología y suma este acceso
+// directo al final de los filtros, tanto en la home como en la landing de Teclab.
 const FILTROS_CATALOGO = [
-  ...CATEGORIES.filter(cat => cat.id !== 'identidad_argentina'),
+  ...CATEGORIES,
   { id: 'curso_ia', label: 'Curso de IA', niveles: ['Teclab - Curso'], featured: true },
 ];
 
@@ -294,7 +292,6 @@ export default function CareersCatalog({ carreras, initialCarreraSlug, teclabLan
       'tecnicaturas',
       'teclab_tecnologia',
       'teclab_gestion',
-      'identidad_argentina',
     ];
     return displayOrder.filter(id => filteredGrouped[id]?.length);
   }, [filteredGrouped, searchResults]);
@@ -382,11 +379,7 @@ export default function CareersCatalog({ carreras, initialCarreraSlug, teclabLan
   }, []);
   useEffect(() => {
     if (selectedCarrera) {
-      // En topykly la marca es la Academia, no el CAU. Se mira el host en el
-      // cliente porque el modal también se abre desde el catálogo del CAU.
-      const marca = /(^|\.)topykly\.com$/.test(window.location.hostname)
-        ? 'Academia Identidad Argentina' : 'Universidad Siglo 21 | CAU Online';
-      document.title = `${carreraFullName(selectedCarrera)} | ${marca}`;
+      document.title = `${carreraFullName(selectedCarrera)} | Universidad Siglo 21 | CAU Online`;
       const carreraPath = `/carreras/${carreraToSlug(selectedCarrera)}`;
       if (window.location.pathname !== carreraPath) {
         if (!modalOpenRef.current) {
@@ -425,7 +418,6 @@ export default function CareersCatalog({ carreras, initialCarreraSlug, teclabLan
   const sectionLabels: Record<string, { title: string; accent?: string; titleFiltrado?: string; placeholder: string }> = {
     licenciaturas: { title: 'Licenciaturas', accent: 'Grado', placeholder: 'BUSCAR LICENCIATURA...' },
     tecnicaturas: { title: 'Tecnicaturas', accent: 'Pregrado', placeholder: 'BUSCAR TECNICATURA...' },
-    identidad_argentina: { title: 'Identidad Argentina', placeholder: 'BUSCAR PROGRAMA...' },
     teclab_tecnologia: { title: 'Teclab', accent: 'Tecnología', titleFiltrado: 'Teclab Tecnología', placeholder: '' },
     teclab_gestion: { title: 'Teclab', accent: 'Gestión', titleFiltrado: 'Teclab Gestión', placeholder: '' },
   };
@@ -603,7 +595,7 @@ export default function CareersCatalog({ carreras, initialCarreraSlug, teclabLan
                   <button
                     key={cat.id}
                     onClick={() => handleCategoryClick(cat.id)}
-                    className={`filter-pill ${cat.id === 'all' ? 'filter-pill-all' : ''} ${activeCategory === cat.id ? 'active' : ''} ${cat.featured ? 'featured' : ''} ${cat.id === 'identidad_argentina' ? 'filter-pill-ia' : ''} ${
+                    className={`filter-pill ${cat.id === 'all' ? 'filter-pill-all' : ''} ${activeCategory === cat.id ? 'active' : ''} ${cat.featured ? 'featured' : ''} ${
                       cat.id === 'teclab_tecnologia' ? 'filter-pill-teclab teclab-tecnologia'
                         : cat.id === 'teclab_gestion' ? 'filter-pill-teclab teclab-gestion'
                         : cat.id === 'curso_ia' ? 'filter-pill-teclab teclab-curso'
@@ -702,7 +694,6 @@ export default function CareersCatalog({ carreras, initialCarreraSlug, teclabLan
                   accent={hasFilters ? undefined : section.accent}
                   carreras={items}
                   onCareerClick={handleCareerClick}
-                  isIdentidadArgentina={sectionId === 'identidad_argentina'}
                   familiaTeclab={
                     sectionId === 'teclab_tecnologia' ? 'tecnologia'
                       : sectionId === 'teclab_gestion' ? 'gestion'
@@ -732,17 +723,12 @@ export default function CareersCatalog({ carreras, initialCarreraSlug, teclabLan
   );
 }
 
-const ESCUELAS_IDENTIDAD = ['Liderazgo', 'Tecnología', 'Bienestar', 'Negocios', 'Derecho', 'Administración'] as const;
-
 function getCategoriaDeSeccion(sectionId: string, carrera: Pick<Carrera, 'nombre' | 'nivel'>): string | null {
   if (sectionId === 'teclab_tecnologia') {
     return getCategoriaTeclabTecnologia(carrera);
   }
   if (sectionId === 'teclab_gestion') {
     return getTipoTeclab(carrera);
-  }
-  if (sectionId === 'identidad_argentina') {
-    return getEscuelaIA(carrera);
   }
   return null;
 }
@@ -754,20 +740,16 @@ function getOrdenCategorias(sectionId: string): readonly { id: string; label: st
   if (sectionId === 'teclab_gestion') {
     return TIPOS_GESTION.map(label => ({ id: label, label }));
   }
-  if (sectionId === 'identidad_argentina') {
-    return ESCUELAS_IDENTIDAD.map(label => ({ id: label, label }));
-  }
   return [];
 }
 
 // Career section component
-function CareerSection({ sectionId, title, accent, carreras, onCareerClick, isIdentidadArgentina, familiaTeclab, searchPlaceholder, titleHref, compacto = false, textoDetalle }: {
+function CareerSection({ sectionId, title, accent, carreras, onCareerClick, familiaTeclab, searchPlaceholder, titleHref, compacto = false, textoDetalle }: {
   sectionId: string;
   title: string;
   accent?: string;
   carreras: CarreraCatalogo[];
   onCareerClick: (c: CarreraCatalogo) => void;
-  isIdentidadArgentina?: boolean;
   familiaTeclab?: TeclabFamilia;
   searchPlaceholder: string;
   titleHref?: string;
@@ -802,17 +784,11 @@ function CareerSection({ sectionId, title, accent, carreras, onCareerClick, isId
     return items;
   }, [carreras, sectionId, sectionSearch, categoriaAplicada]);
 
-  const colorAcento = isIdentidadArgentina
-    ? 'var(--ia-blue)'
-    : familiaTeclab === 'tecnologia'
+  const colorAcento = familiaTeclab === 'tecnologia'
       ? 'var(--teclab-cyan)'
       : familiaTeclab === 'gestion'
         ? 'var(--catalogo-titulo-gestion, #b578ff)'
         : 'var(--catalogo-acento)';
-
-  // En topykly la Academia es el sitio entero, no una sección «también» del CAU.
-  const soloIdentidad = carreras.length > 0
-    && carreras.every(c => c.nivel === 'Identidad Argentina');
 
   const titulo = accent ? (
     <span className="catalogo-titulo-partes">
@@ -825,11 +801,6 @@ function CareerSection({ sectionId, title, accent, carreras, onCareerClick, isId
   return (
     <section id={`section-${sectionId}`} className="mb-10">
       <div className="section-header-container">
-        {isIdentidadArgentina && !soloIdentidad && (
-          <div className="mb-2">
-            <span className="ia-section-badge">También en nuestra sede</span>
-          </div>
-        )}
         <div className="flex items-center gap-2 sm:gap-3 mb-2 min-w-0">
           <h2 className="text-xl min-[380px]:text-2xl sm:text-4xl font-black text-white uppercase tracking-tighter min-w-0 pr-1">
             {titleHref ? (
@@ -851,13 +822,6 @@ function CareerSection({ sectionId, title, accent, carreras, onCareerClick, isId
           </button>
           )}
         </div>
-
-        {isIdentidadArgentina && !soloIdentidad && (
-          <p className="ia-section-context">
-            Una propuesta de Academia Identidad Argentina. Cursada 100% online, con
-            certificación nacional e internacional.
-          </p>
-        )}
 
         {!compacto && showSearch && (
           <div className="flex items-center gap-2 mb-3">
@@ -899,12 +863,12 @@ function CareerSection({ sectionId, title, accent, carreras, onCareerClick, isId
         )}
 
         <div
-          className={`flex-grow h-px section-divider ${isIdentidadArgentina ? 'section-divider-ia' : ''} ${familiaTeclab ? `section-divider-teclab teclab-${familiaTeclab}` : ''}`}
+          className={`flex-grow h-px section-divider ${familiaTeclab ? `section-divider-teclab teclab-${familiaTeclab}` : ''}`}
         />
       </div>
 
       <ul
-        className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 min-w-0 mb-6 ${isIdentidadArgentina ? 'ia-section-cards' : ''} ${familiaTeclab ? 'teclab-section-cards' : ''}`}
+        className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 min-w-0 mb-6 ${familiaTeclab ? 'teclab-section-cards' : ''}`}
       >
         {filteredCarreras.map(c => (
           <CareerCard key={c.id} carrera={c} onClick={onCareerClick} textoDetalle={textoDetalle} />
@@ -942,8 +906,6 @@ async function prefetchImages(carrera: CarreraCatalogo) {
 function CareerCard({ carrera, onClick, textoDetalle }: { carrera: CarreraCatalogo; onClick: (c: CarreraCatalogo) => void; textoDetalle?: string }) {
   const { prefix, cleanName } = getCareerInfo(carrera);
   const badge = carrera.proximamente ? 'Próximamente' : carrera.nueva ? 'Nueva' : carrera.destacada ? 'Más buscada' : null;
-  const isIA = getCategoryForCarrera(carrera) === 'identidad_argentina';
-  const escuela = isIA ? getEscuelaIA(carrera) : null;
   const familiaTeclab = getFamiliaTeclab(carrera);
   const isTeclabCourse = esCursoTeclab(carrera);
   const tipoTeclab = familiaTeclab ? getTipoTeclab(carrera) : null;
@@ -983,7 +945,7 @@ function CareerCard({ carrera, onClick, textoDetalle }: { carrera: CarreraCatalo
     <li className="contents">
       <Link
         href={href}
-        className={`career-card group w-full ${isIA ? 'career-card-ia' : ''} ${familiaTeclab ? `career-card-teclab teclab-${familiaTeclab}` : ''} ${isTeclabCourse ? 'career-card-teclab career-card-teclab-curso teclab-curso' : ''}`}
+        className={`career-card group w-full ${familiaTeclab ? `career-card-teclab teclab-${familiaTeclab}` : ''} ${isTeclabCourse ? 'career-card-teclab career-card-teclab-curso teclab-curso' : ''}`}
         data-testid="career-card"
         onClick={handleClick}
         onMouseEnter={handlePrefetch}
@@ -1024,10 +986,7 @@ function CareerCard({ carrera, onClick, textoDetalle }: { carrera: CarreraCatalo
           </div>
         )}
         <div className="career-card-text flex-grow relative min-w-0">
-          {/* En Identidad Argentina todas las fichas son diplomaturas o cursos:
-              repetir el tipo arriba del nombre no agrega nada. Se conserva en
-              Siglo 21 y Teclab, donde sí distingue la oferta. */}
-          {prefix && !isIA && (
+          {prefix && (
             <span className="career-prefix block mb-0.5">{prefix}</span>
           )}
           <span className={`career-card-name block min-w-0 font-semibold text-[1.1rem] leading-tight ${familiaTeclab || isTeclabCourse ? 'text-[#071822]' : 'text-white'}`}>
@@ -1040,12 +999,6 @@ function CareerCard({ carrera, onClick, textoDetalle }: { carrera: CarreraCatalo
         <span className="text-[0.65rem] min-[380px]:text-xs font-bold detail-link px-2 min-[380px]:px-4 py-1.5 min-[380px]:py-2 rounded-lg cursor-pointer text-center self-center">
           {textoDetalle ?? 'Ver detalles'}
         </span>
-        {isIA && (
-          <div className="ia-card-meta">
-            {escuela && <span className="ia-chip ia-chip-escuela">{escuela}</span>}
-            {carrera.duracion && <span className="ia-chip">{carrera.duracion}</span>}
-          </div>
-        )}
       </Link>
     </li>
   );

@@ -6,7 +6,6 @@ import { esCursoTeclab, esTeclab } from './teclab';
 
 const CareerModal = dynamic(() => import('./career-modal'));
 const CarouselModal = dynamic(() => import('./carousel-modal'));
-const IAModal = dynamic(() => import('./ia-modal'));
 const TeclabModal = dynamic(() => import('./teclab-modal'));
 
 interface Props {
@@ -15,10 +14,6 @@ interface Props {
 }
 
 export default function CareerInfoModal({ carrera, onClose }: Props) {
-  if (carrera.nivel === 'Identidad Argentina') {
-    return <IAModal carrera={carrera} onClose={onClose} />;
-  }
-
   // Los cursos comparten el modal de las tecnicaturas: mismo armado desde los
   // campos de texto, con el ambar de curso en vez del acento de la familia.
   if (esTeclab(carrera) || esCursoTeclab(carrera)) {

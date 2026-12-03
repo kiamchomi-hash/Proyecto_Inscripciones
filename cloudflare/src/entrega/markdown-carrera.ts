@@ -13,7 +13,7 @@ import {
   esCursoTeclab, esTeclab, partirDescripcionTeclab, parseCompetenciasTeclab, parsePlanTeclab,
 } from '@/components/index/teclab';
 import {
-  getPlanSlide, getPortada, parseDocente, parseIAMeta, parsePlanModulos,
+  getPlanSlide, getPortada,
   planSlideToAnios, planSlideToExtras, periodosTeclabToAnios, tienePlanDeEstudios,
 } from '@/components/carreras/career-content';
 import { numeroWhatsAppDe } from '../../../lib/whatsapp.ts';
@@ -22,7 +22,6 @@ import { numeroWhatsAppDe } from '../../../lib/whatsapp.ts';
 const INSTITUCIONES: Record<string, string> = {
   siglo21: 'Universidad Siglo 21',
   teclab: 'Teclab · Instituto Técnico Superior',
-  identidad: 'Academia Identidad Argentina',
 };
 
 function linea(titulo: string, valor: string | null | undefined): string | null {
@@ -32,19 +31,12 @@ function linea(titulo: string, valor: string | null | undefined): string | null 
 
 /** Los datos de la cabecera: los mismos que la ficha muestra arriba. */
 function datosDeCarrera(carrera: Carrera): string[] {
-  const esIA = carrera.nivel === 'Identidad Argentina';
   const casa = casaDelNivel(carrera.nivel);
   const lineas: (string | null)[] = [
     linea('Institución', INSTITUCIONES[casa ?? ''] ?? CASAS.find(c => c.id === casa)?.label),
   ];
 
-  if (esIA) {
-    const meta = parseIAMeta(carrera.enfoque || '');
-    lineas.push(linea('Escuela', carrera.prefix || 'Diplomatura'));
-    lineas.push(linea('Duración', carrera.duracion));
-    lineas.push(linea('Modalidad', meta.modalidad));
-    lineas.push(linea('Certificación', meta.certificacion));
-  } else if (esTeclab(carrera) || esCursoTeclab(carrera)) {
+  if (esTeclab(carrera) || esCursoTeclab(carrera)) {
     lineas.push(linea('Duración', carrera.duracion));
     lineas.push(linea('Título', carrera.titulo));
     lineas.push(linea('Modalidad', carrera.modalidad || '100% online'));
@@ -59,19 +51,6 @@ function datosDeCarrera(carrera: Carrera): string[] {
 
 /** El plan de estudios: por años y cuatrimestres, como lo muestra la ficha. */
 function planEnMarkdown(carrera: Carrera): string[] {
-  if (carrera.nivel === 'Identidad Argentina') {
-    const modulos = parsePlanModulos(carrera.plan_estudios || '');
-    if (!modulos.length) return [];
-    const bloques: string[] = ['## Plan de estudios', ''];
-    for (const modulo of modulos) {
-      if (modulo.titulo) bloques.push(`### ${modulo.titulo}`);
-      for (const linea of modulo.contenido.split('\n').map(l => l.trim()).filter(Boolean)) {
-        bloques.push(`- ${linea.replace(/^[•·*-]\s*/, '')}`);
-      }
-    }
-    return bloques;
-  }
-
   if (esTeclab(carrera)) {
     const anios = periodosTeclabToAnios(parsePlanTeclab(carrera.plan_estudios));
     if (!anios.length) return [];
@@ -118,7 +97,6 @@ function faqEnMarkdown(carrera: Carrera): string[] {
 export function construirMarkdownCarrera(carrera: Carrera, url: string): string {
   const nombre = carreraFullName(carrera);
   const casa = casaDelNivel(carrera.nivel);
-  const esIA = carrera.nivel === 'Identidad Argentina';
   const conMaterialTeclab = esTeclab(carrera) || esCursoTeclab(carrera);
 
   const bloques: string[] = [`# ${nombre}`];
@@ -127,9 +105,7 @@ export function construirMarkdownCarrera(carrera: Carrera, url: string): string 
   // partes —el perfil y la salida laboral— y el perfil es el resumen.
   const descripcion = conMaterialTeclab
     ? partirDescripcionTeclab(carrera.descripcion).perfil
-    : esIA
-      ? (carrera.descripcion.split(/\s(?:Docente:|Escuela\s+de\b|Convenio\s+Academia)/)[0] ?? '').trim()
-      : carrera.descripcion;
+    : carrera.descripcion;
   if (descripcion) bloques.push('', `> ${descripcion.replace(/\s+/g, ' ').trim()}`);
 
   bloques.push('', ...datosDeCarrera(carrera));
@@ -151,15 +127,6 @@ export function construirMarkdownCarrera(carrera: Carrera, url: string): string 
     }
     const salida = partirDescripcionTeclab(carrera.descripcion).salida;
     if (salida) bloques.push('', '## Salida laboral', '', salida);
-  }
-
-  // El docente, en Identidad Argentina.
-  if (esIA && carrera.seccion_modalidad) {
-    const docente = parseDocente(carrera.seccion_modalidad);
-    if (docente.nombre) {
-      bloques.push('', '## Tu docente', '', `**${docente.nombre}**`, '');
-      for (const linea of docente.bio) bloques.push(linea, '');
-    }
   }
 
   // En un curso de Teclab el plan es cómo se cursa, no un temario.

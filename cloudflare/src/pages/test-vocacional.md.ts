@@ -6,14 +6,10 @@ import { construirMarkdownCatalogo } from '../entrega/markdown-catalogos';
 import { lineaDeCarrera } from '../entrega/llms-txt';
 import { BASE } from '../entrega/sitemap-xml';
 
-// La versión markdown del test vocacional: `/test-vocacional.md`. El test
-// general recorre las carreras de la oferta salvo las de Identidad Argentina,
-// que tienen su propio test.
+// La versión markdown del test vocacional: `/test-vocacional.md`.
 export const GET: APIRoute = async () => {
   const datos = await datosLlmsTxt(env.DB);
-  const items = datos.carreras
-    .filter(carrera => carrera.nivel !== 'Identidad Argentina')
-    .map(lineaDeCarrera);
+  const items = datos.carreras.map(lineaDeCarrera);
   return new Response(construirMarkdownCatalogo({
     titulo: PAGINAS.vocacional.titulo,
     descripcion: PAGINAS.vocacional.descripcion,

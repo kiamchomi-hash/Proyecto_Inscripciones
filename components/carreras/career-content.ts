@@ -53,56 +53,17 @@ export function getCareerPrefix(carrera: Carrera): { prefix: string; cleanName: 
   return { prefix, cleanName };
 }
 
-/** Parsea el campo enfoque de Identidad Argentina en metadatos estructurados. */
-export function parseIAMeta(enfoque: string): { modalidad: string; certificacion: string } {
-  const lines = enfoque.split('\n');
-  let modalidad = '100% Online';
-  let certificacion = 'Nacional e Internacional';
-  for (const line of lines) {
-    if (line.startsWith('Modalidad:')) modalidad = line.replace('Modalidad:', '').trim();
-    if (line.startsWith('Certificación:')) certificacion = line.replace('Certificación:', '').trim();
-  }
-  return { modalidad, certificacion };
-}
-
 /**
  * La modalidad en pocas palabras, para que se vea a primera vista que no hay
  * que viajar: la ficha, los modales y el formulario la muestran igual.
  *
  * Siglo 21 dice "cursada online" y no "100% online": la cursada es en la
  * plataforma, pero la modalidad distribuida tiene instancias en la sede (los
- * datos estructurados de la ficha la declaran `blended`). En Identidad,
- * "híbrido" es en vivo por Innova Virtual, no presencial: se dice así.
+ * datos estructurados de la ficha la declaran `blended`).
  */
 export function modalidadCorta(carrera: Pick<Carrera, 'nivel'> & { enfoque?: string | null }): string {
   if (esTeclab(carrera) || esCursoTeclab(carrera)) return '100% online';
-  if (carrera.nivel === 'Identidad Argentina') {
-    const { modalidad } = parseIAMeta(carrera.enfoque || '');
-    return /h[ií]brid|en vivo/i.test(modalidad) ? 'Online, con clases en vivo' : '100% online';
-  }
   return 'Cursada online';
-}
-
-/** Parsea el plan_estudios de Identidad Argentina en modulos. */
-export function parsePlanModulos(plan: string): { titulo: string; contenido: string }[] {
-  const blocks = plan.split(/\n\n+/);
-  const modulos: { titulo: string; contenido: string }[] = [];
-  for (const block of blocks) {
-    const lines = block.split('\n');
-    const firstLine = lines[0]?.trim() || '';
-    if (firstLine.startsWith('Módulo ') || firstLine.startsWith('Masterclass ')) {
-      modulos.push({ titulo: firstLine, contenido: lines.slice(1).join('\n').trim() });
-    } else {
-      modulos.push({ titulo: '', contenido: block.trim() });
-    }
-  }
-  return modulos;
-}
-
-/** Parsea seccion_modalidad de Identidad Argentina en docente + bio. */
-export function parseDocente(raw: string): { nombre: string; bio: string[] } {
-  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-  return { nombre: lines[0] || '', bio: lines.slice(1).map(l => l.replace(/^·\s*/, '')) };
 }
 
 // ── Acceso a los slides ──
@@ -188,12 +149,6 @@ export function tienePlanDeEstudios(carrera: Carrera): boolean {
 
   const slide = getPlanSlide(carrera);
   const conMaterias = Boolean(slide && contarMaterias(slide) > 0);
-
-  // parsePlanModulos('') devuelve un modulo vacio, no una lista vacia: sin este
-  // guarda toda carrera de convenio sin plan diria que si.
-  if (carrera.nivel === 'Identidad Argentina') {
-    return conMaterias || (Boolean(carrera.plan_estudios) && parsePlanModulos(carrera.plan_estudios!).length > 0);
-  }
   return conMaterias || Boolean(carrera.plan_estudios);
 }
 
@@ -208,14 +163,12 @@ type CarreraEnMensaje = Pick<Carrera, 'nombre' | 'prefix' | 'nivel'>;
  * de Siglo 21 el "Licenciatura en" vive en `prefix`, y esa funcion ademas le saca
  * el "Grado / " de adelante y no lo duplica en Teclab, que ya lo trae en el nombre.
  *
- * Cursos y diplomaturas se quedan con la redaccion vieja, sin "la carrera" ni
- * mayuscula: no son carreras, y el nombre ya dice lo que son ("sobre Diplomatura
- * en Oratoria"). Identidad Argentina entra entera por ahi -- sus doce filas son
- * diplomaturas o cursos.
+ * Los cursos se quedan con la redaccion vieja, sin "la carrera" ni mayuscula:
+ * no son carreras, y el nombre ya dice lo que son.
  */
 function nombreEnMensaje(carrera: CarreraEnMensaje): string {
   const nombre = carreraFullName(carrera);
-  if (carrera.nivel === 'Identidad Argentina' || esCursoTeclab(carrera)) return nombre;
+  if (esCursoTeclab(carrera)) return nombre;
   return `la carrera *${nombre.toUpperCase()}*`;
 }
 

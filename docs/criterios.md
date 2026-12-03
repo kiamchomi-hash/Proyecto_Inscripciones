@@ -362,18 +362,19 @@ referencia, se agregó para llenar el aire a la derecha de la franja verde y se
 notó. Si una zona queda vacía, se resuelve con tipografía, con aire o con un
 dato; no con una figura.
 
-### Identidad Argentina se migra a otro sitio
+### Identidad Argentina vive en otro sitio
 
-Decidido el 23/08/2026: su oferta no lleva página propia en `siglo21sur.com`. **No
-hacer un `/identidad`** — ya se descartó. Desde el 07/09/2026, por pedido del
-usuario, sus diplomaturas ya no aparecen en el catálogo ni en los selectores
-de la home. Sus páginas, enlaces y entradas del sitemap se conservan: el filtro
-se aplica sólo en `app/page.tsx`.
+Decidido el 23/08/2026 y ejecutado el 03/12/2026: su oferta no tiene página en
+`siglo21sur.com`. **No hacer un `/identidad`** — ya se descartó. Las ocho
+diplomaturas se sirven en `topykly.com`; desde el CAU responden 410, y su nivel
+quedó fuera de la taxonomía del catálogo, del sitemap y del formulario.
 
-Cuando se haga, en este repo hay que desarmar la categoría `identidad_argentina`
-del catálogo, `components/index/ia-modal.tsx`, la casa `identidad` de
-`components/formularios/casas.ts`, las diplomaturas del buscador del formulario y
-sus URLs del sitemap.
+El código del segundo sitio salió de este repo el 03/12/2026: queda en la rama
+`archivo/identidad-2026-12-03` de GitHub, que es de donde se puede volver a
+levantar. El Worker `cau-identidad-20261126` sigue publicado con su última
+versión y sus formularios comparten la base y la cola con el CAU, así que la
+casa `identidad` sigue en `cloudflare/src/operativa` para enrutar esos avisos
+por Telegram, aunque ya no se pueda publicar desde acá.
 
 **Tampoco hace falta un `/siglo21`:** la home ya *es* esa página —su `<title>` y su
 canónica lo son— y duplicarla partiría el tráfico de la página más fuerte del

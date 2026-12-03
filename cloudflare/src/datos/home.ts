@@ -14,24 +14,10 @@ export function aCatalogo(fila: CarreraCatalogoPublico): CarreraCatalogo {
 }
 
 /**
- * Lo que la home muestra del catálogo: sólo carreras visibles y sin Identidad
- * Argentina, que se oculta únicamente acá (su ficha sigue publicada). Mismo
- * filtro que `app/page.tsx`, aplicado después de la taxonomía compartida.
+ * Lo que la home muestra del catálogo: las carreras visibles según la
+ * taxonomía compartida. Mismo filtro que `app/page.tsx`.
  */
 export async function carrerasDeHome(db: D1Database): Promise<CarreraCatalogo[]> {
   const filas = await listarCatalogoPublico(db);
-  return filas
-    .filter(fila => fila.nivel !== 'Identidad Argentina')
-    .map(aCatalogo);
-}
-
-/**
- * La portada de topykly: sólo las diplomaturas y cursos de la Academia. Es la
- * lista inversa de `carrerasDeHome`, sin compartir estado ni inventar campos.
- */
-export async function carrerasDeIdentidad(db: D1Database): Promise<CarreraCatalogo[]> {
-  const filas = await listarCatalogoPublico(db);
-  return filas
-    .filter(fila => fila.nivel === 'Identidad Argentina')
-    .map(aCatalogo);
+  return filas.map(aCatalogo);
 }

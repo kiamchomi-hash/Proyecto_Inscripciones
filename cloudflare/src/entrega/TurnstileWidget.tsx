@@ -1,5 +1,4 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import IsotipoIA from '@/components/index/ia-isotipo';
 import {
   cargarScriptTurnstile, leerDemo, leerSitio, montarTurnstile,
   ANCHO_MINIMO_FLEXIBLE, TOKEN_DEMO,
@@ -15,7 +14,7 @@ type Props = {
    * se importa de `casas.ts` para que el widget siga sirviendo a la FAQ y a
    * clases de apoyo, que no tienen casa.
    */
-  marca?: 'siglo21' | 'teclab' | 'identidad';
+  marca?: 'siglo21' | 'teclab';
   /** Modo invisible de Cloudflare: casi nunca pinta nada, sin marcador. */
   invisible?: boolean;
   /**
@@ -25,9 +24,8 @@ type Props = {
   cargar?: boolean;
 };
 
-/** La marca de la casa, para el marcador. Identidad va en su isotipo propio. */
-function Marca({ marca }: { marca: 'siglo21' | 'teclab' | 'identidad' }) {
-  if (marca === 'identidad') return <IsotipoIA className="h-6 w-auto opacity-70" />;
+/** La marca de la casa, para el marcador. */
+function Marca({ marca }: { marca: 'siglo21' | 'teclab' }) {
   const src = marca === 'teclab'
     ? '/imagenes/teclab/logo-teclab.webp'
     : '/imagenes/imagenes_cau/siglo21-marca.svg';

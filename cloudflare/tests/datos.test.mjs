@@ -58,9 +58,10 @@ test('filtro de oferta compartido, inactivas fuera y próximas visibles; orden e
   await insertarCarrera(db, 4, { nivel: 'Teclab - Curso', orden: 1, proximamente: 1 });
   await insertarCarrera(db, 5, { nivel: 'Identidad Argentina', orden: 1, slides: '[]' });
   const filas = await listarCatalogoPublico(db);
-  assert.deepEqual(filas.map(c => c.id), [4, 5, 1]);
+  // La 5 es de un nivel retirado: no entra al catálogo.
+  assert.deepEqual(filas.map(c => c.id), [4, 1]);
+  assert.equal(filas[0].tieneSlides, false);
   assert.equal(filas[1].tieneSlides, false);
-  assert.equal(filas[2].tieneSlides, false);
 });
 
 test('lectura privada conserva JSON, nota nula y fecha date sin convertirla a UTC', async t => {

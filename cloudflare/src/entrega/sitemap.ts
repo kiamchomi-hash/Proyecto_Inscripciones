@@ -4,15 +4,10 @@ import {
 import { esTeclab, getPortadaTeclab } from '../../../components/index/teclab.ts';
 import { CARRERAS_NO_INDEXADAS } from './noindex.ts';
 import { BASE, type EntradaSitemap } from './sitemap-xml.ts';
-import { baseDeSitio, type Sitio } from './sitios.ts';
 
 // Misma lista, mismo orden y mismos metadatos que `app/sitemap.ts`. Los datos
 // llegan de D1 (`src/datos/sitemap.ts`) y acá sólo se proyectan; ninguna ruta
 // nueva ni de prueba entra al sitemap.
-//
-// Hay dos sitemaps: el del CAU, que ya no incluye las diplomaturas de
-// Identidad Argentina porque en ese dominio responden 410, y el de topykly,
-// que publica sólo esas fichas y su portada.
 const ITEMS_PAGE_1 = 3;
 const ITEMS_PER_PAGE = 6;
 
@@ -42,10 +37,6 @@ export interface DatosSitemap {
   articulos: NovedadSitemap[];
 }
 
-export interface OpcionesSitemap {
-  sitio?: Sitio;
-}
-
 /** URLs percent-encodeadas igual que `new URL(ruta, baseUrl).href` de Next. */
 export const urlImagen = (ruta: string, base = BASE) => new URL(ruta, base).href;
 
@@ -66,18 +57,11 @@ export function totalPaginasNovedades(total: number): number {
   return Math.max(1, 1 + Math.ceil(Math.max(0, total - ITEMS_PAGE_1) / ITEMS_PER_PAGE));
 }
 
-export function construirSitemap(datos: DatosSitemap, { sitio = 'principal' }: OpcionesSitemap = {}): EntradaSitemap[] {
-  const base = baseDeSitio(sitio);
-  const identidad = sitio === 'identidad';
+export function construirSitemap(datos: DatosSitemap): EntradaSitemap[] {
+  const base = BASE;
 
-  // Identidad Argentina deja de listarse en el sitemap del CAU: sus fichas se
-  // sirven en topykly y desde acá responden 410. En el sitio nuevo son las
-  // únicas carreras que entran.
   const carreras: EntradaSitemap[] = datos.carreras
     .filter(carrera => esCarreraVisible(carrera))
-    .filter(carrera => identidad
-      ? carrera.nivel === 'Identidad Argentina'
-      : carrera.nivel !== 'Identidad Argentina')
     .filter(carrera => !CARRERAS_NO_INDEXADAS.has(`/carreras/${carreraToSlug(carrera)}`))
     .map(carrera => {
       const imagen = imagenDeCarrera(carrera);
@@ -89,13 +73,6 @@ export function construirSitemap(datos: DatosSitemap, { sitio = 'principal' }: O
         ...(imagen ? { images: [urlImagen(imagen, base)] } : {}),
       };
     });
-
-  if (identidad) {
-    return [
-      { url: `${base}/`, changeFrequency: 'monthly', priority: 1 },
-      ...carreras,
-    ];
-  }
 
   // Sin lastmod: `materias.updated_at` cambia cuando un profesor toca horarios,
   // aunque la página ya no muestre calendario.

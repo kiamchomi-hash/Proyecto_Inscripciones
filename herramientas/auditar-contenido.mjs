@@ -110,7 +110,7 @@ for (const c of visibles) {
   const slides = Array.isArray(c.slides) ? c.slides : null;
   if (!slides || slides.length === 0) {
     // Convenio y la oferta Teclab arman la ficha desde sus campos, sin slides.
-    const tieneModalPropio = categoria === 'identidad_argentina' || categoria === 'teclab_tecnologia' || categoria === 'teclab_gestion';
+    const tieneModalPropio = categoria === 'teclab_tecnologia' || categoria === 'teclab_gestion';
     if (!tieneModalPropio) {
       // Esta lista es la unica red que queda: hasta el 01/08/2026 habia ademas
       // un aviso por clic (/api/notificar-carrera), que se elimino.

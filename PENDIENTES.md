@@ -1,6 +1,6 @@
 # Pendientes
 
-Reordenada el 30/10/2026 por prioridad, con el orden marcado por el usuario punto por punto sobre la lista del 16/10/2026. Criterio general: **lo de Teclab manda** —dentro de cada nivel va primero— y es lo único que llega a «alta» por defecto; Siglo 21 e Identidad bajan un escalón salvo que se indique lo contrario. Cada entrada conserva entre paréntesis su número en la lista anterior, para poder seguir refiriéndose a cada tarea como antes.
+Reordenada el 30/10/2026 por prioridad, con el orden marcado por el usuario punto por punto sobre la lista del 16/10/2026. Criterio general: **lo de Teclab manda** —dentro de cada nivel va primero— y es lo único que llega a «alta» por defecto; Siglo 21 baja un escalón salvo que se indique lo contrario. Cada entrada conserva entre paréntesis su número en la lista anterior, para poder seguir refiriéndose a cada tarea como antes.
 
 Marcar una tarea terminada sólo con evidencia y mover su detalle al historial; las revisiones repetibles van en rutinas.
 
@@ -12,15 +12,14 @@ La prioridad de esta lista ordena el backlog; la cola ordena qué se propone hac
 
 - Cargar Diseño y Desarrollo de IA y Comunicación Digital (pendiente 1): **Diseño y Desarrollo de IA cargado el 20/11/2026** (id 251, con el alta de Administración de Negocios Digitales Financieros, id 252) tras confirmarlo el asesor; sigue pendiente Comunicación Digital, esperar a que Teclab la publique. Quedan sin precio y sin resolución las dos del 20/11.
 
-**Reservados para Claude Code (20/11/2026, revisado el 22/11/2026):** el pendiente 14 se deja (el 5 se cerró el 27/11/2026, y el 8 y el 9 el 28/11/2026) para cuando el usuario tenga Claude; no se abordan desde OpenCode. Siguen en su nivel de prioridad original.
+**Reservados para Claude Code:** sin pendientes. Los que estaban en la lista (5, 8, 9 y 14) se cerraron entre el 27/11/2026 y el 03/12/2026.
 
 ## Alta
 
-Las altas de Teclab van primero; después las demás.
-
-14. **Identidad Argentina: formulario y carpeta propia** (53; footer y modales rehechos el 26/11/2026). La Academia ya vive en `topykly.com` con el Worker `cau-identidad-20261126`; quedan pendientes el formulario, y separar todo Identidad en una carpeta propia del escritorio, fuera de `proyecto-cau`, para no mezclarlo con Siglo 21. No crear `/identidad` en este repo. [Detalle](odd/tasks/identidad-pendientes.md).
-
+Sin pendientes de alta.
 ## Media
+
+- **Terminar el reel de Programación de Teclab: falta la locución** (02/12/2026). El video está armado y aprobado en lo visual y en la música (`contenidos/teclab/remotion/teclab-carreras/src/reel-programacion/`, composición `ReelProgramacion`; ojeada en `contenidos/teclab/en-curso/2026-11-30-reel-programacion/ojeada-reel-programacion.mp4`). La voz es Kadrath y la toma 1 quedó elegida, salvo «Ese alguien puede ser vos», que hay que regenerar calmo, al ritmo de lo anterior y con pausas («esa persona… podés ser… vos»); el último intento falló en ElevenLabs. Después: cortar por frase, montar con la música bajando debajo de la voz, reajustar duraciones y render final. Queda pendiente elegir el ambiente de código del fondo (A, B o C). Se cambió de cuenta de ElevenLabs: comprobar la conexión y los créditos antes de generar. Guion, decisiones y descartes en el `proceso.md` de esa carpeta.
 
 - **Automatizar la carga del contenido de Teclab a Instagram** (28/11/2026): publicar sin subir cada pieza a mano desde la app. Falta definir el alcance (qué contenido, con qué frecuencia y qué cuenta) antes de elegir el camino: programación desde la app, Meta Business Suite o la API de Instagram con cuenta profesional. Relacionado con las piezas ya generadas (`contenidos/teclab/aprobados/`, la skill `reels`) y con las [campañas de Instagram](docs/plans/2026-11-23-campanas-instagram-inscripciones.md), que hoy no cubren la publicación.
 
@@ -125,6 +124,10 @@ Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 - **Dar imágenes a las carreras de Identidad Argentina** (46c).
 
 - **Mirar las fichas de `siglo21online.com.ar` para sumar ideas a las páginas de carreras** (6.3; descartada el 22/11/2026 a pedido del usuario): se retira sin incorporar ideas de ese sitio a las fichas. No confundir con la revisión de las fichas de Teclab contra `siglo21online.com.ar/teclab` (pendiente 11), cerrada el 21/11/2026 con el diferimiento del CSS del formulario.
+
+## Cerradas el 03/12/2026
+
+- **Identidad Argentina: formulario y carpeta propia** (14): cerrada por decisión del usuario el 03/12/2026. La Academia sigue viva en `topykly.com` con el Worker `cau-identidad-20261126`, que no se volvió a publicar ni se tocó. Todo lo de Identidad salió de este repo: la casa del catálogo y del formulario, el modal propio, el isotipo, los estilos, las imágenes de fichas, el segundo sitio del paquete (`sitios.ts`, `PaginaIdentidad.tsx`, `wrangler-identidad.json`, `publicar-identidad.mjs`), los SQL, los documentos y las pruebas. La fuente queda en la rama `archivo/identidad-2026-12-03` de GitHub. Del lado del CAU se conservan sólo dos cosas, con motivo: las fichas responden **410** y el smoke lo vigila, y la casa `identidad` sigue en `cloudflare/src/operativa` porque los formularios de topykly comparten la cola y sus avisos por Telegram los manda el Worker del CAU. **Cambió sólo el código: D1 no se tocó**, así que la Academia sigue leyendo sus carreras y guardando leads. Queda del lado del sitio de la Academia actualizar la nota `/novedades/articulo/identidad-argentina-diplomaturas`, que sigue publicada y enlazando a una categoría que el CAU ya no muestra.
 
 ## Cerradas el 28/11/2026
 

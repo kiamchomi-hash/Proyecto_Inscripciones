@@ -51,7 +51,7 @@ export function comandoLocal(nombre) {
     // y sembrado. Requiere build previo, igual que runtime y paridad.
     // `cache-produccion` cuida la caché de borde del entry de producción, que
     // no se puede importar desde node.
-    entrega: ['--test', 'tests/entrega.test.mjs', 'tests/sitios.test.mjs', 'tests/cache-produccion.test.mjs',
+    entrega: ['--test', 'tests/entrega.test.mjs', 'tests/cache-produccion.test.mjs',
       'tests/assets-r2.test.mjs', 'tests/assets-html.test.mjs',
       'tests/assets-build.test.mjs', 'tests/sincronizar-assets-r2.test.mjs', 'tests/inventario-imagenes.test.mjs',
       'tests/llms-txt.test.mjs', 'tests/markdown.test.mjs'],
@@ -68,7 +68,7 @@ export function comandoLocal(nombre) {
     telemetria: ['--test', '--test-concurrency=1', 'tests/telemetria.test.mjs', 'tests/analitica.test.mjs',
       'tests/whatsapp-clicks.test.mjs', 'tests/calendario-salidas.test.mjs', 'tests/vocacional-embudo.test.mjs',
       'tests/teclab-embudo.test.mjs', 'tests/digest-teclab.test.mjs'],
-    identidad: ['--test', 'tests/turnstile.test.mjs'],
+    turnstile: ['--test', 'tests/turnstile.test.mjs'],
     // Widget de Turnstile con dobles del documento y del entorno público:
     // ni red ni DOM real.
     navegador: ['--test', 'tests/turnstile-navegador.test.mjs'],
@@ -110,7 +110,7 @@ export function entornoPaso(nombre, paso, base) {
     : base;
 }
 
-export const PASOS_CHECK = ['seguridad', 'preparacion', 'publicacion', 'tipos', 'build', 'diagnostico', 'datos', 'control', 'api', 'crons', 'telemetria', 'envios', 'recuperacion', 'identidad', 'materias', 'importacion', 'navegador', 'staging-local', 'staging-protegido', 'runtime', 'entrega', 'paridad', 'build-e2e', 'e2e'];
+export const PASOS_CHECK = ['seguridad', 'preparacion', 'publicacion', 'tipos', 'build', 'diagnostico', 'datos', 'control', 'api', 'crons', 'telemetria', 'envios', 'recuperacion', 'turnstile', 'materias', 'importacion', 'navegador', 'staging-local', 'staging-protegido', 'runtime', 'entrega', 'paridad', 'build-e2e', 'e2e'];
 
 export function ejecutar(nombre) {
   verificarArchivosLocales(raiz);

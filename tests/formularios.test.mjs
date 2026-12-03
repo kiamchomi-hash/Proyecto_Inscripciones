@@ -6,7 +6,7 @@ import { esCarreraVisible } from '../components/index/types.ts';
 
 // La oferta que el sitio publica hoy, segun getCategoryForCarrera().
 const NIVELES_DE_LA_OFERTA = [
-  'Grado', 'Grado (CCC)', 'Pregrado', 'Identidad Argentina',
+  'Grado', 'Grado (CCC)', 'Pregrado',
   'Teclab - Tecnología', 'Teclab - Curso', 'Teclab - Gestión',
 ];
 
@@ -17,14 +17,14 @@ test('cada campo declara la columna real de la tabla', () => {
 });
 
 test('ningun campo comparte columna con otro, salvo la provincia de Teclab', () => {
-  // `provinciaTeclab` es la columna `provincia` como desplegable: Identidad la
-  // pide en texto libre y Teclab con la lista de su formulario de vinculación.
+  // `provinciaTeclab` es la columna `provincia` como desplegable con la lista
+  // del formulario de vinculación de Teclab.
   const columnas = Object.entries(CAMPOS)
     .filter(([id]) => id !== 'provinciaTeclab')
     .map(([, campo]) => campo.columna);
   assert.equal(new Set(columnas).size, columnas.length);
   assert.equal(columnaDe('provinciaTeclab'), 'provincia');
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const modo of ['contacto', 'preinscripcion', 'usuario']) {
       const campos = camposDe(casa, modo);
       assert.ok(!(campos.includes('provincia') && campos.includes('provinciaTeclab')), `${casa}.${modo} pide la provincia dos veces`);
@@ -43,7 +43,6 @@ test('la preinscripcion de Teclab es corta y el legajo pasa a «usuario»', () =
     'email', 'telefono',
   ]);
   assert.deepEqual(camposDe('siglo21', 'usuario'), []);
-  assert.deepEqual(camposDe('identidad', 'usuario'), []);
   assert.deepEqual(obligatoriosDe('teclab', 'preinscripcion'), camposDe('teclab', 'preinscripcion'));
   assert.equal(armarPayload('teclab', 'usuario', {}).tipoFormulario, 'usuario');
 });
@@ -67,7 +66,7 @@ test('la casa sale del nivel de la carrera', () => {
   assert.equal(casaDeCarrera({ nivel: 'Teclab - Tecnología' }), 'teclab');
   assert.equal(casaDeCarrera({ nivel: 'Teclab - Gestión' }), 'teclab');
   assert.equal(casaDeCarrera({ nivel: 'Teclab - Curso' }), 'teclab');
-  assert.equal(casaDeCarrera({ nivel: 'Identidad Argentina' }), 'identidad');
+  assert.equal(casaDeCarrera({ nivel: 'Identidad Argentina' }), null);
 });
 
 test('una carrera fuera de la oferta no tiene casa', () => {
@@ -76,32 +75,19 @@ test('una carrera fuera de la oferta no tiene casa', () => {
   assert.equal(casaDeCarrera(null), null);
 });
 
-test('el legajo de Identidad es corto: quien es y donde vive', () => {
-  const campos = camposDe('identidad', 'preinscripcion');
-  // No hay requisitos de ingreso, asi que nada del secundario ni del legajo
-  // largo de Siglo 21.
-  for (const ausente of ['colegio', 'nivelEstudios', 'estadoCivil', 'tipoDocumento', 'codigoPostal']) {
-    assert.ok(!campos.includes(ausente), `identidad no deberia pedir ${ausente}`);
-  }
-  for (const pide of ['email', 'nombre', 'apellido', 'telefono', 'dni', 'nacionalidad', 'provincia', 'localidad', 'domicilio']) {
-    assert.ok(campos.includes(pide), `identidad deberia pedir ${pide}`);
-  }
-});
-
 test('las equivalencias son solo de Siglo 21', () => {
   assert.ok(camposDe('siglo21', 'contacto').includes('equivalencias'));
   assert.ok(!camposDe('teclab', 'contacto').includes('equivalencias'));
-  assert.ok(!camposDe('identidad', 'contacto').includes('equivalencias'));
 });
 
-test('el contacto es corto en las tres casas', () => {
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+test('el contacto es corto en las dos casas', () => {
+  for (const casa of ['siglo21', 'teclab']) {
     assert.ok(camposDe(casa, 'contacto').length <= 8, `el contacto de ${casa} se hizo largo`);
   }
 });
 
 test('todo campo declarado por una casa existe en el registro', () => {
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const modo of ['contacto', 'preinscripcion', 'usuario']) {
       for (const campo of camposDe(casa, modo)) {
         assert.ok(CAMPOS[campo], `${casa}.${modo} declara un campo inexistente: ${campo}`);
@@ -123,17 +109,16 @@ test('las casas cubren toda la oferta visible, y nada mas', () => {
 });
 
 test('lo que la casa no pide no viaja, aunque este cargado', () => {
-  // El lead completo medio legajo de Siglo 21 y despues eligio una diplomatura.
+  // El lead completo medio legajo de Siglo 21 y despues eligio una carrera.
   const estado = {
     nombre: 'Ana', apellido: 'Diaz', dni: '30111222',
     colegio: 'Normal 5', medioPago: 'Tarjeta', estadoCivil: 'Soltero/a',
   };
-  const payload = armarPayload('identidad', 'preinscripcion', estado);
+  const payload = armarPayload('teclab', 'preinscripcion', estado);
 
   assert.equal(payload.nombre, 'Ana');
-  assert.equal(payload.dni, '30111222');
   for (const ausente of ['colegio', 'medioPago', 'estadoCivil']) {
-    assert.equal(ausente in payload, false, `${ausente} no deberia viajar a identidad`);
+    assert.equal(ausente in payload, false, `${ausente} no deberia viajar`);
   }
 });
 
@@ -151,7 +136,7 @@ test('las equivalencias no se cuelan en una casa que no las ofrece', () => {
 });
 
 test('un campo vacio viaja igual: borrar un dato tiene que poder guardarse', () => {
-  const payload = armarPayload('identidad', 'preinscripcion', { nombre: '', dni: '30111222' });
+  const payload = armarPayload('teclab', 'preinscripcion', { nombre: '', dni: '30111222' });
   assert.equal('nombre' in payload, true);
   assert.equal(payload.nombre, '');
 });
@@ -171,7 +156,7 @@ test('la preinscripcion de Siglo 21 no pide datos de residencia', () => {
 });
 
 test('los obligatorios de una casa son campos que esa casa pide', () => {
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const modo of ['contacto', 'preinscripcion', 'usuario']) {
       const campos = camposDe(casa, modo);
       for (const campo of obligatoriosDe(casa, modo)) {
@@ -183,14 +168,14 @@ test('los obligatorios de una casa son campos que esa casa pide', () => {
 
 test('el contacto no exige nada: la regla es mail o telefono', () => {
   // Un contacto que bloquea pierde el lead. El legajo si puede exigir.
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     assert.deepEqual(obligatoriosDe(casa, 'contacto'), []);
   }
   assert.ok(obligatoriosDe('siglo21', 'preinscripcion').length > 0);
 });
 
 test('no se pregunta la modalidad: toda la oferta es virtual', () => {
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const modo of ['contacto', 'preinscripcion']) {
       assert.ok(!camposDe(casa, modo).includes('modalidad'), `${casa}.${modo} sigue pidiendo modalidad`);
     }
@@ -205,7 +190,7 @@ test('sin carrera elegida se piden los campos que toda casa comparte', () => {
   assert.ok(!contacto.includes('equivalencias'));
 
   const pre = camposComunes('preinscripcion');
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const campo of pre) {
       assert.ok(camposDe(casa, 'preinscripcion').includes(campo), `${casa} no pide ${campo}`);
     }
@@ -221,10 +206,10 @@ test('cada campo cae en un grupo conocido', () => {
 
 test('equivalencias no se ofrecen hasta saber que la casa es Siglo 21', () => {
   // Solo Siglo 21 las acredita. Mostrarlas "por las dudas" en la home promete
-  // algo que Teclab e Identidad no pueden cumplir.
+  // algo que Teclab no puede cumplir.
   assert.ok(!camposComunes('contacto').includes('equivalencias'));
   assert.ok(camposDe('siglo21', 'contacto').includes('equivalencias'));
-  for (const casa of ['teclab', 'identidad']) {
+  for (const casa of ['teclab']) {
     for (const modo of ['contacto', 'preinscripcion']) {
       assert.ok(!camposDe(casa, modo).includes('equivalencias'), `${casa} no acredita equivalencias`);
     }
@@ -235,7 +220,7 @@ test('el contacto reserva el lugar de todo lo que alguna casa pide', () => {
   // Sin esto el formulario se agranda y se achica al cambiar de carrera: es el
   // checkbox de equivalencias, que solo tiene Siglo 21.
   const posibles = camposPosibles('contacto');
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const campo of camposDe(casa, 'contacto')) {
       assert.ok(posibles.includes(campo), `${casa} pide ${campo} y no esta reservado`);
     }
@@ -247,7 +232,7 @@ test('el contacto reserva el lugar de todo lo que alguna casa pide', () => {
 
 test('en una preinscripcion se pide todo, salvo lo que depende del domicilio o el portal no exige', () => {
   // Es un legajo: el que no quiere darlos tiene el formulario de contacto.
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     const campos = camposDe(casa, 'preinscripcion');
     const obl = obligatoriosDe(casa, 'preinscripcion');
     const opcionales = CASAS[casa].opcionales ?? [];
@@ -275,7 +260,7 @@ test('teclab pide el codigo postal sin exigirlo, como su portal', () => {
 
 test('el medio de pago no se pregunta: se habla con el lead', () => {
   assert.equal('medioPago' in CAMPOS, false);
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const modo of ['contacto', 'preinscripcion']) {
       assert.ok(!camposDe(casa, modo).includes('medioPago'), `${casa}.${modo} sigue pidiendolo`);
     }
@@ -289,7 +274,7 @@ test('piso, depto y torre son opcionales por lo que son, no por la casa', () => 
     assert.equal(CAMPOS[id].siempreOpcional, true, `${id} deberia ser siempre opcional`);
   }
   // Y ninguna casa puede exigirlos.
-  for (const casa of ['siglo21', 'teclab', 'identidad']) {
+  for (const casa of ['siglo21', 'teclab']) {
     for (const modo of ['preinscripcion', 'usuario']) {
       for (const id of obligatoriosDe(casa, modo)) {
         assert.ok(!CAMPOS[id].siempreOpcional, `${casa}.${modo} exige ${id}, que es siempre opcional`);

@@ -14,15 +14,9 @@ import { BASE } from './sitemap-xml.ts';
 import { LINEAS_DE_CONTACTO } from './markdown-sede.ts';
 import { lineaDeCarrera, type CarreraLlms } from './llms-txt.ts';
 
-/**
- * Las carreras que muestra la home. Son las visibles menos Identidad
- * Argentina, que la home oculta aunque su ficha siga publicada: el mismo
- * filtro que `carrerasDeHome` en `src/datos/home.ts`.
- */
+/** Las carreras que muestra la home: las visibles de la taxonomía compartida. */
 export function carrerasDeInicio(carreras: CarreraLlms[]): CarreraLlms[] {
-  return carreras
-    .filter(esCarreraVisible)
-    .filter(carrera => carrera.nivel !== 'Identidad Argentina');
+  return carreras.filter(esCarreraVisible);
 }
 
 export function construirMarkdownInicio(carreras: CarreraLlms[], url: string): string {

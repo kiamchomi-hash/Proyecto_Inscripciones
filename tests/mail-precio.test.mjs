@@ -224,10 +224,8 @@ test('el id de la suscripción se valida como UUID', () => {
 });
 
 // Restaurar Teclab no debe cambiar el destino de las otras casas.
-test('WhatsApp de Identidad y Siglo 21 apunta al número del CAU', () => {
-  assert.equal(whatsapp.numeroWhatsAppDe('identidad'), '5491132973801');
-  assert.equal(whatsapp.NUMERO_TECLAB_IDENTIDAD, '5491132973801');
-  for (const casa of ['siglo21', null, undefined]) {
+test('WhatsApp de Siglo 21 y Teclab apunta al número del CAU', () => {
+  for (const casa of ['siglo21', 'teclab', null, undefined]) {
     assert.equal(whatsapp.numeroWhatsAppDe(casa), '5491132973801');
   }
 });

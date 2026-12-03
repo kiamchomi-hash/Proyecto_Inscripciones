@@ -1,7 +1,7 @@
 import type { Carrera } from '@/components/index/types';
 import { carreraFullName, carreraToSlug } from '@/components/index/types';
 import { esCursoTeclab, esTeclab, getFamiliaTeclab, getFichaTeclab, parseEnfoqueTeclab } from '@/components/index/teclab';
-import { parseIAMeta, tienePlanDeEstudios } from '@/components/carreras/career-content';
+import { tienePlanDeEstudios } from '@/components/carreras/career-content';
 import ogTeclab from '@/components/carreras/og-teclab.json';
 
 // Port de los contratos SEO de app/carreras/[slug]/page.tsx. El presupuesto se
@@ -60,9 +60,7 @@ const ESPECIFICOS: Record<string, { title?: string; description: string }> = {
 export function tituloCarrera(carrera: Carrera) {
   const completo = carreraFullName(carrera);
   const teclab = esTeclab(carrera) || esCursoTeclab(carrera);
-  const sufijos = carrera.nivel === 'Identidad Argentina'
-    ? [' | Academia Identidad Argentina', ' | Identidad Argentina']
-    : teclab ? [' | Teclab · Siglo 21'] : [' a Distancia | Siglo 21', ' | Siglo 21'];
+  const sufijos = teclab ? [' | Teclab · Siglo 21'] : [' a Distancia | Siglo 21', ' | Siglo 21'];
   const minimo = teclab ? ' | Teclab' : sufijos.at(-1)!;
   const tecnico = teclab && completo.startsWith('Tecnicatura Superior en ')
     ? completo.replace('Tecnicatura Superior en ', 'Tecnicatura en ') : null;
@@ -85,10 +83,6 @@ export function descripcionCarrera(c: Carrera): string {
   const nombre = carreraFullName(c);
   const cierre = c.proximamente ? 'Todavía no abrió la inscripción: dejanos tus datos y te avisamos.'
     : tienePlanDeEstudios(c) ? 'Consultá el plan de estudios y cómo inscribirte.' : 'Consultá la modalidad y cómo inscribirte.';
-  if (c.nivel === 'Identidad Argentina') {
-    const { modalidad } = parseIAMeta(c.enfoque || '');
-    return juntar([`${c.nombre_corto || nombre} con la Academia Identidad Argentina: ${c.duracion}, ${(modalidad || 'a distancia').toLowerCase()}.`, cierre, 'Certificación nacional e internacional.']);
-  }
   if ((esTeclab(c) || esCursoTeclab(c)) && c.proximamente) {
     return juntar([`${c.nombre_corto || nombre}: ${esCursoTeclab(c) ? 'nuevo curso' : 'nueva carrera'} de Teclab, a distancia.`, cierre]);
   }
@@ -129,12 +123,9 @@ export function seoCarrera(c: Carrera) {
   const descripcion = ESPECIFICOS[nombre]?.description ?? descripcionCarrera(c);
   const slug = carreraToSlug(c);
   const familia = getFamiliaTeclab(c);
-  const imagen = c.nivel === 'Identidad Argentina' ? '/imagenes/og/default-identidad-argentina.jpg'
-    : ogTeclab.slugs.includes(slug) ? `/imagenes/og/teclab/${slug}.jpg`
+  const imagen = ogTeclab.slugs.includes(slug) ? `/imagenes/og/teclab/${slug}.jpg`
     : familia ? `/imagenes/og/default-teclab-${familia}.jpg` : '/imagenes/og/default.jpg';
-  const palabrasClave = c.nivel === 'Identidad Argentina'
-    ? [nombre, c.nombre, 'academia identidad argentina', 'diplomatura online', c.nivel, 'argentina']
-    : esTeclab(c) || esCursoTeclab(c)
+  const palabrasClave = esTeclab(c) || esCursoTeclab(c)
       ? [nombre, c.nombre, 'teclab', 'instituto tecnico superior teclab', 'universidad siglo 21', c.nivel, 'estudiar online']
       : [nombre, c.nombre, 'universidad siglo 21', 'villa lugano', c.nivel, 'estudiar a distancia', 'CABA'];
   return { titulo, descripcion, imagen, palabrasClave };

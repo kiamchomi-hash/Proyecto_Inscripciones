@@ -65,7 +65,7 @@ function asignarCampo(fila: FilaConsulta, campo: CampoId, payload: JsonRecord) {
       : campo === 'dni' ? soloDni(payload[campo]) : nullableText(payload[campo], definicion.max);
     // `provincia` y `provinciaTeclab` escriben la misma columna: con el sobre
     // plano se aceptan las dos y gana la primera con valor, que es la de
-    // Teclab, validada contra su lista (Teclab va antes que Identidad).
+    // Teclab, validada contra su lista.
     if (fila[columna] == null) fila[columna] = valor;
   }
 }

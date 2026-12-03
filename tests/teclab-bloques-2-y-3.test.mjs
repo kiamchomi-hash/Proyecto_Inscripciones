@@ -241,8 +241,6 @@ const dependencias = {
   '@/lib/whatsapp': { numeroWhatsAppDe: () => '5491100000000' },
   'next/image': { default: vacio, __esModule: true },
   'next/link': { default: ({ children, ...props }) => React.createElement('a', { href: props.href }, children), __esModule: true },
-  '@/components/index/identidad-argentina': { getEscuelaIA: () => null },
-  '@/components/index/ia-isotipo': { default: vacio, __esModule: true },
   '@/components/index/aviso-inicio-teclab': { default: vacio, __esModule: true },
   './career-info-button': { default: vacio, __esModule: true },
   './alt-portadas': altPortadas,

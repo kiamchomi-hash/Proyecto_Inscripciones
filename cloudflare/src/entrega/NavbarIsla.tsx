@@ -6,16 +6,10 @@ import { RutaContext } from './next-navigation';
 // publica por contexto: el servidor y la hidratación ven exactamente la misma y
 // el enlace activo no parpadea.
 //
-// En topykly el navbar sigue siendo el del CAU, pero sus enlaces apuntan al
-// dominio del CAU (sin un 301 intermedio) y la marca móvil es la Academia.
-export default function NavbarIsla({ ruta, baseHref = '', marca = 'cau' }: {
-  ruta: string;
-  baseHref?: string;
-  marca?: 'cau' | 'identidad';
-}) {
+export default function NavbarIsla({ ruta }: { ruta: string }) {
   return (
     <RutaContext.Provider value={ruta}>
-      <Navbar baseHref={baseHref} marca={marca} />
+      <Navbar />
     </RutaContext.Provider>
   );
 }

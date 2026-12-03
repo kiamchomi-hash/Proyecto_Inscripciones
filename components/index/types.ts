@@ -127,7 +127,6 @@ export const CATEGORIES: CarreraCategory[] = [
   { id: 'all', label: 'Ver Todo', niveles: [], featured: false },
   { id: 'licenciaturas', label: 'Licenciaturas', sublabel: 'Grado', niveles: ['Grado', 'Grado (CCC)'], featured: true },
   { id: 'tecnicaturas', label: 'Tecnicaturas', sublabel: 'Pregrado', niveles: ['Pregrado'], featured: true },
-  { id: 'identidad_argentina', label: 'Identidad Argentina', sublabel: 'También en nuestra sede', niveles: ['Identidad Argentina'], featured: true },
   { id: 'teclab_tecnologia', label: 'Teclab Tecnología', sublabel: 'Tecnicaturas y cursos', niveles: ['Teclab - Tecnología', 'Teclab - Curso'], featured: true },
   { id: 'teclab_gestion', label: 'Teclab Gestión', sublabel: 'Tecnicaturas', niveles: ['Teclab - Gestión'], featured: true },
 ];
@@ -139,12 +138,11 @@ export const CATEGORIES: CarreraCategory[] = [
 // conjunto completo para que un enlace que nace en una página de una sola casa
 // —el calendario académico, que es sólo de Siglo 21— no abra el catálogo entero
 // y obligue a filtrar a mano.
-export type CasaId = 'siglo21' | 'teclab' | 'identidad';
+export type CasaId = 'siglo21' | 'teclab';
 
 export const CASAS: { id: CasaId; label: string; niveles: string[] }[] = [
   { id: 'siglo21', label: 'Siglo 21', niveles: ['Grado', 'Grado (CCC)', 'Pregrado'] },
   { id: 'teclab', label: 'Teclab', niveles: ['Teclab - Tecnología', 'Teclab - Curso', 'Teclab - Gestión'] },
-  { id: 'identidad', label: 'Identidad Argentina', niveles: ['Identidad Argentina'] },
 ];
 
 /** Niveles de D1 que pertenecen a esa casa. */
@@ -165,7 +163,6 @@ export function casaDelParametro(valor: string | null | undefined): CasaId | nul
 export function getCategoryForCarrera(c: Pick<Carrera, 'nivel'>): string {
   if (c.nivel === 'Grado' || c.nivel === 'Grado (CCC)') return 'licenciaturas';
   if (c.nivel === 'Pregrado') return 'tecnicaturas';
-  if (c.nivel === 'Identidad Argentina') return 'identidad_argentina';
   if (c.nivel === 'Teclab - Tecnología' || c.nivel === 'Teclab - Curso') return 'teclab_tecnologia';
   if (c.nivel === 'Teclab - Gestión') return 'teclab_gestion';
 
@@ -173,10 +170,10 @@ export function getCategoryForCarrera(c: Pick<Carrera, 'nivel'>): string {
   return '_hidden';
 }
 
-// La oferta del sitio son Grado, Pregrado, Teclab e Identidad Argentina. De los
-// cursos se publica unicamente el nivel especifico "Teclab - Curso", dentro de
-// Teclab Tecnologia. Los cursos historicos de Siglo 21 siguen ocultos junto con
-// Posgrado, APLV - Extragrado y Certificacion.
+// La oferta del sitio es Grado, Pregrado y Teclab. De los cursos se publica
+// unicamente el nivel especifico "Teclab - Curso", dentro de Teclab Tecnologia.
+// Los cursos historicos de Siglo 21 siguen ocultos junto con Posgrado,
+// APLV - Extragrado y Certificacion.
 export function esCarreraVisible(c: Pick<Carrera, 'nivel'>): boolean {
   return getCategoryForCarrera(c) !== '_hidden';
 }
@@ -206,22 +203,19 @@ export const DESTACADAS_FORMULARIO: string[] = [
   'Psicopedagogía (CCC)',
 ];
 
-// Despues de las destacadas, por categoria. Identidad Argentina va al final: son
-// diplomaturas cortas y arriba tapaban las carreras largas, que es lo que el
-// visitante viene a buscar.
+// Despues de las destacadas, por categoria.
 const PESO_CATEGORIA: Record<string, number> = {
   licenciaturas: 0,
   teclab_tecnologia: 1,
   tecnicaturas: 2,
   teclab_gestion: 3,
-  identidad_argentina: 4,
 };
 
-// El `orden` en D1 arranca en 1 dentro de cada nivel, asi que ordenar solo
-// por esa columna intercala las diplomaturas de Identidad Argentina entre las
-// primeras licenciaturas (Abogacía 1, Oratoria 1, Escribanía 2...). Esto reordena
-// sin tocar la base. El sort de JS es estable, asi que dentro de cada categoria
-// se conserva el `orden` con que vino la consulta.
+// El `orden` en D1 arranca en 1 dentro de cada nivel, asi que ordenar solo por
+// esa columna intercala los niveles entre si (Abogacía 1, Programación 1,
+// Escribanía 2...). Esto reordena sin tocar la base. El sort de JS es estable,
+// asi que dentro de cada categoria se conserva el `orden` con que vino la
+// consulta.
 export function ordenarParaFormulario<T extends Pick<Carrera, 'nombre' | 'nivel'>>(carreras: T[]): T[] {
   const rango = (c: T) => {
     const destacada = DESTACADAS_FORMULARIO.indexOf(c.nombre);

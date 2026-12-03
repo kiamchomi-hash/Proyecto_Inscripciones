@@ -37,13 +37,6 @@ const CARRERAS = [
     proximamente: false,
   },
   {
-    nombre: 'Diplomatura en Oratoria', prefix: 'Diplomatura', nivel: 'Identidad Argentina',
-    descripcion: 'Mejorar la confianza. Desarrollar habilidades de planificación de discursos. '
-      + 'Docente: Lic. Marisol Poletti. Escuela de Liderazgo — Convenio Academia Identidad Argentina.',
-    duracion: '2 meses', titulo: 'Certificación Nacional e Internacional', modalidad: 'A distancia',
-    proximamente: false,
-  },
-  {
     // Fuera de la oferta: la taxonomía compartida la esconde y no se publica.
     nombre: 'Maestría en Gestión Educativa', prefix: 'Maestría', nivel: 'Posgrado',
     descripcion: 'No se publica.', duracion: '2 años', titulo: 'Magíster', modalidad: 'A distancia',

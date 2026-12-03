@@ -18,14 +18,8 @@ import type { CasaId } from '@/components/formularios/casas';
 /** Villa Lugano, el que va escrito en el HTML. Formato de `wa.me`, sin `+`. */
 export const NUMERO_CAU = '5491132973801';
 
-/**
- * Identidad Argentina usa actualmente el mismo número del CAU.
- */
-export const NUMERO_TECLAB_IDENTIDAD = NUMERO_CAU;
-
-/** El número que corresponde a la casa; sin casa, el del CAU. */
-export const numeroWhatsAppDe = (casa: CasaId | null | undefined): string =>
-  casa === 'identidad' ? NUMERO_TECLAB_IDENTIDAD : NUMERO_CAU;
+/** El número de WhatsApp de la casa; hoy todas usan el del CAU. */
+export const numeroWhatsAppDe = (_casa: CasaId | null | undefined): string => NUMERO_CAU;
 
 /**
  * Entre quiénes se reparten las consultas que entran por WhatsApp. El primero

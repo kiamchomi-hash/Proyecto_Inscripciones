@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { numeroWhatsAppDe } from '@/lib/whatsapp';
-import IsotipoIA from './index/ia-isotipo';
-import { WhatsAppIcon } from './icons';
 import './footer-teclab.css';
 
 /**
@@ -60,102 +58,31 @@ const COLUMNA = 'py-7 border-t border-[rgba(0,199,177,0.12)] lg:py-0 lg:border-t
  * porque una direccion se lee como un requisito de asistencia y frena al lead
  * que vive lejos. WhatsApp usa el número de la casa; el teléfono conserva el de la sede.
  */
-export default function SiteFooter({ casa = 'cau', fuente = '', baseHref = '', marca = 'cau' }: {
+export default function SiteFooter({ casa = 'cau', fuente = '' }: {
   casa?: 'cau' | 'teclab';
   /** Clase que expone la tipografía de la casa (`--font-poppins` en Teclab). */
   fuente?: string;
-  /** Dominio del CAU cuando el pie se sirve desde otro sitio (topykly). */
-  baseHref?: string;
-  /** `identidad` deja el pie de la Academia: sin navegación del CAU. */
-  marca?: 'cau' | 'identidad';
 } = {}) {
   const teclab = casa === 'teclab';
-  const identidad = marca === 'identidad';
-  // En topykly el pie no ofrece Teclab ni clases de apoyo: es el sitio de la
-  // Academia. En el CAU los enlaces internos van directo al dominio del CAU,
-  // sin un 301 intermedio.
-  const enlaces = identidad
-    ? [{ href: '/', label: 'Inicio' }]
-    : ENLACES.map(enlace => ({
-      ...enlace,
-      href: baseHref ? `${baseHref}${enlace.href}` : enlace.href,
-    }));
+  const enlaces = ENLACES;
   // La sede tiene cuenta propia de Teclab desde el 10/10/2026: en /teclab el
   // ícono de Instagram lleva ahí y no a la cuenta del CAU.
-  const redes = identidad
-    ? REDES.filter(red => red.label === 'WhatsApp')
-    : teclab
-      ? REDES.map(red => red.label === 'Instagram'
-        ? { ...red, href: 'https://www.instagram.com/teclab.villalugano/' }
-        : red.label === 'WhatsApp'
-          ? { ...red, href: red.href.replace('5491132973801', numeroWhatsAppDe('teclab')) }
-          : red)
-      : REDES;
-
-  if (identidad) {
-    const wa = redes[0]?.href ?? 'https://wa.me/5491132973801';
-    return (
-      <footer
-        data-casa="identidad"
-        data-marca="identidad"
-        className="identidad-footer"
-        style={{
-          background: 'linear-gradient(180deg, #0b1218 0%, #101820 100%)',
-          borderTop: '2px solid rgba(0, 144, 193, 0.5)',
-        }}
-      >
-        <div className="identidad-footer__reja">
-          <div className="identidad-footer__marca">
-            <IsotipoIA className="identidad-footer__isotipo" />
-            <p className="identidad-footer__nombre">Academia Identidad Argentina</p>
-            <p className="identidad-footer__bajada">
-              Diplomaturas y cursos de la Academia Identidad Argentina.
-            </p>
-          </div>
-
-          <nav className="identidad-footer__bloque identidad-footer__bloque--nav" aria-label="Navegación">
-            <h2>Navegación</h2>
-            <a href="/#carreras">Diplomaturas</a>
-            <a href="/#como-se-cursa">Cómo se cursa</a>
-            <a href="/#contacto">Contacto</a>
-          </nav>
-
-          <div className="identidad-footer__bloque identidad-footer__bloque--contacto">
-            <h2>Contacto</h2>
-            <a href="tel:+5491132973801">11 3297-3801</a>
-            <a className="identidad-footer__wa" href={wa} target="_blank" rel="noopener nofollow">
-              <WhatsAppIcon className="h-4 w-4" />
-              WhatsApp
-            </a>
-          </div>
-
-          <div className="identidad-footer__bloque identidad-footer__bloque--modalidad">
-            <h2>Modalidad</h2>
-            <p>100% online, desde todo el país.</p>
-            <p>Certificación nacional e internacional.</p>
-          </div>
-        </div>
-
-        <div className="identidad-footer__legal">
-          <p>© 2027 Academia Identidad Argentina.</p>
-          <a href="/#preinscripcion">Preinscribirme</a>
-        </div>
-      </footer>
-    );
-  }
+  const redes = teclab
+    ? REDES.map(red => red.label === 'Instagram'
+      ? { ...red, href: 'https://www.instagram.com/teclab.villalugano/' }
+      : red.label === 'WhatsApp'
+        ? { ...red, href: red.href.replace('5491132973801', numeroWhatsAppDe('teclab')) }
+        : red)
+    : REDES;
 
   return (
     <footer
       data-casa={casa}
-      data-marca={identidad ? 'identidad' : 'cau'}
+      data-marca="cau"
       className={`relative overflow-hidden ${fuente}`}
       style={{
-        background: identidad
-          ? 'linear-gradient(180deg, #0b1218 0%, #101820 100%)'
-          : 'linear-gradient(180deg, #06221f 0%, #071a18 100%)',
-        borderTop: identidad
-          ? '2px solid rgba(0, 144, 193, 0.5)'
-          : '2px solid rgba(0, 199, 177, 0.26)',
+        background: 'linear-gradient(180deg, #06221f 0%, #071a18 100%)',
+        borderTop: '2px solid rgba(0, 199, 177, 0.26)',
       }}
     >
       {/* Resplandor decorativo */}
@@ -169,12 +96,7 @@ export default function SiteFooter({ casa = 'cau', fuente = '', baseHref = '', m
 
           {/* Marca */}
           <div className="pb-8 lg:pb-0 lg:pr-8">
-            {identidad ? (
-              <div className="mb-4 flex items-center justify-center gap-3 lg:justify-start">
-                <IsotipoIA className="h-9 w-auto" />
-                <span className="text-lg font-semibold text-white">Academia Identidad Argentina</span>
-              </div>
-            ) : teclab ? (
+            {teclab ? (
               <Image
                 src="/imagenes/teclab/logo-teclab-siglo21.webp"
                 alt="Teclab, Instituto Técnico Superior — Universidad Siglo 21"
@@ -206,11 +128,9 @@ export default function SiteFooter({ casa = 'cau', fuente = '', baseHref = '', m
               </div>
             )}
             <p className="mx-auto mt-5 max-w-md text-[15px] leading-7 text-[#c0d5d0] lg:mx-0 lg:mt-4 lg:max-w-sm lg:text-sm lg:leading-relaxed">
-              {identidad
-                ? 'Diplomaturas y cursos de la Academia Identidad Argentina.'
-                : teclab
-                  ? 'Tecnicaturas y cursos del Instituto Técnico Superior Teclab, 100% online y con articulación a Universidad Siglo 21. Te acompañamos de la inscripción al título.'
-                  : 'Centro de Aprendizaje Universitario. Formación universitaria con modalidad virtual.'}
+              {teclab
+                ? 'Tecnicaturas y cursos del Instituto Técnico Superior Teclab, 100% online y con articulación a Universidad Siglo 21. Te acompañamos de la inscripción al título.'
+                : 'Centro de Aprendizaje Universitario. Formación universitaria con modalidad virtual.'}
             </p>
           </div>
 
@@ -265,8 +185,7 @@ export default function SiteFooter({ casa = 'cau', fuente = '', baseHref = '', m
 
           {/* Horarios y modalidad */}
           <div className={COLUMNA}>
-            <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#00c7b1] lg:-ml-8 lg:mb-4 lg:text-center lg:text-xs lg:tracking-widest">{identidad ? 'Modalidad' : 'Horarios'}</h2>
-            {!identidad && (
+            <h2 className="mb-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#00c7b1] lg:-ml-8 lg:mb-4 lg:text-center lg:text-xs lg:tracking-widest">Horarios</h2>
             <div className="grid w-full grid-cols-[auto_auto] items-baseline justify-center gap-x-4 gap-y-3.5 rounded-xl px-4 py-4 text-left lg:block lg:max-w-xs lg:space-y-3.5 lg:py-3.5" style={{ background: 'rgba(0, 199, 177, 0.05)', border: '1px solid rgba(0, 199, 177, 0.12)' }}>
               <div className="contents text-[15px] lg:flex lg:items-baseline lg:justify-between lg:gap-3 lg:text-sm">
                 <span className="text-[#c0d5d0]">Lunes a Viernes</span>
@@ -278,18 +197,14 @@ export default function SiteFooter({ casa = 'cau', fuente = '', baseHref = '', m
               </div>
             </div>
 
-            )}
-
-            <div className={`mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3.5 ${identidad ? 'justify-center text-center' : 'text-left'} lg:max-w-xs lg:gap-2.5 lg:py-3`} style={{ background: 'rgba(0, 85, 135, 0.12)', border: '1px solid rgba(0, 85, 135, 0.25)' }}>
+            <div className={`mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left lg:max-w-xs lg:gap-2.5 lg:py-3`} style={{ background: 'rgba(0, 85, 135, 0.12)', border: '1px solid rgba(0, 85, 135, 0.25)' }}>
               <svg className="w-5 h-5 text-[#48b3a4] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5a17.92 17.92 0 01-8.716-2.247m0 0A8.966 8.966 0 013 12c0-1.264.26-2.467.732-3.558" /></svg>
-              <div className={identidad ? 'text-center' : undefined}>
+              <div>
                 <p className="text-[13px] font-semibold text-white lg:text-xs">Modalidad Virtual</p>
                 <p className="mt-1 text-[13px] leading-5 text-[#c0d5d0] lg:mt-0.5 lg:text-xs lg:leading-normal">
                   {teclab
                   ? 'Cursás y rendís 100% online, desde donde estés'
-                  : identidad
-                    ? 'Cursá online, desde todo el país'
-                    : 'Cursá online, exámenes desde casa o en el CAU'}
+                  : 'Cursá online, exámenes desde casa o en el CAU'}
                 </p>
               </div>
             </div>

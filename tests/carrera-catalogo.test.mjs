@@ -38,7 +38,8 @@ test('el filtro por casa acota el catálogo a los niveles de esa institución', 
   assert.equal(tipos.casaDelNivel('Grado'), 'siglo21');
   assert.equal(tipos.casaDelNivel('Pregrado'), 'siglo21');
   assert.equal(tipos.casaDelNivel('Teclab - Curso'), 'teclab');
-  assert.equal(tipos.casaDelNivel('Identidad Argentina'), 'identidad');
+  // Fuera de la oferta: los niveles retirados no tienen casa.
+  assert.equal(tipos.casaDelNivel('Identidad Argentina'), null);
   assert.equal(tipos.casaDelNivel('Posgrado'), null);
 
   assert.equal(tipos.casaDelParametro('siglo21'), 'siglo21');

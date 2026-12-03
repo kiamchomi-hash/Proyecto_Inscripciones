@@ -15,7 +15,6 @@ const { default: Footer } = cargarTypescript('components/footer.tsx', {
   '@/lib/sede': { MAPS_URL: 'https://example.test/mapa' },
   '@/lib/whatsapp': whatsapp,
   './icons': { WhatsAppIcon: icono, FacebookIcon: icono, InstagramIcon: icono },
-  './index/ia-isotipo': { default: icono },
   './footer-teclab.css': {},
 });
 const { default: Navbar } = cargarTypescript('components/navbar.tsx', {
@@ -25,7 +24,6 @@ const { default: Navbar } = cargarTypescript('components/navbar.tsx', {
   '@/lib/rutas-preinscripcion': { esRutaPreinscripcion: () => false },
   '@/lib/whatsapp': whatsapp,
   './icons': { WhatsAppIcon: icono, FacebookIcon: icono, InstagramIcon: icono },
-  './index/ia-isotipo': { default: icono },
 });
 
 function enlacesWhatsApp(html) {

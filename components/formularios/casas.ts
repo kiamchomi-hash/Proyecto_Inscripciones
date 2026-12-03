@@ -156,8 +156,7 @@ const CAMPOS_DECLARADOS = {
   codigoPostal: { columna: 'codigo_postal', grupo: 'domicilio', ancho: 'tercio', label: 'Código postal', placeholder: 'Código postal', max: 20, autocompletar: 'postal-code' },
   provincia:    { columna: 'provincia', grupo: 'domicilio', label: 'Provincia', placeholder: 'Provincia', max: 80, autocompletar: 'address-level1' },
   // La misma columna que `provincia`, como desplegable: Teclab vincula con la
-  // lista de su formulario, e Identidad sigue con texto libre. Ninguna casa
-  // pide los dos en el mismo modo.
+  // lista de su formulario. Ninguna casa pide los dos en el mismo modo.
   provinciaTeclab: { columna: 'provincia', grupo: 'personales', label: 'Provincia', max: 80, tipo: 'select', opciones: PROVINCIAS_HUBSPOT, etiquetasOpciones: ETIQUETAS_PROVINCIA },
   localidad:    { columna: 'localidad', grupo: 'domicilio', ancho: 'completo',     label: 'Localidad',     placeholder: 'Ciudad o localidad', max: 120, autocompletar: 'address-level2' },
 
@@ -185,7 +184,7 @@ export function columnaDe(campo: CampoId | Campo): Campo['columna'] {
 
 // ── Las casas ──
 
-export type CasaId = 'siglo21' | 'teclab' | 'identidad';
+export type CasaId = 'siglo21' | 'teclab';
 /**
  * `usuario` es el legajo completo para generar el usuario de Teclab; sólo esa
  * casa lo declara. Se guarda tal cual en `consultas.tipo_formulario`.
@@ -243,18 +242,6 @@ export const CASAS: Record<CasaId, Casa> = {
     // (relevado el 19/10/2026 con «Crear» sobre el formulario vacío).
     opcionales: ['codigoPostal'],
   },
-  identidad: {
-    nombre: 'Academia Identidad Argentina',
-    niveles: ['Identidad Argentina'],
-    contacto: ['nombre', 'apellido', 'email', 'telefono'],
-    // Las diplomaturas no tienen requisitos de ingreso —ni secundario, ni
-    // título previo, ni examen—, así que el legajo es corto: alcanza con saber
-    // quién es y dónde vive.
-    preinscripcion: [
-      'email', 'nombre', 'apellido', 'telefono', 'dni', 'nacionalidad',
-      'provincia', 'localidad', 'domicilio',
-    ],
-  },
 };
 
 const CASA_POR_NIVEL = new Map<string, CasaId>(
@@ -278,7 +265,7 @@ export const camposDe = (casa: CasaId, modo: Modo): CampoId[] => CASAS[casa][mod
  *
  * Por eso el checkbox de equivalencias no aparece hasta que hay una carrera de
  * Siglo 21 elegida: es la única casa que las acredita, y ofrecerlas "por las
- * dudas" promete algo que Teclab e Identidad no pueden cumplir.
+ * dudas" promete algo que Teclab no puede cumplir.
  *
  * Se calcula, no se escribe: si una casa deja de pedir un campo, sale solo de
  * acá y no queda una lista paralela envejeciendo.
@@ -371,7 +358,7 @@ export const TIPO_PRECIO = 'Ver precio';
 // `telefonoObligatorioEnPrecio`).
 export const CAMPOS_PRECIO = ['email', 'telefono'] as const satisfies readonly CampoId[];
 
-/** Las casas que permiten consultar precios; Identidad todavía no. */
+/** Las casas que permiten consultar precios. */
 export const CASAS_CON_PRECIO: CasaId[] = ['teclab', 'siglo21'];
 
 /** Tabla privada de precios: sin acceso para `anon` ni `authenticated`. */

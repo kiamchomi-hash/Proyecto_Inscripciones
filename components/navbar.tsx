@@ -7,7 +7,6 @@ import { esRutaPreinscripcion } from '@/lib/rutas-preinscripcion';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { WhatsAppIcon, FacebookIcon, InstagramIcon } from './icons';
-import IsotipoIA from './index/ia-isotipo';
 
 // «Sobre Nosotros» no va en el navbar (02/11/2026): es la página de la sede y
 // se llega a ella desde el pie (`components/footer.tsx`). En su lugar entra
@@ -18,14 +17,6 @@ const NAV_LINKS = [
   { href: '/clases-apoyo', label: 'Clases de Apoyo' },
   { href: '/novedades/1', label: 'Novedades' },
   { href: '/faq', label: 'FAQ' },
-];
-
-// En topykly el sitio es de la Academia: ni Teclab ni clases de apoyo ni las
-// páginas del CAU. La única sección es la portada con las diplomaturas.
-const NAV_LINKS_IDENTIDAD = [
-  { href: '/#carreras', label: 'Diplomaturas' },
-  { href: '/#como-se-cursa', label: 'Cómo se cursa' },
-  { href: '/#contacto', label: 'Contacto' },
 ];
 
 const SOCIALS = [
@@ -53,16 +44,9 @@ function TeclabMarca({ grande = false }: { grande?: boolean }) {
   );
 }
 
-export default function Navbar({ baseHref = '', marca = 'cau' }: {
-  /** Dominio del CAU cuando el navbar se sirve desde otro sitio (topykly). */
-  baseHref?: string;
-  /** `identidad` reemplaza la marca del CAU en el navbar móvil. */
-  marca?: 'cau' | 'identidad';
-} = {}) {
-  const enlaces = marca === 'identidad' ? NAV_LINKS_IDENTIDAD : NAV_LINKS;
-  const redes = marca === 'identidad'
-    ? SOCIALS.filter(red => red.label === 'WhatsApp' && red.cssClass.includes('marca-cau'))
-    : SOCIALS;
+export default function Navbar() {
+  const enlaces = NAV_LINKS;
+  const redes = SOCIALS;
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -159,24 +143,11 @@ export default function Navbar({ baseHref = '', marca = 'cau' }: {
             están en el HTML y el CSS elige una según la página (ver
             `.marca-teclab` en navbar.css): así no hay parpadeo al hidratar. */}
         <span className="navbar-brand-mobile lg:hidden">
-          {marca === 'identidad' ? (
-            <IsotipoIA className="h-8 w-auto" />
-          ) : (
-            <>
-              <span className="marca-cau">
-                CAU <span style={{ color: '#00c7b1' }}>Siglo 21</span>
-              </span>
-              <TeclabMarca />
-            </>
-          )}
+          <span className="marca-cau">
+            CAU <span style={{ color: '#00c7b1' }}>Siglo 21</span>
+          </span>
+          <TeclabMarca />
         </span>
-
-        {marca === 'identidad' && (
-          <a className="navbar-marca-ia" href="/" aria-label="Academia Identidad Argentina">
-            <IsotipoIA className="navbar-marca-ia__isotipo" />
-            <span>Identidad Argentina</span>
-          </a>
-        )}
 
         {/* Menu */}
         <div
@@ -189,16 +160,12 @@ export default function Navbar({ baseHref = '', marca = 'cau' }: {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="menu-header lg:hidden">
-            {marca === 'identidad' ? (
-              <IsotipoIA className="h-9 w-auto" />
-            ) : (
-              <span style={{ fontFamily: "'Inter',sans-serif", fontSize: '1.875rem', fontWeight: 600, color: 'white', lineHeight: 1 }}>
-                <span className="marca-cau">
-                  CAU <span style={{ fontFamily: "'Inter',sans-serif", color: '#00c7b1' }}>Siglo 21</span>
-                </span>
-                <TeclabMarca grande />
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: '1.875rem', fontWeight: 600, color: 'white', lineHeight: 1 }}>
+              <span className="marca-cau">
+                CAU <span style={{ fontFamily: "'Inter',sans-serif", color: '#00c7b1' }}>Siglo 21</span>
               </span>
-            )}
+              <TeclabMarca grande />
+            </span>
             <button className="menu-close-btn" aria-label="Cerrar menu" onClick={closeMenu}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -209,7 +176,7 @@ export default function Navbar({ baseHref = '', marca = 'cau' }: {
           {enlaces.map(({ href, label }) => (
             <Link
               key={href}
-              href={marca === 'identidad' ? href : baseHref ? `${baseHref}${href}` : href}
+              href={href}
               // El menu movil cerrado sigue pegado al viewport (translateX(-100%)),
               // asi que entra en el rootMargin del prefetch y precarga las 6 rutas
               // de fondo en cada visita. Se navega igual, solo pide al hacer clic.
@@ -232,10 +199,6 @@ export default function Navbar({ baseHref = '', marca = 'cau' }: {
             </div>
           </div>
         </div>
-
-        {marca === 'identidad' && (
-          <a href="/#preinscripcion" className="navbar-cta-ia">Preinscribirme</a>
-        )}
 
         {/* Desktop socials */}
         <div className="navbar-social hidden lg:flex items-center flex-shrink-0" style={{ marginLeft: 8, alignSelf: 'stretch' }}>

@@ -4,7 +4,7 @@ This file provides guidance to Codex and other agents that read AGENTS.md when w
 
 ## Proyecto
 
-Sitio de **Universidad Siglo 21 — CAU Villa Lugano**, un centro de aprendizaje a distancia. Publica la oferta académica (Siglo 21, Teclab e Identidad Argentina), capta inscripciones y gestiona las clases de apoyo. Producción: `https://www.siglo21sur.com`, servida desde el 27/10/2026 por el Worker de Cloudflare `cau-produccion-20261026`: Astro con islas de React sobre D1, código en `cloudflare/`.
+Sitio de **Universidad Siglo 21 — CAU Villa Lugano**, un centro de aprendizaje a distancia. Publica la oferta académica de Siglo 21 y Teclab, capta inscripciones y gestiona las clases de apoyo. Producción: `https://www.siglo21sur.com`, servida desde el 27/10/2026 por el Worker de Cloudflare `cau-produccion-20261026`: Astro con islas de React sobre D1, código en `cloudflare/`.
 
 El sitio publicado y su configuración están en `cloudflare/`. El código compartido vive en `components/`, `lib/` y `estilos/`.
 
@@ -39,7 +39,7 @@ En mensajes comerciales no usar nunca el emoji de bolsa de dinero (💰): puede 
   descubrimiento en un nuevo prompt local se comprobó en este worktree; eso no
   prueba la ejecución ni la disponibilidad en otras conversaciones.
 - Los enlaces selectivos en `.agents/skills/` apuntan a skills propias de
-  `.claude/skills/`. Git permite incluir únicamente los dieciocho enlaces declarados; el
+  `.claude/skills/`. Git permite incluir únicamente los enlaces declarados en `.gitignore`; el
   resto de `.agents/` sigue ignorado. Los enlaces están versionados y viajan
   con el repositorio. El descubrimiento depende de la
   sesión; se comprobó en un nuevo prompt local de este worktree, no en otras
@@ -210,7 +210,7 @@ y ejecutar los controles correspondientes.
 - `docs/criterios.md` son las decisiones ya tomadas (no volver a proponerlas) y las preferencias de trabajo del usuario. Lo leen Claude Code y Codex por igual: lo que está ahí no va en la memoria de ninguno de los dos, porque la memoria no cruza de herramienta ni de máquina.
 - `referencias/AAAA-MM-DD-<tema>.md` guarda los links que se usaron en cada trabajo; los docs los citan desde ahí.
 - `odd/tasks/` son los documentos de seguimiento de cada funcionalidad (objetivo, tareas y verificación).
-- `contenidos/` es el material gráfico y de video por casa (`cau/`, `siglo21/`, `teclab/`, `identidad/`; lo general y lo de la sede es del CAU; cada una con `oficial/`, `en-curso/`, `aprobados/` y `remotion/`, donde viven sus proyectos de video). Pesa más de 11 GB y está fuera de git, de TypeScript y de ESLint. **No se explora, no se lista ni se busca adentro salvo que el usuario lo pida** o que el trabajo sea una pieza gráfica o un video (ahí mandan las skills `lienzo-de-diseno`, `piezas_teclab` y `remotion`). Cómo se usa: `contenidos/LEER.md`.
+- `contenidos/` es el material gráfico y de video por casa (`cau/`, `siglo21/`, `teclab/`; lo general y lo de la sede es del CAU; cada una con `oficial/`, `en-curso/`, `aprobados/` y `remotion/`, donde viven sus proyectos de video). Pesa más de 11 GB y está fuera de git, de TypeScript y de ESLint. **No se explora, no se lista ni se busca adentro salvo que el usuario lo pida** o que el trabajo sea una pieza gráfica o un video (ahí mandan las skills `lienzo-de-diseno`, `piezas_teclab` y `remotion`). Cómo se usa: `contenidos/LEER.md`.
 - `scripts/` son utilitarios de una sola vez (descarga de assets de Teclab, generadores de folletos); no participan del build ni de `check`.
 - `.claude/skills/` es una biblioteca local de skills: marca y patrones de diseño del CAU (`cau_brand`, `cau_design_patterns`), el procedimiento de carga de carreras (`cargar_carrera`), piezas gráficas por casa, SEO, y guías generales de Next/React. `npm run skills` (ya incluido en `check`) revisa frontmatter, tamaño del `SKILL.md`, rutas absolutas, referencias locales y los enlaces de `.agents/skills`; sale con código 1 si algo se rompió. Las instrucciones de los agentes de revisión del proyecto (`auditor-contenido`, `auditor-dependencias`, `auditor-web`, `estratega-seo`, `verificador-produccion`) viven en `~/.config/opencode/agents/`, fuera del repo; ninguno escribe ni commitea.
 - `docs/plans/` es donde escriben planes nuevos las skills `brainstorming` y `writing-plans`. `docs/resumen-proyecto.md` es un resumen para reutilizar patrones en otros proyectos — ante una contradicción, manda este archivo y el código.

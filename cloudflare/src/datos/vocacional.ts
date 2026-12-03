@@ -7,7 +7,7 @@ type Opcion = { id: number; nombre: string; nivel: string; prefix: string | null
 export async function opcionesVocacional(db: D1Database): Promise<Opcion[]> {
   const filas = await db.prepare(`SELECT id, nombre, nivel, prefix, orden FROM carreras
     WHERE activa = 1 ORDER BY orden NULLS LAST, id`).all<Opcion>();
-  return filas.results.filter(c => esCarreraVisible(c) && c.nivel !== 'Identidad Argentina');
+  return filas.results.filter(esCarreraVisible);
 }
 
 export async function opcionesVocacionalTeclab(db: D1Database): Promise<CarreraTestTeclab[]> {

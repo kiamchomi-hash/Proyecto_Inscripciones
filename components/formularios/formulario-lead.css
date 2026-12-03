@@ -98,8 +98,7 @@
 }
 
 /* La marca la pone la casa: elegir una diplomatura no puede seguir mostrando
-   Universidad Siglo 21. El isotipo de Identidad sale del mismo trazado que
-   `components/index/ia-isotipo.tsx`, que ya lo usan el modal y la ficha. */
+   Universidad Siglo 21. */
 .contact-form-side-image[data-casa="teclab"] {
   background-image: url('/imagenes/teclab/logo-teclab-siglo21.webp');
   background-size: 70% auto;
@@ -108,11 +107,6 @@
 .contact-form-side-image[data-casa="siglo21"] {
   background-image: url('/imagenes/imagenes_cau/siglo21-marca.svg');
   background-size: 58% auto;
-}
-
-.contact-form-side-image[data-casa="identidad"] {
-  background-image: url('/imagenes/identidad-isotipo.svg');
-  background-size: 34% auto;
 }
 
 /* La llegada del check: el círculo entra, el trazo se dibuja y recién ahí

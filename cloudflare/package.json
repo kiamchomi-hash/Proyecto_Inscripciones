@@ -21,7 +21,7 @@
     "test:telemetria": "node scripts/local.mjs telemetria",
     "test:envios": "node scripts/local.mjs envios",
     "test:recuperacion": "node scripts/local.mjs recuperacion",
-    "test:identidad": "node scripts/local.mjs identidad",
+    "test:turnstile": "node scripts/local.mjs turnstile",
     "test:materias": "node scripts/local.mjs materias",
     "test:navegador": "node scripts/local.mjs navegador",
     "test:paridad": "node scripts/local.mjs paridad",
@@ -39,10 +39,7 @@
     "check": "node scripts/local.mjs check",
     "publicar": "node scripts/publicar.mjs",
     "publicar:ensayo": "node scripts/publicar.mjs --ensayo",
-    "publicar:produccion": "node scripts/publicar.mjs --publicar",
-    "publicar:identidad": "node scripts/publicar-identidad.mjs",
-    "publicar:identidad:ensayo": "node scripts/publicar-identidad.mjs --ensayo",
-    "publicar:identidad:produccion": "node scripts/publicar-identidad.mjs --publicar"
+    "publicar:produccion": "node scripts/publicar.mjs --publicar"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.2",

@@ -11,7 +11,7 @@ import { carrerasPublicas, carreraPorSlug } from '../../datos/carreras';
 import { seoCarrera } from '../../entrega/carrera-seo';
 import { configTurnstile } from '../../entrega/entorno-publico';
 import { redirectCarrera } from '../../entrega/redirects-carreras';
-import { baseDeSitio, sitioDe, esCarreraIdentidadRetirada } from '../../entrega/sitios';
+import { esCarreraRetirada, esNivelRetirado } from '../../entrega/retiradas';
 import { carreraToSlug } from '@/components/index/types';
 import { esCursoTeclab, esTeclab } from '@/components/index/teclab';
 import '@/estilos/poppins.css';
@@ -31,42 +31,26 @@ if (redirect) {
   return Astro.redirect(`${redirect.destino}${query}`, redirect.status);
 }
 const carreras = await carrerasPublicas(env.DB);
-const sitio = sitioDe(Astro.url.hostname, (env as unknown as { APP_SITIO?: string }).APP_SITIO);
 const carrera = carreraPorSlug(carreras, Astro.params.slug!);
 if (!carrera) {
-  // Una ficha de Identidad que la Academia retiró no se renderiza. En topykly
-  // su URL vieja va a la portada; en el CAU responde 410: Siglo 21 no
-  // comercializa la Academia y su dominio no redirige hacia ella.
-  if (esCarreraIdentidadRetirada(Astro.params.slug!)) {
-    return sitio === 'identidad'
-      ? Astro.redirect(`${baseDeSitio('identidad')}/`, 301)
-      : new Response(null, { status: 410 });
+  // Una ficha retirada responde 410, no 404: le dice a Google que la página
+  // existió y se sacó de la oferta.
+  if (esCarreraRetirada(Astro.params.slug!)) {
+    return new Response(null, { status: 410 });
   }
   return new Response(null, { status: 404 });
 }
 const ruta = `/carreras/${carreraToSlug(carrera)}`;
-const esIdentidad = carrera.nivel === 'Identidad Argentina';
-// Cada casa vive en su dominio. En topykly, una ficha del CAU se manda a su URL
-// canónica con la query intacta. En el CAU, una ficha de Identidad no se ofrece
-// ni se redirige: Siglo 21 no permite comercializar la Academia en su sitio, así
-// que la URL responde 410 y Google la retira.
-if ((sitio === 'identidad') !== esIdentidad) {
-  if (esIdentidad) return new Response(null, { status: 410 });
-  return Astro.redirect(`${baseDeSitio('principal')}${ruta}${Astro.url.search}`, 301);
-}
+// Los niveles fuera de la oferta (las diplomaturas que se mudaron a topykly)
+// responden 410 en vez de publicarse en el dominio del CAU.
+if (esNivelRetirado(carrera.nivel)) return new Response(null, { status: 410 });
 if (Astro.params.slug !== carreraToSlug(carrera)) return Astro.redirect(ruta, 308);
-const base = baseDeSitio(sitio);
+const SITIO = 'https://www.siglo21sur.com';
 const { titulo, descripcion, imagen, palabrasClave } = seoCarrera(carrera);
-const canonical = `${base}${ruta}`;
-// Cada sitio ofrece sólo su casa. En el CAU no se cruza nada de la Academia:
-// Siglo 21 no la comercializa en su dominio, así que ni las relacionadas ni el
-// selector del formulario la nombran.
-const carrerasDelSitio = carreras.filter(
-  c => (c.nivel === 'Identidad Argentina') === (sitio === 'identidad'),
-);
-const relacionadas = relacionadasCarrera(carrera, carrerasDelSitio);
-const equivalente = sitio === 'identidad' ? null : carreraEquivalente(carrera, carrerasDelSitio);
-const opciones = carrerasDelSitio.map(c => ({ id: c.id, nombre: c.nombre, nivel: c.nivel, duracion: c.duracion,
+const canonical = `${SITIO}${ruta}`;
+const relacionadas = relacionadasCarrera(carrera, carreras);
+const equivalente = carreraEquivalente(carrera, carreras);
+const opciones = carreras.map(c => ({ id: c.id, nombre: c.nombre, nivel: c.nivel, duracion: c.duracion,
   ...(c.proximamente ? { proximamente: true } : {}) }));
 // La foto del encabezado se precarga en el `<head>`: el HTML de la ficha llega
 // en streaming y el `<img>` del hero aparece muy tarde en el documento, así
@@ -75,13 +59,11 @@ const opciones = carrerasDelSitio.map(c => ({ id: c.id, nombre: c.nombre, nivel:
 // elige el webp y precargar el original haría baixar los dos.
 const rutaHero = imagenHeroCarrera(carrera);
 const preloadImagen = rutaHero.startsWith('/') && !srcSetDe(rutaHero) ? encodeImagePath(rutaHero) : undefined;
-const preloadFuente = carrera.nivel === 'Identidad Argentina' ? undefined
-  : esTeclab(carrera) || esCursoTeclab(carrera) ? '/fuentes/manrope-latin-700.woff2'
+const preloadFuente = esTeclab(carrera) || esCursoTeclab(carrera)
+  ? '/fuentes/manrope-latin-700.woff2'
   : '/fuentes/bricolage-grotesque-latin-700.woff2';
 ---
-{/* Las fichas de Identidad Argentina volvieron a indexarse el 26/10/2026 (commit
-    b90fb95 del sitio): sin `robots`, igual que la ficha de Next. */}
-<Sitio titulo={titulo} descripcion={descripcion} canonical={canonical} base={base} marca={sitio}
+<Sitio titulo={titulo} descripcion={descripcion} canonical={canonical}
   ruta={ruta} palabrasClave={palabrasClave}
   og={{ tipo: '', titulo, descripcion, url: canonical, imagen: { url: imagen } }}
   twitter={{ tarjeta: 'summary_large_image', titulo, descripcion, imagen }}

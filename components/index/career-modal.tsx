@@ -3,7 +3,6 @@
 import ModalShell from './modal-shell';
 import { useFocoModal } from './use-foco-modal';
 import { type Carrera, carreraToSlug } from './types';
-import { getEscuelaIA } from './identidad-argentina';
 import { esCursoTeclab } from './teclab';
 import { useCompartir, textoCompartir } from './use-compartir';
 import AvisoCompartir from './aviso-compartir';
@@ -11,9 +10,6 @@ import IconoCompartir from './icono-compartir';
 import { pedirCarreraEnFormulario } from '@/components/formularios/elegir-carrera';
 import {
   getCareerPrefix,
-  parseIAMeta,
-  parsePlanModulos,
-  parseDocente,
   mensajeWhatsAppInfo,
   modalidadCorta,
 } from '@/components/carreras/career-content';
@@ -27,26 +23,20 @@ interface Props {
 export default function CareerModal({ carrera, onClose, initiallyVisible = false }: Props) {
   const { dialogRef, closeBtnRef, abierto, cerrar: handleClose } = useFocoModal({ onClose, initiallyVisible });
   const { prefix, cleanName } = getCareerPrefix(carrera);
-  const isIA = carrera.nivel === 'Identidad Argentina';
   const isTeclabCourse = esCursoTeclab(carrera);
 
-  // Paleta: la del convenio (azul #0090C1 / amarillo #F1CF1C / tinta #101820)
-  // la ámbar del curso de Teclab o la de Siglo 21 para el resto.
-  const accent = isIA ? '#0090c1' : isTeclabCourse ? '#f4aa22' : '#00c7b1';
-  const accentLight = isIA ? '#f1cf1c' : isTeclabCourse ? '#ffc95e' : '#00ffe1';
-  const accentBg = isIA ? '#16242e' : isTeclabCourse ? '#33250c' : '#013729';
-  const accentBorder = isIA
-    ? 'rgba(0,144,193,0.35)'
-    : isTeclabCourse
-      ? 'rgba(244,170,34,0.35)'
-      : 'rgba(0,199,177,0.2)';
-  const accentGlow = isIA
-    ? 'rgba(0,144,193,0.3)'
-    : isTeclabCourse
-      ? 'rgba(244,170,34,0.3)'
-      : 'rgba(0,199,177,0.3)';
-  const panelBg = isIA ? '#101820' : '#1c2f31';
-  const headerBg = isIA ? '#0a1219' : isTeclabCourse ? '#1d1608' : '#051a1a';
+  // Paleta: la ámbar del curso de Teclab o la de Siglo 21 para el resto.
+  const accent = isTeclabCourse ? '#f4aa22' : '#00c7b1';
+  const accentLight = isTeclabCourse ? '#ffc95e' : '#00ffe1';
+  const accentBg = isTeclabCourse ? '#33250c' : '#013729';
+  const accentBorder = isTeclabCourse
+    ? 'rgba(244,170,34,0.35)'
+    : 'rgba(0,199,177,0.2)';
+  const accentGlow = isTeclabCourse
+    ? 'rgba(244,170,34,0.3)'
+    : 'rgba(0,199,177,0.3)';
+  const panelBg = '#1c2f31';
+  const headerBg = isTeclabCourse ? '#1d1608' : '#051a1a';
 
   // WhatsApp link
   const waMsg = mensajeWhatsAppInfo(carrera);
@@ -60,16 +50,7 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
 
   // Build metadata items depending on type
   let metaItems: { label: string; value: string }[];
-  const escuelaIA = isIA ? getEscuelaIA(carrera) : null;
-  if (isIA) {
-    const iaMeta = parseIAMeta(carrera.enfoque || '');
-    metaItems = [
-      { label: 'Escuela', value: escuelaIA || carrera.prefix || 'Diplomatura' },
-      { label: 'Duración', value: carrera.duracion },
-      { label: 'Modalidad', value: iaMeta.modalidad },
-      { label: 'Certificación', value: iaMeta.certificacion },
-    ];
-  } else if (isTeclabCourse) {
+  if (isTeclabCourse) {
     metaItems = [
       { label: 'Institución', value: 'Teclab' },
       { label: 'Tipo', value: 'Curso' },
@@ -86,20 +67,13 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
     ];
   }
 
-  // Sections
-  const hasSections = carrera.seccion_duracion || carrera.seccion_modalidad || carrera.plan_estudios;
-
-  // IA-specific parsed data
-  const iaDocente = isIA && carrera.seccion_modalidad ? parseDocente(carrera.seccion_modalidad) : null;
-  const iaModulos = isIA && carrera.plan_estudios ? parsePlanModulos(carrera.plan_estudios) : null;
-
   return (
     <ModalShell
       dialogRef={dialogRef}
       abierto={abierto}
       onCerrar={handleClose}
       aria-labelledby="modal-title"
-      colorVelo={isIA ? 'rgba(5,15,25,0.85)' : 'rgba(1,26,20,0.8)'}
+      colorVelo="rgba(1,26,20,0.8)"
       style={{
         background: panelBg,
         border: `2px solid ${accent}`,
@@ -108,7 +82,7 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
     >
         {/* Header */}
         <div
-          className={`flex-shrink-0 px-5 py-3 sm:px-6 sm:py-4 border-b ${isIA ? 'ia-modal-header' : ''}`}
+          className="flex-shrink-0 px-5 py-3 sm:px-6 sm:py-4 border-b"
           style={{ background: headerBg, borderColor: accentBorder }}
         >
           <div className="relative flex justify-between items-center gap-3">
@@ -124,14 +98,6 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
               <span className="block">{cleanName}</span>
             </h3>
             <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-              {isIA && (
-                <span className="ia-modal-badge hidden sm:inline-flex items-center gap-1.5">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  Propuesta independiente
-                </span>
-              )}
               <button
                 ref={closeBtnRef}
                 onClick={handleClose}
@@ -148,29 +114,21 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
           {/* Metadata badges */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-3 sm:mt-4">
             {metaItems.map(item => {
-              // En Identidad Argentina la escuela es el dato principal: bloque amarillo lleno
-              const esPrimario = isIA && item.label === 'Escuela';
               return (
               <div
                 key={item.label}
                 className="rounded-lg px-2.5 py-1.5 sm:px-3 sm:py-2"
-                style={
-                  esPrimario
-                    ? { background: 'rgba(241,207,28,0.94)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.22)' }
-                    : isIA
-                      ? { background: 'rgba(255,255,255,0.075)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12)' }
-                      : { background: accentBg }
-                }
+                style={{ background: accentBg }}
               >
                 <span
                   className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-widest"
-                  style={{ color: esPrimario ? 'rgba(16,24,32,0.7)' : isIA ? '#7ecbe6' : accent }}
+                  style={{ color: accent }}
                 >
                   {item.label}
                 </span>
                 <span
                   className="block text-[0.8rem] sm:text-sm font-semibold mt-0.5 leading-tight"
-                  style={{ color: esPrimario ? '#101820' : '#fff' }}
+                  style={{ color: '#fff' }}
                 >
                   {item.value}
                 </span>
@@ -182,164 +140,9 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
 
         {/* Content */}
         <div data-scroll-lectura className="p-5 sm:p-8 overflow-y-auto custom-scrollbar flex-1 min-h-0">
-          {isIA ? (
-            /* ── Identidad Argentina layout ── */
-            <div className="space-y-6">
-              {/* Objetivos / Descripcion */}
-              {carrera.descripcion && (
-                <div>
-                  <h4
-                    className="text-sm font-bold uppercase tracking-widest mb-3 flex items-center gap-2"
-                    style={{ color: '#4fbfe3' }}
-                  >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Objetivos
-                  </h4>
-                  <p className="text-[#b4cce0] text-[0.95rem] sm:text-lg leading-relaxed">
-                    {carrera.descripcion}
-                  </p>
-                </div>
-              )}
-
-              {/* Docente */}
-              {iaDocente && iaDocente.nombre && (
-                <div
-                  className="rounded-xl p-4 sm:p-5"
-                  style={{
-                    background: 'rgba(255,255,255,0.055)',
-                    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12)',
-                  }}
-                >
-                  <h4
-                    className="text-sm font-bold uppercase tracking-widest mb-3 flex items-center gap-2"
-                    style={{ color: '#4fbfe3' }}
-                  >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    Docente
-                  </h4>
-                  <p className="text-white font-bold text-base sm:text-lg">{iaDocente.nombre}</p>
-                  {iaDocente.bio.length > 0 && (
-                    <ul className="mt-2 space-y-1">
-                      {iaDocente.bio.map((line, i) => (
-                        <li key={i} className="text-[#8ab4d0] text-sm flex items-start gap-2">
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: accent }} />
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-
-              {/* Plan de estudios — módulos */}
-              {iaModulos && iaModulos.length > 0 && (
-                <div>
-                  <h4
-                    className="text-sm font-bold uppercase tracking-widest mb-4 flex items-center gap-2"
-                    style={{ color: '#4fbfe3' }}
-                  >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                    Plan de estudios
-                  </h4>
-                  <div className="space-y-3">
-                    {iaModulos.map((mod, i) => {
-                      // Las masterclass se marcan en amarillo para distinguirlas de los modulos
-                      const esMasterclass = mod.titulo.startsWith('Masterclass');
-                      return (
-                      <div
-                        key={i}
-                        className="rounded-lg p-3 sm:p-4"
-                        style={{
-                          background: 'rgba(255,255,255,0.05)',
-                          boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.1)',
-                          borderLeft: `3px solid ${esMasterclass ? accentLight : accent}`,
-                        }}
-                      >
-                        {mod.titulo && (
-                          <p
-                            className="font-bold text-sm sm:text-[0.95rem] mb-1.5"
-                            style={{ color: esMasterclass ? accentLight : '#fff' }}
-                          >
-                            {mod.titulo}
-                          </p>
-                        )}
-                        {mod.contenido && (
-                          <p className="text-[#8ab4d0] text-[0.82rem] sm:text-sm leading-relaxed whitespace-pre-wrap">
-                            {mod.contenido}
-                          </p>
-                        )}
-                      </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : hasSections ? (
-            /* ── Standard Siglo 21 layout with sections ── */
-            <div className="space-y-6">
-              {carrera.descripcion && (
-                <div>
-                  <p className="text-[#b4d3ce] text-[0.95rem] sm:text-lg leading-relaxed">
-                    {carrera.descripcion}
-                  </p>
-                </div>
-              )}
-
-              {carrera.seccion_duracion && (
-                <div className="bg-[#013729]/50 border border-s21/15 rounded-xl p-4 sm:p-5">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-s21 mb-3 flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Duracion
-                  </h4>
-                  <p className="text-[#b4d3ce] text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
-                    {carrera.seccion_duracion}
-                  </p>
-                </div>
-              )}
-
-              {carrera.seccion_modalidad && (
-                <div className="bg-[#013729]/50 border border-s21/15 rounded-xl p-4 sm:p-5">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-s21 mb-3 flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    Modalidad
-                  </h4>
-                  <p className="text-[#b4d3ce] text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
-                    {carrera.seccion_modalidad}
-                  </p>
-                </div>
-              )}
-
-              {carrera.plan_estudios && (
-                <div className="bg-[#013729]/50 border border-s21/15 rounded-xl p-4 sm:p-5">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-s21 mb-3 flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Plan de estudios
-                  </h4>
-                  <p className="text-[#b4d3ce] text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
-                    {carrera.plan_estudios}
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            /* ── Fallback: description only ── */
             <div className="text-[#b4d3ce] text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
               {carrera.descripcion || 'Informacion no disponible aun para esta carrera.'}
             </div>
-          )}
         </div>
 
         {/* Footer */}
@@ -374,7 +177,7 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
                 }, 350);
               }}
               className="flex-1 sm:flex-none sm:w-36 flex items-center justify-center gap-2 py-2 text-white font-bold rounded-lg hover:brightness-110 transition-colors text-sm whitespace-nowrap"
-              style={{ background: isIA ? accent : '#6c2381' }}
+              style={{ background: '#6c2381' }}
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -394,18 +197,14 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
               style={{
                 background: accentBg,
                 border: `1px solid ${accentBorder}`,
-                color: isIA ? '#6b9fc0' : '#7ca19b',
+                color: '#7ca19b',
               }}
             />
             <button
               onClick={compartir}
               title="Compartir enlace"
               className="w-36 flex-shrink-0 flex items-center justify-center gap-1.5 py-2 font-bold rounded-lg hover:brightness-110 transition-colors text-sm"
-              style={
-                isIA
-                  ? { background: 'transparent', border: `1px solid ${accent}`, color: '#7ecbe6' }
-                  : { background: accent, color: '#013729' }
-              }
+              style={{ background: accent, color: '#013729' }}
             >
               <IconoCompartir estado={estadoCompartir} />
               <span>{textoCompartir(estadoCompartir)}</span>

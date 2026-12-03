@@ -145,7 +145,7 @@ test('el submit normal conserva una consulta por casa y confirma sin depender de
   const inicio = fuente.indexOf('    setEnviando(true);', fuente.indexOf('  const enviar = async'));
   const fin = fuente.indexOf('\n  // Sólo los datos montan el captcha', inicio);
   const cuerpo = fuente.slice(inicio, fin);
-  for (const casaActiva of ['teclab', 'siglo21', 'identidad']) {
+  for (const casaActiva of ['teclab', 'siglo21']) {
     for (const respuesta of [{ok:true}, {estado:'vigente',precio:{total:'$ 1'}}, null]) {
       const solicitudes = []; const pasos = []; const precios = []; let confirmada = false;
       const contexto = {

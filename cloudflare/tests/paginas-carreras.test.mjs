@@ -41,9 +41,10 @@ test('fichas: proyección explícita, taxonomía, slug viejo y validación de sl
   await insertarCarrera(db, 1, { nombre: 'Administración', prefix: 'Licenciatura en', descuento_especial: '"PRIVADO"' });
   await insertarCarrera(db, 2, { nivel: 'Posgrado' });
   await insertarCarrera(db, 3, { activa: 0 });
+  // Un nivel retirado no se sirve desde el sitio.
   await insertarCarrera(db, 4, { nivel: 'Identidad Argentina' });
   const filas = await carrerasPublicas(db);
-  assert.deepEqual(filas.map(f => f.id), [1, 4]);
+  assert.deepEqual(filas.map(f => f.id), [1]);
   assert.equal(carreraPorSlug(filas, 'LICENCIATURA_EN_ADMINISTRACION').id, 1);
   assert.equal(carreraPorSlug(filas, "' OR 1=1 --"), undefined);
   assert.doesNotMatch(JSON.stringify(filas), /PRIVADO|descuento_especial/);

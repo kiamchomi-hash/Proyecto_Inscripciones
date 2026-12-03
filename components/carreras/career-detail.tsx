@@ -9,8 +9,6 @@ import { altPortadaCarrera } from './alt-portadas';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Carrera, CarreraEnlace } from '@/components/index/types';
 import { carreraToSlug, carreraFullName } from '@/components/index/types';
-import { getEscuelaIA } from '@/components/index/identidad-argentina';
-import IsotipoIA from '@/components/index/ia-isotipo';
 import {
   articulaConSiglo21,
   datoTeclab,
@@ -31,9 +29,6 @@ import DescargarPlan from './descargar-plan';
 import FormularioRapido from './formulario-rapido';
 import {
   getCareerPrefix,
-  parseIAMeta,
-  parsePlanModulos,
-  parseDocente,
   getPortada,
   imagenHeroCarrera,
   getPlanSlide,
@@ -199,7 +194,6 @@ function Hito({ tipo, rotulo, valor }: { tipo: 'certificado' | 'titulo'; rotulo:
 }
 
 export default function CareerDetail({ carrera, relacionadas, equivalente = null, preinscripcion, contacto }: Props & { preinscripcion?: ReactNode; contacto?: ReactNode }) {
-  const isIA = carrera.nivel === 'Identidad Argentina';
   const isTeclabCourse = esCursoTeclab(carrera);
   // Las carreras de Teclab traen su material de la ficha oficial del instituto:
   // foto de portada, competencias, plan por periodo y el enlace a teclab.edu.ar.
@@ -214,10 +208,10 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   const articula = articulaConSiglo21(carrera);
   // Teclab (tecnicaturas y cursos) usa la paleta oficial del instituto; el
   // resto del diseno vive en career-detail-teclab.css bajo `career-page--teclab`.
-  const accent = isIA ? '#25a9db' : conMaterialTeclab ? '#4AE2E7' : '#00c7b1';
-  const accentBright = isIA ? '#f1cf1c' : conMaterialTeclab ? '#8DEEF1' : '#70f0dc';
-  const ink = isIA ? '#101820' : conMaterialTeclab ? '#0C1824' : '#071d1b';
-  const soft = isIA ? '#b9d9e8' : conMaterialTeclab ? '#A4B1C2' : '#b7d1cd';
+  const accent = conMaterialTeclab ? '#4AE2E7' : '#00c7b1';
+  const accentBright = conMaterialTeclab ? '#8DEEF1' : '#70f0dc';
+  const ink = conMaterialTeclab ? '#0C1824' : '#071d1b';
+  const soft = conMaterialTeclab ? '#A4B1C2' : '#b7d1cd';
   const { prefix, cleanName } = getCareerPrefix(carrera);
   const nombreCompleto = carreraFullName(carrera);
   const portada = getPortada(carrera);
@@ -257,18 +251,10 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
     '--career-palabra': String(Math.max(...cleanName.split(/\s+/).map(p => p.length))),
   };
 
-  const iaMeta = isIA ? parseIAMeta(carrera.enfoque || '') : null;
   const teclabMeta = isTeclab ? parseEnfoqueTeclab(carrera.enfoque) : null;
   // Sólo el título publicado: una anunciada llega sin él o con «Consultar».
   const tituloTeclab = isTeclab && carrera.titulo && carrera.titulo !== 'Consultar' ? carrera.titulo : null;
-  const metaItems = isIA
-    ? [
-        { label: 'Escuela', value: getEscuelaIA(carrera) || carrera.prefix || 'Diplomatura' },
-        { label: 'Duración', value: carrera.duracion },
-        { label: 'Modalidad', value: iaMeta!.modalidad },
-        { label: 'Certificación', value: iaMeta!.certificacion },
-      ]
-    : isTeclab
+  const metaItems = isTeclab
       ? [
           { label: 'Institución', value: 'Teclab · Instituto Técnico Superior' },
           // Las anunciadas (`proximamente`) llegan sin duracion ni titulo:
@@ -316,8 +302,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
       ? planSlideToAnios(planSlide)
       : [];
   const extras = planSlide ? planSlideToExtras(planSlide) : [];
-  const iaDocente = isIA && carrera.seccion_modalidad ? parseDocente(carrera.seccion_modalidad) : null;
-  const iaModulos = isIA && carrera.plan_estudios ? parsePlanModulos(carrera.plan_estudios) : null;
   // Mismo criterio que usa la meta description de /carreras/[slug] para decidir
   // si puede prometer el plan, y que `npm run auditar` para marcar las carreras
   // que no lo tienen. Vive en career-content.ts para que los tres no se separen.
@@ -360,17 +344,16 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   );
 
   const waMsg = mensajeWhatsAppInfo(carrera);
-  const waHref = `https://wa.me/${numeroWhatsAppDe(isIA ? 'identidad' : isTeclab ? 'teclab' : 'siglo21')}?text=${encodeURIComponent(waMsg)}`;
+  const waHref = `https://wa.me/${numeroWhatsAppDe(isTeclab ? 'teclab' : 'siglo21')}?text=${encodeURIComponent(waMsg)}`;
 
   return (
     <article
-      className={`career-page${isIA ? ' career-page--ia career-page--no-image' : ''}${conMaterialTeclab ? ' career-page--teclab' : ''}${!isIA && !conMaterialTeclab ? ' career-page--siglo21' : ''}${titleLengthClass}`}
+      className={`career-page${conMaterialTeclab ? ' career-page--teclab' : ''}${!conMaterialTeclab ? ' career-page--siglo21' : ''}${titleLengthClass}`}
       style={careerStyle}
     >
       <header className="career-hero">
-        {!isIA && (
-          <>
-            <div className="career-hero-media" aria-hidden={heroAlt ? undefined : true}>
+        <>
+          <div className="career-hero-media" aria-hidden={heroAlt ? undefined : true}>
               <ImagenResponsiva
                 className="career-hero-image"
                 ruta={heroImage}
@@ -385,9 +368,8 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 }}
               />
             </div>
-            <div className="career-hero-shade" />
-          </>
-        )}
+          <div className="career-hero-shade" />
+        </>
 
         <div className={`career-hero-inner`}>
           <div className="career-hero-nav-row">
@@ -423,7 +405,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 <span className="career-hero-modalidad">{modalidadCorta(carrera)}</span>
               </div>
             )}
-            {!isIA && !conMaterialTeclab && (
+            {!conMaterialTeclab && (
               <div className="career-hero-marca career-hero-marca--siglo21">
                 <Image
                   src="/imagenes/imagenes_cau/siglo21-marca.svg"
@@ -431,15 +413,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                   width={1031}
                   height={373}
                 />
-                {/* La modalidad va en esta fila, que ya existe: como renglón
-                    propio bajo el título empujaba todo hacia abajo. */}
-                <span className="career-hero-modalidad">{modalidadCorta(carrera)}</span>
-              </div>
-            )}
-            {isIA && (
-              <div className="career-hero-marca career-hero-marca--ia">
-                <IsotipoIA />
-                <span>Academia Identidad Argentina</span>
                 {/* La modalidad va en esta fila, que ya existe: como renglón
                     propio bajo el título empujaba todo hacia abajo. */}
                 <span className="career-hero-modalidad">{modalidadCorta(carrera)}</span>
@@ -462,19 +435,17 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 <h1>{cleanName}</h1>
               </>
             )}
-            {!isIA && (
-              <p className="career-hero-intro">
-                {teclabIntro ||
-                  carrera.descripcion ||
-                  (isTeclab
-                    ? `Estudiá ${nombreCompleto} 100% online con Teclab.`
-                    : `Formate en ${nombreCompleto} con el acompañamiento del CAU Villa Lugano.`)}
-              </p>
-            )}
+            <p className="career-hero-intro">
+              {teclabIntro ||
+                carrera.descripcion ||
+                (isTeclab
+                  ? `Estudiá ${nombreCompleto} 100% online con Teclab.`
+                  : `Formate en ${nombreCompleto} con el acompañamiento del CAU Villa Lugano.`)}
+            </p>
             <div className="career-hero-actions">
               {/* En Teclab la inscripción va primero: es lo que se lee antes, y
                   WhatsApp queda segundo con su verde de plataforma. */}
-              {!isIA && !conMaterialTeclab && (
+              {!conMaterialTeclab && (
                 <a href={waHref} target="_blank" rel="noopener nofollow" className="career-button career-button--whatsapp">
                   Consultar por WhatsApp
                 </a>
@@ -494,11 +465,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                   Consultar por WhatsApp
                 </a>
               )}
-              {isIA && (
-                <a href={waHref} target="_blank" rel="noopener nofollow" className="career-button career-button--ghost">
-                  Hacer una consulta
-                </a>
-              )}
               <CareerInfoButton carrera={carrera} />
             </div>
             {/* Debajo de los botones: arriba alejaba la preinscripcion del texto. */}
@@ -508,9 +474,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                     cursos) es el instituto, no la universidad. */}
                 {conMaterialTeclab
                   ? `Teclab anunció ${isTeclabCourse ? 'este curso' : 'esta carrera'}`
-                  : isIA
-                    ? 'Academia Identidad Argentina anunció este programa'
-                    : 'Universidad Siglo 21 anunció esta carrera'}
+                  : 'Universidad Siglo 21 anunció esta carrera'}
                 , pero todavía no abrió la inscripción. Dejanos tus datos y te
                 avisamos apenas se habilite.
               </p>
@@ -571,19 +535,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
             </section>
           )}
 
-          {iaDocente?.nombre && (
-            <section className="career-section career-reveal">
-              <SectionHeading eyebrow="Acompañamiento">Conocé a tu docente</SectionHeading>
-              <div className="career-teacher">
-                <div aria-hidden="true">{iaDocente.nombre.charAt(0)}</div>
-                <div>
-                  <h3>{iaDocente.nombre}</h3>
-                  {iaDocente.bio.map((line, index) => <p key={index}>{line}</p>)}
-                </div>
-              </div>
-            </section>
-          )}
-
           {hasPlan && (
             <section id="plan" className="career-section career-plan career-reveal">
               <div className="career-plan-head">
@@ -603,21 +554,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 )}
               </div>
 
-              {iaModulos && iaModulos.length > 0 && (
-                <div className="career-modules">
-                  {iaModulos.map((module, index) => (
-                    <div key={index}>
-                      <span>{String(index + 1).padStart(2, '0')}</span>
-                      <div>
-                        {module.titulo && <h3>{module.titulo}</h3>}
-                        {module.contenido && <p>{module.contenido}</p>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {!isIA && anios.length > 0 && (
+              {anios.length > 0 && (
                 <div className="career-years">
                   {anios.map((year, index) => (
                     <section key={index}>
@@ -665,7 +602,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 </div>
               )}
 
-              {!isIA && anios.length === 0 && carrera.plan_estudios && (
+              {anios.length === 0 && carrera.plan_estudios && (
                 <p className="career-plain-plan">{carrera.plan_estudios}</p>
               )}
             </section>
@@ -788,25 +725,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
           {/* Las franjas de marca cierran la página: quién emite el título y con
               qué sigue después. Van abajo de las competencias, último bloque
               antes de «Otras carreras». */}
-          {/* Franja institucional: la diplomatura la dicta la Academia.
-              Sin enlace a su sitio, igual que la de Teclab: el contacto se hace
-              por WhatsApp o por el formulario de esta pagina. */}
-          {isIA && (
-            <section className="career-oficial career-oficial--ia career-reveal">
-              <IsotipoIA className="career-oficial-isotipo" />
-              <p>
-                Academia Identidad Argentina. Se cursa por la plataforma Innova Virtual, con
-                certificación nacional e internacional.
-              </p>
-              <a href="#formulario">
-                Solicitar información
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </a>
-            </section>
-          )}
-
           {/* Franja de marca: el titulo lo emite Teclab y el CAU es el centro
               que acompaña la cursada. Sin enlace al sitio del instituto: el
               contacto se hace por WhatsApp o por el formulario de esta pagina. */}

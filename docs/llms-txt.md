@@ -46,9 +46,6 @@ compartido con el sitemap.
 - **Niveles fuera de la oferta.** Posgrados, APLV, los cursos históricos de
   Siglo 21 y las carreras con `activa = 0` no salen, por el mismo filtro que
   usa el sitemap.
-- **La cola de la ficha de Identidad Argentina.** La descripción de las
-  diplomaturas termina con «Docente: … Escuela … Convenio Academia …»: eso se
-  corta antes de la nota.
 - **Los borradores.** Un artículo con `publicada = 0` no sale, y al que le
   falta el extracto se lo publica con la fecha sola.
 
