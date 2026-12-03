@@ -103,11 +103,12 @@ Sin pendientes de alta.
 
 50. **Crear una cuenta en Twitter para ver videos de Hipermotion y Remotion y traer inspiración** (29).
 
-51. **Folletos con CTA y lista de carreras para Siglo 21** (41b) — **casi descartada**: nos piden usar sólo el contenido oficial, salvo la versión de WhatsApp.
 
 ## Descartadas
 
 Se dejan anotadas para que no vuelvan a aparecer como pendientes.
+
+- **Folletos con CTA y lista de carreras para Siglo 21** (51, 41b; descartada el 03/12/2026): piden usar sólo el material oficial, así que no se arman piezas con oferta propia. La de Teclab (8 y 9) sigue vigente, y de Siglo 21 sólo queda la versión de WhatsApp con lo que publica la universidad.
 
 - **Relevar la financiación de Siglo 21 con una preinscripción propia** (26, 37; descartada el 24/11/2026): de Siglo 21 se encarga otra persona, así que no se relevan cuotas, tarjetas ni medios de pago desde acá. La financiación se maneja por WhatsApp.
 
@@ -131,7 +132,7 @@ Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 
 ## Cerradas el 28/11/2026
 
-- **Folleto de Teclab con CTA al frente y carreras al dorso** (8, 41a) **y folleto de carreras relevantes de Teclab** (9, 52a): cerradas con una sola pieza, aprobada por el usuario el 28/11/2026. A5 de doble faz para imprenta (PDF vectorial con Poppins incrustada, PDF en imagen a 300 ppp y PNG con 3 mm de sangrado), más el frente y el dorso para WhatsApp y el frente en 4:5 para Instagram. El dorso agrupa la oferta (las 27 activas en D1, con Fintech sumada el 28/11) en Negocios y Gestión y Tecnología. Finales, fuente y `ficha.md` en `contenidos/teclab/aprobados/generales/` (la fuente, en `impresion/2026-11-27-folleto-cta-carreras/`); desde esa carpeta los comandos de la ficha reproducen los finales idénticos píxel a píxel. Queda del lado del usuario escanear el QR sobre una prueba impresa. La versión para Siglo 21 (51) sigue casi descartada.
+- **Folleto de Teclab con CTA al frente y carreras al dorso** (8, 41a) **y folleto de carreras relevantes de Teclab** (9, 52a): cerradas con una sola pieza, aprobada por el usuario el 28/11/2026. A5 de doble faz para imprenta (PDF vectorial con Poppins incrustada, PDF en imagen a 300 ppp y PNG con 3 mm de sangrado), más el frente y el dorso para WhatsApp y el frente en 4:5 para Instagram. El dorso agrupa la oferta (las 27 activas en D1, con Fintech sumada el 28/11) en Negocios y Gestión y Tecnología. Finales, fuente y `ficha.md` en `contenidos/teclab/aprobados/generales/` (la fuente, en `impresion/2026-11-27-folleto-cta-carreras/`); desde esa carpeta los comandos de la ficha reproducen los finales idénticos píxel a píxel. Queda del lado del usuario escanear el QR sobre una prueba impresa. La versión para Siglo 21 (51) se descartó el 03/12/2026.
 
 - **Mejorar los modales de Teclab** (4) **y el frontend de los `/slugs` de carreras de Teclab** (4b): cerradas por decisión del usuario el 28/11/2026, que no quiere más cambios en las fichas ni en el modal de Teclab salvo que los indique. Lo entregado: enlace al test vocacional en las fichas de tecnicaturas (`b9f7e29`), portada del modal sin desborde al redimensionar (`5edaace`) y accesibilidad del carrusel y de los formularios (`d6f32ad`). Los hallazgos del relevamiento —plan largo en celular, dos formularios seguidos, perfil y competencias después de pedir los datos— quedan como registro, no como tarea. Sólo sigue del lado del usuario pedir la indexación de `/teclab/test-vocacional` en Search Console. [Detalle](docs/historial-pendientes.md#fichas-y-modales-de-teclab-28112026).
 
