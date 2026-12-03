@@ -9,6 +9,11 @@
 
 export const BASE = 'https://www.siglo21sur.com';
 
+/** Texto de un nodo XML: una URL con `&` no puede romper el documento. */
+const xml = (valor: string): string => valor.replace(/[<>&'"]/g, caracter => ({
+  '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;',
+}[caracter]!));
+
 export type Frecuencia = 'monthly' | 'weekly';
 
 export interface EntradaSitemap {
@@ -27,13 +32,13 @@ export function generarSitemap(entradas: readonly EntradaSitemap[]): string {
   contenido += '>\n';
   for (const entrada of entradas) {
     contenido += '<url>\n';
-    contenido += `<loc>${entrada.url}</loc>\n`;
+    contenido += `<loc>${xml(entrada.url)}</loc>\n`;
     if (entrada.images?.length) {
       for (const imagen of entrada.images) {
-        contenido += `<image:image>\n<image:loc>${imagen}</image:loc>\n</image:image>\n`;
+        contenido += `<image:image>\n<image:loc>${xml(imagen)}</image:loc>\n</image:image>\n`;
       }
     }
-    if (entrada.lastModified) contenido += `<lastmod>${entrada.lastModified}</lastmod>\n`;
+    if (entrada.lastModified) contenido += `<lastmod>${xml(entrada.lastModified)}</lastmod>\n`;
     if (entrada.changeFrequency) contenido += `<changefreq>${entrada.changeFrequency}</changefreq>\n`;
     if (typeof entrada.priority === 'number') contenido += `<priority>${entrada.priority}</priority>\n`;
     contenido += '</url>\n';

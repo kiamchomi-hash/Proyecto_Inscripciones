@@ -7,6 +7,7 @@ import { lectorDePrecios, manejarVigilancia } from '../api/vigilancia.ts';
 import { manejarIndexNow } from '../api/indexnow.ts';
 import { avisarIndexNow } from '../../../lib/indexnow.ts';
 import { enviarDigest } from './digest.ts';
+import { limpiarAnalitica } from './limpieza.ts';
 import { manejarRecordatorioPlanesTeclab } from '../api/recordatorio-planes-teclab.ts';
 import { manejarRecordatorioPlanesSiglo21 } from '../api/recordatorio-planes-siglo21.ts';
 import { idsDeTemas, type ConfigTelegram, type TemaTelegram } from './telegram.ts';
@@ -131,7 +132,7 @@ export interface ContextoProgramado {
   secretoCron?: string;
   origen: string;
   buscar: Buscar;
-  telegram?: (texto: string, timeoutMs?: number, tema?: TemaTelegram) => Promise<string>;
+  telegram?: (texto: string, timeoutMs?: number, tema?: TemaTelegram, parseMode?: 'Markdown') => Promise<string>;
   mail?: EntornoNewsletter['mail'];
   usuariosActivos?: (fecha: string) => Promise<number>;
   telegramConfig?: ConfigTelegram;
@@ -151,7 +152,7 @@ export async function manejarProgramado(
   // Los handlers no saben de temas: el aviso de cada tarea sale en el suyo.
   const avisar = contexto.telegram;
   const telegram = avisar
-    ? (texto: string, timeoutMs?: number) => avisar(texto, timeoutMs, TEMA_DEL_CRON[tarea])
+    ? (texto: string, timeoutMs?: number, parseMode?: 'Markdown') => avisar(texto, timeoutMs, TEMA_DEL_CRON[tarea], parseMode)
     : undefined;
 
   // Cada aviso institucional se atiende en su propia ruta: el `Request` que
@@ -185,9 +186,17 @@ export async function manejarProgramado(
   if (tarea === 'digest') {
     if (!contexto.db) throw new Error('Digest sin base');
     if (!telegram) throw new Error('Digest sin canal');
+    // La retención no puede tumbar el resumen: si falla, se registra y sigue.
+    try {
+      await limpiarAnalitica(contexto.db);
+    } catch (error) {
+      console.error('[digest] No se pudo limpiar la analítica', {
+        code: error instanceof Error ? error.name : 'desconocido',
+      });
+    }
     const resultado = await enviarDigest({
       db: contexto.db,
-      telegram: (texto) => telegram!(texto),
+      telegram: (texto) => telegram!(texto, undefined, 'Markdown'),
       usuariosActivos: contexto.usuariosActivos,
     });
     return { tarea, status: resultado.enviados > 0 ? 200 : 503, cuerpo: resultado };

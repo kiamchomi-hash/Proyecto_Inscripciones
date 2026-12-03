@@ -24,7 +24,7 @@ export async function leerEmbudoTeclabDia(db: D1Database, fecha: string): Promis
   ).bind(fecha).all<FilaEmbudoTeclab>()).results;
 }
 
-const escapar = (texto: string): string => texto.replace(/([_*\[\]`])/g, '\\$1');
+const escapar = (texto: string): string => texto.replace(/([\\_*\[\]`])/g, '\\$1');
 
 const largo = (fecha: string): string => {
   const [anio, mes, dia] = fecha.split('-');

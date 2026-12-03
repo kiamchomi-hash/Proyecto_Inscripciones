@@ -77,9 +77,9 @@ export async function postearTelegram(
 }
 
 /**
- * Aviso de los crons: mismo texto plano que `lib/telegram.ts`, sin `parse_mode`
- * y sin lanzar. Devuelve el estado legible que consumen los handlers, nunca la
- * clave ni el chat.
+ * Aviso de los crons: texto plano por defecto, sin `parse_mode`, y sin lanzar.
+ * El digest pide Markdown explícitamente. Devuelve el estado legible que
+ * consumen los handlers, nunca la clave ni el chat.
  */
 export async function enviarTelegramSeguro(
   config: ConfigTelegram | undefined | null,
@@ -87,11 +87,14 @@ export async function enviarTelegramSeguro(
   texto: string,
   timeoutMs = TIMEOUT_TELEGRAM_MS,
   tema?: TemaTelegram,
+  parseMode?: 'Markdown',
 ): Promise<string> {
   if (!configurado(config)) return 'sin configurar';
   try {
     const respuesta = await postearTelegram(
-      config, buscar, { text: texto, disable_web_page_preview: true }, timeoutMs, tema,
+      config, buscar,
+      { text: texto, disable_web_page_preview: true, ...(parseMode ? { parse_mode: parseMode } : {}) },
+      timeoutMs, tema,
     );
     return respuesta.ok ? 'enviado' : `error HTTP ${respuesta.status}`;
   } catch (error) {

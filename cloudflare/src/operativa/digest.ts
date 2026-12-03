@@ -31,7 +31,7 @@ export function fechaArgentina(desplazamiento = 0, ahora: Date = new Date()): st
 }
 
 /** Markdown de Telegram: los nombres de carrera traen paréntesis y guiones. */
-const escapar = (texto: string): string => texto.replace(/([_*\[\]`])/g, '\\$1');
+const escapar = (texto: string): string => texto.replace(/([\\_*\[\]`])/g, '\\$1');
 
 const largo = (fecha: string): string => {
   const [anio, mes, dia] = fecha.split('-');

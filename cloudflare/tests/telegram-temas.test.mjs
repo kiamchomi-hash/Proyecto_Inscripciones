@@ -42,6 +42,14 @@ test('temas: el aviso lleva el hilo de su tema', async () => {
   assert.equal(cuerpos[0].chat_id, '-100');
 });
 
+test('temas: el digest pide Markdown y el resto va en texto plano', async () => {
+  const { buscar, cuerpos } = espia();
+  await enviarTelegramSeguro(config, buscar, '*hola*', 1000, 'sistema');
+  await enviarTelegramSeguro(config, buscar, '*hola*', 1000, 'sistema', 'Markdown');
+  assert.equal('parse_mode' in cuerpos[0], false);
+  assert.equal(cuerpos[1].parse_mode, 'Markdown');
+});
+
 test('temas: sin hilo configurado el aviso va al General', async () => {
   const { buscar, cuerpos } = espia();
   assert.equal(await enviarTelegramDirecto(config, buscar, 'hola', 1000, 'clics'), true);

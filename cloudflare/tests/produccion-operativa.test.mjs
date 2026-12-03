@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registrarAlias } from './helpers/alias.mjs';
+import { crearD1 } from './helpers/d1.mjs';
 
 registrarAlias();
 const { configEnvios, transportesProduccion, manejarColaProduccion,
@@ -184,6 +185,19 @@ test('la fecha por defecto es ayer en Buenos Aires, no el día UTC', () => {
   const ahora = new Date('2026-10-26T02:30:00Z');
   assert.equal(fechaArgentina(0, ahora), '2026-10-25');
   assert.equal(fechaArgentina(-1, ahora), '2026-10-24');
+});
+
+test('el digest pide Markdown al canal y el resto sigue en texto plano', async t => {
+  const { db } = await crearD1(t);
+  const llamadas = [];
+  const resultado = await manejarProgramado(CRONES.digest, {
+    db, secretoCron: 's', origen: 'https://ensayo.invalid',
+    buscar: async () => new Response('{}'),
+    telegram: async (...args) => { llamadas.push(args); return 'enviado'; },
+  });
+  assert.equal(resultado.status, 200);
+  assert.ok(llamadas.length > 0);
+  assert.equal(llamadas[0][3], 'Markdown');
 });
 
 test('el cron del digest sin base o sin canal falla en vez de avisar vacío', async () => {

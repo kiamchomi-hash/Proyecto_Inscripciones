@@ -132,7 +132,7 @@ export default {
       buscar,
       telegramConfig,
       correo: entorno.EMAIL,
-      telegram: (texto, timeoutMs, tema) => enviarTelegramSeguro(telegramConfig, buscar, texto, timeoutMs, tema),
+      telegram: (texto, timeoutMs, tema, parseMode) => enviarTelegramSeguro(telegramConfig, buscar, texto, timeoutMs, tema, parseMode),
       mail: entorno.EMAIL
         ? crearTransportes({ email: entorno.EMAIL }, buscar, db!).mail
         : undefined,

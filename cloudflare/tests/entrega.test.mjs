@@ -43,6 +43,15 @@ test('el sitemap serializa igual que Next, con xmlns:image sólo si hay imágene
   assert.match(conImagen, /<image:loc>https:\/\/www\.siglo21sur\.com\/imagenes\/x\.webp<\/image:loc>/);
 });
 
+test('el sitemap escapa los caracteres XML de URLs e imágenes', () => {
+  const sitemap = generarSitemap([{
+    url: 'https://www.siglo21sur.com/carreras/x?a=1&b=2',
+    images: ['https://www.siglo21sur.com/imagenes/x.webp?w=1&h=2'],
+  }]);
+  assert.match(sitemap, /<loc>https:\/\/www\.siglo21sur\.com\/carreras\/x\?a=1&amp;b=2<\/loc>/);
+  assert.match(sitemap, /<image:loc>https:\/\/www\.siglo21sur\.com\/imagenes\/x\.webp\?w=1&amp;h=2<\/image:loc>/);
+});
+
 test('redirects: códigos exactos, barra final y query conservada', () => {
   const casos = [
     ['/index.html', '/', 308],
