@@ -197,9 +197,15 @@ const CONSULTA_VISITAS = `query Visitas($cuenta: String!, $sitio: String!, $desd
 
 async function leerVisitas() {
   const config = configAnalytics();
-  if (!config) throw new Error('falta cloudflare/produccion/wrangler.json con CF_ACCOUNT_TAG y CF_RUM_SITE_TAG');
+  if (!config) {
+    throw Object.assign(new Error('falta cloudflare/produccion/wrangler.json con CF_ACCOUNT_TAG y CF_RUM_SITE_TAG'),
+      { code: 'sin-config' });
+  }
   const token = tokenAnalytics();
-  if (!token) throw new Error('sin CF_ANALYTICS_TOKEN en .env.local (lectura de analitica de Cloudflare)');
+  if (!token) {
+    throw Object.assign(new Error('sin CF_ANALYTICS_TOKEN en .env.local (lectura de analitica de Cloudflare)'),
+      { code: 'sin-token' });
+  }
 
   const respuesta = await fetch(URL_GRAPHQL, {
     method: 'POST',
@@ -208,7 +214,8 @@ async function leerVisitas() {
       query: CONSULTA_VISITAS,
       variables: { cuenta: config.cuenta, sitio: config.sitio, desde: DESDE, hasta: HASTA },
     }),
-    signal: AbortSignal.timeout(20000),
+    // 45 s: con la máquina ocupada la consulta de 28 días pasó los 20 s.
+    signal: AbortSignal.timeout(45000),
   });
   if (!respuesta.ok) throw new Error(`graphql ${respuesta.status}`);
 
@@ -519,10 +526,16 @@ if (google instanceof Error) {
 titulo('Embudo', `${dm(DESDE)} al ${dm(HASTA)}`);
 
 const visitantes = visitas instanceof Error ? null : visitas.total;
+// Sin token y con token que falla (tiempo agotado, permiso, error de GraphQL)
+// son casos distintos: sólo el primero se arregla cargando la clave.
+const sinTokenAnalytics = visitas instanceof Error && visitas.code === 'sin-token';
+const motivoSinVisitas = sinTokenAnalytics ? 'falta el token de Cloudflare'
+  : visitas instanceof Error && visitas.code === 'sin-config' ? 'falta la configuracion local de Cloudflare'
+    : 'Cloudflare no devolvio las visitas; ver la nota al final';
 const fila = (n, texto) => console.log(`  ${String(num(n)).padStart(6)}  ${texto}`);
 
 if (visitantes !== null) fila(visitantes, 'personas entraron al sitio');
-else console.log('        -  visitas del sitio: no disponible (falta el token de Cloudflare)');
+else console.log(`        -  visitas del sitio: no disponible (${motivoSinVisitas})`);
 if (clicksTotal !== null) {
   fila(clicksTotal, `tocaron el boton de WhatsApp${visitantes ? `  (${pct(clicksTotal, visitantes)})` : ''}`);
 }
@@ -543,8 +556,10 @@ for (const aviso of avisos) console.log(`\nAviso: ${aviso}`);
 
 if (!(clicks instanceof Error) && visitas instanceof Error) {
   console.log(`\nNota: las visitas salen de Cloudflare Web Analytics; ${visitas.message}.`);
-  console.log('Se cargan una vez: python3 cloudflare/.local/produccion/cargar-clave-analytics.py');
-  console.log('(pide el token por consola, sin mostrarlo) o CF_ANALYTICS_TOKEN en .env.local.');
+  if (sinTokenAnalytics) {
+    console.log('Se cargan una vez: python3 cloudflare/.local/produccion/cargar-clave-analytics.py');
+    console.log('(pide el token por consola, sin mostrarlo) o CF_ANALYTICS_TOKEN en .env.local.');
+  }
 }
 
 if (fuentesLeidas.length === 0) {

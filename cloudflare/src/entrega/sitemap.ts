@@ -13,6 +13,9 @@ const ITEMS_PER_PAGE = 6;
 
 export interface CarreraSitemap {
   nombre: string;
+  // La portada de Teclab se busca también por la marca comercial que conserva
+  // `nombre_corto` (Experiencia del Cliente → Customer Experience).
+  nombre_corto?: string | null;
   prefix: string | null;
   nivel: string;
   slides: CarreraSlide[] | null;

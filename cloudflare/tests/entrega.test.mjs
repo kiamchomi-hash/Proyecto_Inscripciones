@@ -8,6 +8,8 @@ import {
 } from '../src/entrega/redirects.ts';
 import { aplicarCabeceras, cabecerasAssets, robotsDeRuta } from '../src/entrega/cabeceras.ts';
 import { generarRobots, generarSitemap } from '../src/entrega/sitemap-xml.ts';
+import { construirSitemap } from '../src/entrega/sitemap.ts';
+import { datosSitemap } from '../src/datos/sitemap.ts';
 import {
   CABECERAS_ESPERADAS, HSTS_ESPERADO, NOINDEX,
 } from '../../lib/vigilancia-esperado.ts';
@@ -41,6 +43,41 @@ test('el sitemap serializa igual que Next, con xmlns:image sólo si hay imágene
   assert.match(conImagen, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
   assert.equal(conImagen.indexOf('<image:image>') < conImagen.indexOf('<lastmod>'), true);
   assert.match(conImagen, /<image:loc>https:\/\/www\.siglo21sur\.com\/imagenes\/x\.webp<\/image:loc>/);
+});
+
+test('el sitemap busca la portada de Teclab también por nombre_corto', () => {
+  const entradas = construirSitemap({
+    carreras: [{
+      nombre: 'Experiencia del Cliente', nombre_corto: 'Customer Experience',
+      prefix: 'Tecnicatura Superior en', nivel: 'Teclab - Gestión',
+      slides: null, updated_at: '2026-10-30T16:59:48.951Z', proximamente: false,
+    }],
+    materias: [], totalNovedades: 0, articulos: [],
+  });
+  const ficha = entradas.find(e => e.url.includes('/carreras/') && e.url.endsWith('experiencia-del-cliente'));
+  assert.ok(ficha, 'la ficha tiene que estar en el sitemap');
+  assert.deepEqual(ficha.images, ['https://www.siglo21sur.com/imagenes/teclab/carreras/customer-experience.webp']);
+});
+
+test('datosSitemap lee nombre_corto de D1 y lo pasa al sitemap', async () => {
+  const consultas = [];
+  const fila = {
+    nombre: 'Experiencia del Cliente', nombre_corto: 'Customer Experience',
+    prefix: 'Tecnicatura Superior en', nivel: 'Teclab - Gestión',
+    slides: null, updated_at: null, proximamente: 0,
+  };
+  const db = {
+    prepare(sql) {
+      consultas.push(sql);
+      return {
+        all: async () => ({ results: sql.includes('FROM carreras') ? [fila] : [] }),
+        first: async () => 0,
+      };
+    },
+  };
+  const datos = await datosSitemap(db);
+  assert.match(consultas.find(sql => sql.includes('FROM carreras')), /\bnombre_corto\b/);
+  assert.equal(datos.carreras[0].nombre_corto, 'Customer Experience');
 });
 
 test('el sitemap escapa los caracteres XML de URLs e imágenes', () => {

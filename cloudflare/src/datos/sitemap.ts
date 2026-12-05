@@ -9,6 +9,7 @@ import { consultarConReintentos } from './reintento.ts';
 // estable de ese orden físico y mantiene la paridad byte a byte con Next.
 type FilaCarrera = {
   nombre: string;
+  nombre_corto: string | null;
   prefix: string | null;
   nivel: string;
   slides: string | null;
@@ -18,7 +19,7 @@ type FilaCarrera = {
 
 export async function datosSitemap(db: D1Database): Promise<DatosSitemap> {
   const [carreras, materias, total, articulos] = await Promise.all([
-    consultarConReintentos(() => db.prepare(`SELECT nombre, prefix, nivel, slides, updated_at, proximamente
+    consultarConReintentos(() => db.prepare(`SELECT nombre, nombre_corto, prefix, nivel, slides, updated_at, proximamente
       FROM carreras WHERE activa = 1 ORDER BY rowid`).all<FilaCarrera>()),
     consultarConReintentos(() => db.prepare(`SELECT slug FROM materias
       WHERE activa = 1 AND en_construccion = 0 ORDER BY rowid`).all<{ slug: string }>()),
@@ -33,6 +34,7 @@ export async function datosSitemap(db: D1Database): Promise<DatosSitemap> {
   return {
     carreras: carreras.results.map(fila => ({
       nombre: fila.nombre,
+      nombre_corto: fila.nombre_corto,
       prefix: fila.prefix,
       nivel: fila.nivel,
       slides: fila.slides === null ? null : JSON.parse(fila.slides) as CarreraSlide[],
