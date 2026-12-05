@@ -6,18 +6,17 @@ import { EMAIL_VALIDO, TELEFONO_VALIDO } from '@/components/formularios/casas';
 import { avisarConsultaEnviada } from '@/lib/analytics';
 
 /**
- * Formulario corto del lateral de la ficha: nombre, apellido y un solo dato de
- * contacto, mail o teléfono, el que la persona prefiera dejar.
+ * Formulario corto del lateral de la ficha: nombre, apellido, mail y teléfono,
+ * los cuatro obligatorios.
  *
  * Manda lo mismo que el formulario de contacto de la página —`kind: 'consulta'`
  * al mismo endpoint, con la carrera de esta ficha ya puesta— así que el lead
  * llega con su contexto y pasa por el mismo aviso y el mismo captcha. No manda
  * `newsletter`: sin la casilla a la vista no hay consentimiento.
  *
- * El dato único se separa al enviar: lo que tiene arroba va como `email` y el
- * resto como `telefono`. El servidor ya acepta uno u otro —la regla de contacto
- * es «mail o teléfono», no los dos— y la ficha guarda cada valor en su columna,
- * así el aviso y el mail de precios siguen funcionando igual.
+ * Mail y teléfono van en campos separados y los dos son obligatorios (desde el
+ * 05/12/2026; antes era un solo campo para uno u otro). El servidor exige los
+ * dos cuando el envío trae `origen: 'inscripcion-rapida'`.
  *
  * El captcha se monta recién al primer «Enviar»: en la tarjeta angosta, el
  * widget visible desarmaba la composición, y en el caso normal (verificación
@@ -32,7 +31,7 @@ export default function FormularioRapido({
   carrera: string;
   carreraId: number;
 }) {
-  const [valores, setValores] = useState({ nombre: '', apellido: '', contacto: '' });
+  const [valores, setValores] = useState({ nombre: '', apellido: '', email: '', telefono: '' });
   const [token, setToken] = useState('');
   const [pidiendoToken, setPidiendoToken] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -44,18 +43,17 @@ export default function FormularioRapido({
 
   // Las dos reglas son las del servidor: así nunca rebota un dato que acá se dio
   // por bueno. Un teléfono de menos de 8 dígitos o un texto suelto no pasan.
-  const contacto = valores.contacto.trim();
-  const esMail = EMAIL_VALIDO.test(contacto);
-  const esTelefono = contacto.replace(/\D/g, '').length >= 8 && TELEFONO_VALIDO.test(contacto);
+  const email = valores.email.trim();
+  const telefono = valores.telefono.trim();
+  const esMail = EMAIL_VALIDO.test(email);
+  const esTelefono = telefono.replace(/\D/g, '').length >= 8 && TELEFONO_VALIDO.test(telefono);
   const completo = valores.nombre.trim() !== '' && valores.apellido.trim() !== ''
-    && (esMail || esTelefono);
+    && esMail && esTelefono;
 
   const enviar = useCallback(async () => {
     if (enviando) return;
     setEnviando(true);
     setError('');
-    const dato = valores.contacto.trim();
-    const email = EMAIL_VALIDO.test(dato) ? dato : '';
     try {
       const respuesta = await fetch('/api/formularios', {
         method: 'POST',
@@ -71,15 +69,15 @@ export default function FormularioRapido({
             carreraId,
             nombre: valores.nombre.trim(),
             apellido: valores.apellido.trim(),
-            email,
-            telefono: email ? '' : dato,
+            email: valores.email.trim(),
+            telefono: valores.telefono.trim(),
           },
         }),
       });
       if (!respuesta.ok) throw new Error(String(respuesta.status));
       avisarConsultaEnviada();
       setListo(true);
-      setValores({ nombre: '', apellido: '', contacto: '' });
+      setValores({ nombre: '', apellido: '', email: '', telefono: '' });
     } catch {
       setError('No pudimos enviarlo. Probá de nuevo o escribinos por WhatsApp.');
       // El token es de un solo uso: el próximo intento pide uno nuevo.
@@ -99,7 +97,11 @@ export default function FormularioRapido({
     evento.preventDefault();
     if (enviando) return;
     if (!completo) {
-      setError('Completá nombre, apellido y tu mail o teléfono.');
+      setError(!esMail && email !== ''
+        ? 'Revisá el mail.'
+        : !esTelefono && telefono !== ''
+          ? 'Revisá el teléfono: al menos 8 números.'
+          : 'Completá nombre, apellido, mail y teléfono.');
       return;
     }
     if (!token) {
@@ -119,6 +121,7 @@ export default function FormularioRapido({
             <input
               type="text"
               autoComplete="given-name"
+              required
               maxLength={60}
               value={valores.nombre}
               onChange={cambiar('nombre')}
@@ -129,6 +132,7 @@ export default function FormularioRapido({
             <input
               type="text"
               autoComplete="family-name"
+              required
               maxLength={60}
               value={valores.apellido}
               onChange={cambiar('apellido')}
@@ -136,21 +140,28 @@ export default function FormularioRapido({
           </label>
         </div>
         <label>
-          <span>Mail o Teléfono</span>
-          {/* Un solo campo para las dos cosas: no hay un `type` que sirva para
-              ambas, así que va texto con el teclado de mail, que conserva la
-              arroba y los dígitos, y sin corrección ni mayúsculas automáticas
-              porque lo que se escribe es un dato, no una frase. */}
+          <span>Mail</span>
           <input
-            type="text"
-            inputMode="email"
+            type="email"
             autoComplete="email"
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
+            required
             maxLength={254}
-            value={valores.contacto}
-            onChange={cambiar('contacto')}
+            value={valores.email}
+            onChange={cambiar('email')}
+          />
+        </label>
+        <label>
+          <span>Teléfono</span>
+          <input
+            type="tel"
+            autoComplete="tel"
+            required
+            maxLength={30}
+            value={valores.telefono}
+            onChange={cambiar('telefono')}
           />
         </label>
         {pidiendoToken && !token && (

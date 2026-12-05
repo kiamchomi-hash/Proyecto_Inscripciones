@@ -172,9 +172,8 @@ test('el formulario rápido del lateral entra como consulta de contacto', async 
   assert.deepEqual(efectos, ['aviso-lead']);
 });
 
-// El lateral pide un solo dato: el que la persona prefiera. Con la arroba va
-// como mail y el teléfono queda vacío; sin arroba, al revés.
-test('el contacto del formulario rápido puede venir sólo por mail o sólo por teléfono', async t => {
+// El lateral pide mail y teléfono, los dos obligatorios: con uno solo rebota.
+test('el formulario rápido exige mail y teléfono', async t => {
   const { db } = await crearD1(t);
   await insertarCarrera(db, 1, { nivel: 'Teclab - Tecnología' });
 
@@ -183,13 +182,17 @@ test('el contacto del formulario rápido puede venir sólo por mail o sólo por 
     carrera: 'Tecnicatura Superior en Programación', carreraId: 1,
     nombre: 'Ana', apellido: 'Pérez',
   };
-  assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '' }), { db })).status, 201);
-  assert.equal((await pedir(sobre('consulta', { ...base, email: '', telefono: '11 1234-5678' }), { db })).status, 201);
+  assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '' }), { db })).status, 400);
+  assert.equal((await pedir(sobre('consulta', { ...base, email: '', telefono: '11 1234-5678' }), { db })).status, 400);
+  assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '11 1234-5678' }), { db })).status, 201);
+  // Los demás formularios de contacto siguen aceptando un solo dato.
+  const { origen: _origen, ...sinOrigen } = base;
+  assert.equal((await pedir(sobre('consulta', { ...sinOrigen, email: 'otro@example.invalid', telefono: '' }), { db })).status, 201);
 
   const guardadas = await db.prepare('SELECT email, telefono FROM consultas ORDER BY id').all();
   assert.deepEqual(guardadas.results, [
-    { email: 'lead@example.invalid', telefono: null },
-    { email: null, telefono: '11 1234-5678' },
+    { email: 'lead@example.invalid', telefono: '11 1234-5678' },
+    { email: 'otro@example.invalid', telefono: null },
   ]);
 });
 

@@ -91,6 +91,10 @@ export function filaConsulta(payload: JsonRecord): FilaConsulta {
   if ((!email && !telefono) || (email && !EMAIL.test(email)) || (telefono && !PHONE.test(telefono))) {
     throw new TypeError('Datos de contacto inválidos');
   }
+  // La inscripción rápida de la ficha pide los dos datos desde el 05/12/2026.
+  if (payload.origen === 'inscripcion-rapida' && (!email || !telefono)) {
+    throw new TypeError('Datos de contacto inválidos');
+  }
   // Un discriminador mal formado no rebota el envío: se guarda en null.
   const casa = esCasa(payload.casa) ? payload.casa : null;
   // `usuario` sólo existe en la casa que lo declara (Teclab): con otra casa se
