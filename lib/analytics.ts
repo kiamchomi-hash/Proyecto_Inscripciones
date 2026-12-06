@@ -116,7 +116,7 @@ function enviarEventoServidor(evento: string, datos: Record<string, string | num
  * ancho de pantalla. Al servidor llega sólo el resultado, nunca el user agent,
  * la resolución ni otra huella del dispositivo.
  */
-function esDispositivoMovil() {
+export function esDispositivoMovil() {
   if (typeof window === 'undefined') return false;
   const navegador = window.navigator as Navigator & {
     userAgentData?: { mobile?: boolean };

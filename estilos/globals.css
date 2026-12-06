@@ -246,3 +246,149 @@ html:has(dialog:modal, [role="dialog"][aria-modal="true"])::-webkit-scrollbar-th
 html:has(.teclab-page, .ficha-teclab, .tvt-page):has(dialog:modal, [role="dialog"][aria-modal="true"]) {
   scrollbar-color: color-mix(in srgb, #4ae2e7 20%, #0c1824) color-mix(in srgb, #08111a 20%, #0c1824);
 }
+
+/* ── QR de WhatsApp en la computadora (components/whatsapp-qr.tsx) ──
+   Tarjeta fija abajo a la derecha, sin velo: la página sigue usable. Borde y
+   fondo de los modales del sitio. El QR va negro sobre blanco puro: es lo que
+   mejor leen las cámaras. */
+.wa-qr {
+  position: fixed;
+  inset: auto 1.25rem 1.25rem auto;
+  z-index: 2900;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f2f7f6;
+  animation: wa-qr-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes wa-qr-entra {
+  from { opacity: 0; transform: translateY(1rem); }
+}
+
+.wa-qr-caja {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  /* El texto entra en tres renglones con 17rem, en Inter y en Poppins. */
+  width: 17.5rem;
+  padding: 1rem 1rem 0.9rem;
+  border: 1px solid rgba(5, 140, 112, 0.5);
+  border-radius: 1rem;
+  background: #122e2e;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.wa-qr-titulo {
+  margin: 0;
+  /* Centrado sobre el QR; el mismo aire a los dos lados deja lugar a la cruz. */
+  padding-inline: 1.75rem;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.wa-qr-codigo {
+  display: grid;
+  place-items: center;
+  width: 9.5rem;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background: #fff;
+  overflow: hidden;
+}
+
+.wa-qr-codigo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wa-qr-cargando {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid rgba(11, 31, 28, 0.2);
+  border-top-color: #25d366;
+  border-radius: 50%;
+  animation: wa-qr-gira 0.8s linear infinite;
+}
+
+@keyframes wa-qr-gira {
+  to { transform: rotate(360deg); }
+}
+
+.wa-qr-numero {
+  margin: 0;
+  color: #9ac5be;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.wa-qr-cerrar {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #9ac5be;
+  cursor: pointer;
+}
+
+.wa-qr-cerrar:hover {
+  background: rgba(0, 199, 177, 0.12);
+  color: #fff;
+}
+
+.wa-qr-cerrar:focus-visible {
+  outline: 2px solid #00c7b1;
+  outline-offset: 2px;
+}
+
+.wa-qr-cerrar svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* En Teclab, sus colores y su letra (skill piezas_teclab, career-detail-teclab.css):
+   navy, borde azul de marca y Poppins. El verde queda para el CAU y Siglo 21. */
+.wa-qr--teclab {
+  color: #f0f0f6;
+  font-family: var(--font-poppins), 'Poppins', system-ui, sans-serif;
+}
+
+.wa-qr--teclab .wa-qr-caja {
+  border-color: #0055f0;
+  background: #112236;
+}
+
+.wa-qr--teclab :is(.wa-qr-numero, .wa-qr-cerrar) {
+  color: #a4b1c2;
+}
+
+.wa-qr--teclab .wa-qr-cerrar:hover {
+  background: rgba(74, 226, 231, 0.12);
+  color: #fff;
+}
+
+.wa-qr--teclab .wa-qr-cerrar:focus-visible {
+  outline-color: #4ae2e7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-qr,
+  .wa-qr-cargando { animation: none; }
+}

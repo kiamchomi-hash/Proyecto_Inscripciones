@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import { trackWhatsapp } from '@/lib/analytics';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
+import { esDispositivoMovil, trackWhatsapp } from '@/lib/analytics';
 import { ASESORES, NUMERO_CAU } from '@/lib/whatsapp';
 
 /**
@@ -30,6 +30,22 @@ import { ASESORES, NUMERO_CAU } from '@/lib/whatsapp';
 
 const CLAVE = 'cau-asesor';
 
+// Sólo se baja con el primer clic a WhatsApp desde la computadora. Si el chunk
+// no llega (la página quedó abierta desde antes de un deploy y el archivo ya no
+// está), el error no puede subir: desmontaría esta isla y con ella el listener,
+// y ningún clic a WhatsApp de la página se volvería a medir. Se cierra y nada más.
+type PropsQr = { enlace: string; teclab: boolean; onCerrar: () => void };
+
+// Dónde se ve Teclab: sus páginas (el mismo criterio que la barra de navegación
+// para sus íconos) y los slides del modal de Teclab de la home.
+const SUPERFICIES_TECLAB = '.teclab-page, .ficha-teclab, .tvt-page, .teclab-slide';
+const WhatsappQr = lazy((): Promise<{ default: ComponentType<PropsQr> }> => import('./whatsapp-qr').catch(() => ({
+  default: function SinQr({ onCerrar }: PropsQr) {
+    useEffect(() => { onCerrar(); }, [onCerrar]);
+    return null;
+  },
+})));
+
 function asesorDelVisitante(): number {
   try {
     const guardado = window.localStorage.getItem(CLAVE);
@@ -48,6 +64,10 @@ function asesorDelVisitante(): number {
 }
 
 export default function WhatsappReparto() {
+  // El enlace del último clic desde la computadora: con él se muestra el QR.
+  const [qr, setQr] = useState<{ enlace: string; teclab: boolean } | null>(null);
+  const cerrarQr = useCallback(() => setQr(null), []);
+
   useEffect(() => {
     const asesor = ASESORES[asesorDelVisitante()];
     const reparte = asesor.numero !== NUMERO_CAU;
@@ -70,11 +90,26 @@ export default function WhatsappReparto() {
       // Ctrl/Cmd/rueda abren en otra pestaña por su cuenta: interceptarlos
       // rompería lo que el visitante pidió. Medirlos sí, que arriba ya pasó:
       // abrir WhatsApp en otra pestaña es tan lead como abrirlo en ésta.
-      if (!reparte || evento.button !== 0 || evento.metaKey || evento.ctrlKey
+      if (evento.button !== 0 || evento.metaKey || evento.ctrlKey
         || evento.shiftKey || evento.altKey) return;
 
+      const destino = reparte ? href.replace(`wa.me/${NUMERO_CAU}`, `wa.me/${asesor.numero}`) : href;
+
+      // En la computadora, WhatsApp Web se abre en otra pestaña (para quien
+      // tiene la sesión iniciada) y esta página muestra el QR del mismo chat
+      // (para quien no). Ver `whatsapp-qr.tsx`.
+      if (!esDispositivoMovil()) {
+        evento.preventDefault();
+        window.open(destino, '_blank', 'noopener,noreferrer');
+        setQr({
+          enlace: destino,
+          teclab: Boolean(enlace.closest(SUPERFICIES_TECLAB) || document.querySelector('.teclab-page, .ficha-teclab, .tvt-page')),
+        });
+        return;
+      }
+
+      if (!reparte) return;
       evento.preventDefault();
-      const destino = href.replace(`wa.me/${NUMERO_CAU}`, `wa.me/${asesor.numero}`);
       if (enlace.target === '_blank') {
         window.open(destino, '_blank', 'noopener,noreferrer');
       } else {
@@ -93,5 +128,10 @@ export default function WhatsappReparto() {
     return () => document.removeEventListener('click', alHacerClic, true);
   }, []);
 
-  return null;
+  if (!qr) return null;
+  return (
+    <Suspense fallback={null}>
+      <WhatsappQr enlace={qr.enlace} teclab={qr.teclab} onCerrar={cerrarQr} />
+    </Suspense>
+  );
 }
