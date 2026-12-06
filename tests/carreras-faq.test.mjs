@@ -100,7 +100,7 @@ test('Gestión Contable informa equivalencias evaluadas sin cambiar otras articu
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(CareerDetail, { carrera: seguros, relacionadas: [] })), /career-oficial-articulacion/);
 });
 
-test('la preinscripción sigue a las preguntas frecuentes y el precio queda al final, en lugar de las relacionadas', () => {
+test('la preinscripción sigue a las preguntas frecuentes y el precio va antes de las relacionadas', () => {
   const teclabCarrera = { ...carrera, nombre: 'Tecnicatura Superior en Programación', nivel: 'Teclab - Tecnología', slides: [faq] };
   const html = renderToStaticMarkup(React.createElement(CareerDetail, {
     carrera: teclabCarrera,
@@ -113,12 +113,13 @@ test('la preinscripción sigue a las preguntas frecuentes y el precio queda al f
   assert.ok(posicion('preguntas-frecuentes') < posicion('prueba-preinscripcion'));
   assert.ok(posicion('prueba-preinscripcion') < posicion('prueba-contacto'));
   assert.ok(posicion('prueba-contacto') < posicion('career-precio'));
-  // El encabezado baja al precio, y la lista de otras carreras ya no está.
+  // El encabezado baja al precio, y las otras carreras quedan debajo.
   assert.match(html, /href="#precio"/);
-  assert.doesNotMatch(html, /career-related/);
+  assert.ok(posicion('career-precio') < posicion('career-related'));
+  assert.match(html, /Data Science/);
 });
 
-test('con precio, el enlace a la pareja de la otra casa se conserva sin la lista', () => {
+test('con precio, se conservan el enlace a la pareja de la otra casa y la lista', () => {
   const marketing = { ...carrera, nombre: 'Tecnicatura Superior en Marketing Digital', nivel: 'Teclab - Gestión', slides: [faq] };
   const html = renderToStaticMarkup(React.createElement(CareerDetail, {
     carrera: marketing,
@@ -127,7 +128,7 @@ test('con precio, el enlace a la pareja de la otra casa se conserva sin la lista
   }));
   assert.match(html, /career-equivalente/);
   assert.match(html, /Universidad Siglo 21<\/a>/);
-  assert.doesNotMatch(html, /Data Science/);
+  assert.match(html, /Data Science/);
 });
 
 test('el precio de la ficha llega del servidor como hueco, sin el panel', () => {

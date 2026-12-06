@@ -208,8 +208,8 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   const resoluciones = isTeclab ? getResolucionesTeclab(carrera) : null;
   const articula = articulaConSiglo21(carrera);
   // Las tecnicaturas de Teclab con inscripción abierta llevan «Ver precio» en la
-  // ficha, en el lugar de las relacionadas (ver precio-ficha-teclab.tsx). Las
-  // anunciadas todavía no tienen precio.
+  // ficha, al final y antes de las relacionadas (ver precio-ficha-teclab.tsx).
+  // Las anunciadas todavía no tienen precio.
   const conPrecio = isTeclab && !carrera.proximamente;
   // Teclab (tecnicaturas y cursos) usa la paleta oficial del instituto; el
   // resto del diseno vive en career-detail-teclab.css bajo `career-page--teclab`.
@@ -852,13 +852,11 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
 
       {conPrecio && <PrecioFichaTeclab carrera={carrera} />}
 
-      {/* Con «Ver precio» al final, la lista de otras carreras sale: casi nadie
-          la usaba (05/12/2026) y cada ficha sigue enlazada desde la home y desde
-          /teclab. El enlace a la pareja de la otra casa se queda: es el que le
-          dice a Google cuál responde a cada marca. */}
-      {((!conPrecio && relacionadas.length > 0) || equivalente) && (
+      {/* Las relacionadas van debajo de «Ver precio» (06/12/2026): el precio
+          queda primero para quien llega al final, y los enlaces entre fichas
+          se conservan. */}
+      {(relacionadas.length > 0 || equivalente) && (
         <section className="career-related career-reveal">
-          {!conPrecio && (
           <div className="career-related-heading">
             <div>
               {/* El curso es el unico de su nivel: sus enlaces son las carreras
@@ -867,7 +865,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
             </div>
             <Link href="/#carreras" prefetch={false}>Ver todas <ArrowIcon /></Link>
           </div>
-          )}
           {/* Antes de la grilla y con la casa en el texto del enlace: es lo que
               separa a esta ficha de su pareja de la otra casa en el buscador. */}
           {equivalente && (
@@ -879,7 +876,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
               </Link>.
             </p>
           )}
-          {!conPrecio && relacionadas.length > 0 && (
+          {relacionadas.length > 0 && (
           <ul>
             {/* Con inlineCss cada precarga arrastra los 123 KB de CSS de la ruta:
                 al llegar scrolleando hasta aca se pedian hasta 8 paginas de golpe. */}

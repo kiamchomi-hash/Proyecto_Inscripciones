@@ -1075,6 +1075,17 @@
   scroll-margin-top: calc(var(--navbar-height, 60px) + 1rem);
 }
 
+/* Con las relacionadas debajo, las dos franjas comparten el fondo: sin el aire
+   de cierre del precio ni el de entrada de las relacionadas quedaba un hueco
+   de ~120 px entre la tarjeta y el título. */
+.career-page--teclab .career-precio:has(+ .career-related) {
+  padding-bottom: 1rem;
+}
+
+.career-page--teclab .career-precio + .career-related {
+  padding-top: 2rem;
+}
+
 /* Recibe el foco al seguir el ancla (tabIndex -1): sin anillo sobre la franja. */
 .career-page--teclab .career-precio:focus {
   outline: none;

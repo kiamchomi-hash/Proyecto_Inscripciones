@@ -27,9 +27,9 @@ export const SECCIONES_FICHA_TECLAB = [
   ['formulario', '#preinscripcion'],
   ['perfil', '#perfil'],
   ['oficial', '.career-oficial'],
-  // Desde el 05/12/2026 el precio ocupa el lugar de las relacionadas en las
-  // tecnicaturas con inscripción abierta; las relacionadas siguen en los cursos
-  // y en las anunciadas, y su historial sigue en la base.
+  // Desde el 05/12/2026 las tecnicaturas con inscripción abierta llevan el
+  // precio al final, antes de las relacionadas (que del 05 al 06/12/2026 no
+  // estuvieron en esas fichas).
   ['precio', '.career-precio'],
   ['relacionadas', '.career-related'],
 ] as const;
