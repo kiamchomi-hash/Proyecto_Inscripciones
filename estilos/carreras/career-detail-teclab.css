@@ -229,6 +229,15 @@
   color: #fff;
 }
 
+/* «Ver precio» del encabezado: baja a la sección del precio. Mismo contorno
+   que «Ver info», en cian para que se distinga de él. */
+.career-page--teclab .career-button--precio {
+  border-color: var(--career-accent);
+  background: rgba(12, 24, 36, 0.86);
+  color: #fff;
+}
+
+.career-page--teclab .career-button--precio:hover,
 .career-page--teclab .career-button--ghost:hover,
 .career-page--teclab .career-button--info:hover {
   border-color: var(--career-accent);
@@ -896,6 +905,31 @@
   text-align: center;
 }
 
+/* «Empezá ahora» con la inscripción rápida adentro (05/12/2026): la tarjeta
+   pone el fondo y el formulario pierde el suyo. WhatsApp va debajo de
+   «Enviar», con el verde de plataforma de la tarjeta. */
+.career-page--teclab .career-aside-cta--rapido strong {
+  margin-bottom: 1.4rem;
+}
+
+.career-page--teclab .career-aside-cta--rapido .career-form-rapido {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.career-page--teclab .career-aside-cta--rapido > .career-aside-rapido-whatsapp {
+  margin-top: 0.9rem;
+}
+
+.career-page--teclab .career-aside-cta--rapido .career-form-rapido-titulo {
+  margin-bottom: 0.85rem;
+}
+
+.career-page--teclab .career-aside-cta--rapido .career-form-rapido input {
+  background: rgba(8, 17, 26, 0.72);
+}
+
 /* ── Preguntas frecuentes ─────────────────────────────── */
 .career-page--teclab .career-faq details {
   border: 0;
@@ -1026,6 +1060,140 @@
   font-size: .9rem;
   line-height: 1.55;
   text-align: center;
+}
+
+/* ── Ver precio (al final de la ficha) ────────────────── */
+/* La franja honda de las relacionadas, que ocupaba este lugar; el panel es el
+   del modal (modales.css, .vp-*) sobre el mismo fondo tinta. */
+.career-page--teclab .career-precio {
+  width: min(100% - 2rem, 1280px);
+  margin: 0 auto;
+  padding: 3rem 0 clamp(4rem, 7vw, 6.5rem);
+  background: var(--teclab-navy-hondo);
+  box-shadow: 0 0 0 100vmax var(--teclab-navy-hondo);
+  clip-path: inset(0 -100vmax);
+  scroll-margin-top: calc(var(--navbar-height, 60px) + 1rem);
+}
+
+/* Recibe el foco al seguir el ancla (tabIndex -1): sin anillo sobre la franja. */
+.career-page--teclab .career-precio:focus {
+  outline: none;
+}
+
+/* La tarjeta es la de «Empezá ahora» del lateral (career-detail.css,
+   .career-aside-cta, con el halo adaptado de UIverse por Aryan-81:
+   https://uiverse.io/Aryan-81/rare-rattlesnake-22), en la versión de Teclab:
+   superficie navy clara y el halo en azul de marca. En escritorio, título a la
+   izquierda y formulario a la derecha. */
+.career-page--teclab .career-precio-tarjeta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 1.75rem;
+  max-width: 58rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 1rem;
+  background: var(--teclab-navy-claro);
+}
+
+.career-page--teclab .career-precio-tarjeta::before,
+.career-page--teclab .career-precio-tarjeta::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.career-page--teclab .career-precio-tarjeta::before {
+  top: -6rem;
+  right: -5rem;
+  width: 16rem;
+  height: 16rem;
+  background: var(--teclab-azul);
+  opacity: 0.32;
+}
+
+.career-page--teclab .career-precio-tarjeta::after {
+  bottom: -7rem;
+  left: -5rem;
+  width: 14rem;
+  height: 14rem;
+  background: var(--career-accent);
+  opacity: 0.12;
+}
+
+.career-page--teclab .career-precio-encabezado {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.career-page--teclab .career-precio h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.career-page--teclab .career-precio h2 em {
+  display: block;
+  color: var(--career-accent);
+  font-style: italic;
+}
+
+.career-page--teclab .career-precio-marca {
+  /* Sin align-self, la columna flex lo estira a todo el ancho y, con el alto
+     fijo, el logo se achata (05/12/2026). */
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  height: 1.9rem;
+  object-fit: contain;
+  opacity: 0.8;
+}
+
+.career-page--teclab .career-precio-panel .vp-contenido {
+  max-width: none;
+}
+
+/* En el teléfono la tarjeta va apilada y el logo sólo agrega alto entre el
+   título y el formulario (05/12/2026). */
+@media (max-width: 900px) {
+  .career-page--teclab .career-precio-marca {
+    display: none;
+  }
+
+  /* «Ver precio.» en un renglón y centrado sobre el formulario. */
+  .career-page--teclab .career-precio h2 {
+    text-align: center;
+  }
+
+  .career-page--teclab .career-precio h2 em {
+    display: inline;
+  }
+}
+
+@media (min-width: 901px) {
+  .career-page--teclab .career-precio-tarjeta {
+    grid-template-columns: 1fr minmax(0, 26rem);
+    align-items: stretch;
+    gap: 3rem;
+  }
+}
+
+/* El alto del formulario antes del captcha (mail, celular, casilla y dos
+   botones), medido en 220 px en escritorio y en celular. El captcha suma su
+   renglón recién cuando la persona toca la sección: ese corrimiento sigue a
+   una interacción y no cuenta como CLS. */
+.career-page--teclab .career-precio-hueco {
+  min-height: 220px;
 }
 
 /* ── Relacionadas ─────────────────────────────────────── */

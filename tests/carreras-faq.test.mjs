@@ -25,6 +25,11 @@ const dependencias = {
   '@/components/index/planes-teclab': cargarTypescript('components/index/planes-teclab.ts', {}),
   './descargar-plan': { default: vacio, __esModule: true },
   './formulario-rapido': { default: vacio, __esModule: true },
+  './precio-ficha-teclab': {
+    default: () => React.createElement('section', { id: 'precio', className: 'career-precio' }),
+    ANCLA_PRECIO: 'precio',
+    __esModule: true,
+  },
 };
 dependencias['./career-content'] = cargarTypescript('components/carreras/career-content.ts', dependencias);
 dependencias['./inscripcion-carrera'] = cargarTypescript('components/carreras/inscripcion-carrera.tsx', dependencias);
@@ -95,7 +100,7 @@ test('Gestión Contable informa equivalencias evaluadas sin cambiar otras articu
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(CareerDetail, { carrera: seguros, relacionadas: [] })), /career-oficial-articulacion/);
 });
 
-test('la preinscripción sigue a las preguntas frecuentes y las carreras relacionadas quedan al final', () => {
+test('la preinscripción sigue a las preguntas frecuentes y el precio queda al final, en lugar de las relacionadas', () => {
   const teclabCarrera = { ...carrera, nombre: 'Tecnicatura Superior en Programación', nivel: 'Teclab - Tecnología', slides: [faq] };
   const html = renderToStaticMarkup(React.createElement(CareerDetail, {
     carrera: teclabCarrera,
@@ -107,7 +112,73 @@ test('la preinscripción sigue a las preguntas frecuentes y las carreras relacio
   assert.ok(posicion('career-facts') < posicion('career-layout'));
   assert.ok(posicion('preguntas-frecuentes') < posicion('prueba-preinscripcion'));
   assert.ok(posicion('prueba-preinscripcion') < posicion('prueba-contacto'));
-  assert.ok(posicion('prueba-contacto') < posicion('career-related'));
+  assert.ok(posicion('prueba-contacto') < posicion('career-precio'));
+  // El encabezado baja al precio, y la lista de otras carreras ya no está.
+  assert.match(html, /href="#precio"/);
+  assert.doesNotMatch(html, /career-related/);
+});
+
+test('con precio, el enlace a la pareja de la otra casa se conserva sin la lista', () => {
+  const marketing = { ...carrera, nombre: 'Tecnicatura Superior en Marketing Digital', nivel: 'Teclab - Gestión', slides: [faq] };
+  const html = renderToStaticMarkup(React.createElement(CareerDetail, {
+    carrera: marketing,
+    relacionadas: [{ id: 1, nombre: 'Data Science', prefix: null }],
+    equivalente: { carrera: { id: 2, nombre: 'Tecnicatura en Marketing y Publicidad Digital', prefix: null, nivel: 'Pregrado' }, casa: 'Universidad Siglo 21' },
+  }));
+  assert.match(html, /career-equivalente/);
+  assert.match(html, /Universidad Siglo 21<\/a>/);
+  assert.doesNotMatch(html, /Data Science/);
+});
+
+test('el precio de la ficha llega del servidor como hueco, sin el panel', () => {
+  const PrecioFichaTeclab = cargarTypescript('components/carreras/precio-ficha-teclab.tsx', {
+    ...dependencias,
+    '@/components/index/ver-precio-teclab': { PanelVerPrecio: () => React.createElement('div', { id: 'panel-real' }) },
+    '@/lib/analytics': { avisarConsultaEnviada: () => {} },
+  }).default;
+  const html = renderToStaticMarkup(React.createElement(PrecioFichaTeclab, { carrera: { ...carrera, nivel: 'Teclab - Gestión' } }));
+  // El panel lee localStorage al iniciar: si viniera en el HTML, la hidratación no coincidiría.
+  assert.match(html, /id="precio"/);
+  assert.match(html, /career-precio-hueco/);
+  assert.doesNotMatch(html, /panel-real/);
+});
+
+test('una ficha de Siglo 21 y un curso de Teclab no llevan precio y conservan las relacionadas', () => {
+  for (const nivel of ['Licenciatura', teclab.NIVEL_CURSO_TECLAB]) {
+    const html = renderToStaticMarkup(React.createElement(CareerDetail, {
+      carrera: { ...carrera, nivel, slides: [faq] },
+      relacionadas: [{ id: 1, nombre: 'Data Science', prefix: null }],
+    }));
+    assert.doesNotMatch(html, /career-precio|href="#precio"/, nivel);
+    assert.match(html, /career-related/, nivel);
+  }
+});
+
+test('en las tecnicaturas, «Empezá ahora» y la inscripción rápida son una sola tarjeta', () => {
+  const tecnicatura = { ...carrera, nombre: 'Tecnicatura Superior en Seguros', nivel: 'Teclab - Gestión', slides: [faq] };
+  const html = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: tecnicatura, relacionadas: [] }));
+  const lateral = html.slice(html.indexOf('career-aside'), html.indexOf('</aside>'));
+  assert.match(lateral, /career-aside-cta--rapido/);
+  assert.match(lateral, /Empezá <em>ahora\.<\/em>/);
+  // El formulario reemplaza al botón; WhatsApp queda en la tarjeta.
+  assert.doesNotMatch(lateral, /href="#preinscripcion"/);
+  assert.match(lateral, /career-aside-whatsapp/);
+  for (const nivel of ['Licenciatura', teclab.NIVEL_CURSO_TECLAB]) {
+    const otra = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: { ...carrera, nivel, slides: [faq] }, relacionadas: [] }));
+    const suyo = otra.slice(otra.indexOf('career-aside'), otra.indexOf('</aside>'));
+    assert.doesNotMatch(suyo, /career-aside-cta--rapido/, nivel);
+    assert.match(suyo, /href="#preinscripcion"/, nivel);
+  }
+});
+
+test('una anunciada de Teclab no tiene precio y conserva las relacionadas', () => {
+  const anunciada = { ...carrera, nombre: 'Tecnicatura Superior en Programación', nivel: 'Teclab - Tecnología', slides: [faq], proximamente: true };
+  const html = renderToStaticMarkup(React.createElement(CareerDetail, {
+    carrera: anunciada,
+    relacionadas: [{ id: 1, nombre: 'Data Science', prefix: null }],
+  }));
+  assert.doesNotMatch(html, /career-precio|href="#precio"/);
+  assert.match(html, /career-related/);
 });
 
 test('el WhatsApp del precio ya mostrado dice que la persona lo vio', () => {

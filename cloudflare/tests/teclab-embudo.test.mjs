@@ -61,6 +61,14 @@ test('cada paso se cuenta por día, superficie, carrera, evento, paso y disposit
   assert.deepEqual(enviados, []);
 });
 
+test('la ficha registra la sección del precio', async t => {
+  const { db } = await crearD1(t);
+  const datos = { superficie: 'ficha', carrera: 'tecnicatura-superior-en-seguros', evento: 'consulta', paso: 'precio', movil: 1 };
+  const r = await manejarAlertaAnalytics(pedirAlerta({ evento: 'teclab-embudo', datos }, { 'cf-connecting-ip': '198.51.100.40' }), db, {});
+  assert.equal(r.status, 200);
+  assert.deepEqual((await filas(db)).map(f => [f.superficie, f.evento, f.paso]), [['ficha', 'consulta', 'precio']]);
+});
+
 test('un dato fuera de la lista, o de la otra superficie, no se guarda', async t => {
   const { db } = await crearD1(t);
   const cabeceras = { 'cf-connecting-ip': '198.51.100.20' };
@@ -73,8 +81,9 @@ test('un dato fuera de la lista, o de la otra superficie, no se guarda', async t
     { ...base, carrera: 'a'.repeat(121) },
     { ...base, evento: 'abierto' },
     { ...base, paso: 'inexistente' },
-    // «precio» y «cierre» son slides del modal; «faq», una sección de la ficha.
-    { ...base, paso: 'precio' },
+    // «cierre» es un slide del modal; «faq», una sección de la ficha. «precio»
+    // está en las dos desde el 05/12/2026.
+    { ...base, paso: 'cierre' },
     { ...base, superficie: 'modal', paso: 'faq' },
     // El modal no tiene relacionadas ni formulario propio.
     { ...base, superficie: 'modal', evento: 'relacionada' },

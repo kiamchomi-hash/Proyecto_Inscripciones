@@ -27,6 +27,7 @@ import StickyEnrollmentCta from './sticky-enrollment-cta';
 import ResaltarInscripcion from './resaltar-inscripcion';
 import DescargarPlan from './descargar-plan';
 import FormularioRapido from './formulario-rapido';
+import PrecioFichaTeclab, { ANCLA_PRECIO } from './precio-ficha-teclab';
 import {
   getCareerPrefix,
   getPortada,
@@ -206,6 +207,10 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   // llevan y las anunciadas «Próximamente» todavía no las tienen.
   const resoluciones = isTeclab ? getResolucionesTeclab(carrera) : null;
   const articula = articulaConSiglo21(carrera);
+  // Las tecnicaturas de Teclab con inscripción abierta llevan «Ver precio» en la
+  // ficha, en el lugar de las relacionadas (ver precio-ficha-teclab.tsx). Las
+  // anunciadas todavía no tienen precio.
+  const conPrecio = isTeclab && !carrera.proximamente;
   // Teclab (tecnicaturas y cursos) usa la paleta oficial del instituto; el
   // resto del diseno vive en career-detail-teclab.css bajo `career-page--teclab`.
   const accent = conMaterialTeclab ? '#4AE2E7' : '#00c7b1';
@@ -460,6 +465,11 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
               >
                 {carrera.proximamente ? 'Preinscribite' : 'Quiero inscribirme'} <ArrowIcon />
               </a>
+              {conPrecio && (
+                <a href={`#${ANCLA_PRECIO}`} className="career-button career-button--precio">
+                  Ver precio
+                </a>
+              )}
               {conMaterialTeclab && (
                 <a href={waHref} target="_blank" rel="noopener nofollow" className="career-button career-button--whatsapp">
                   Consultar por WhatsApp
@@ -658,6 +668,32 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
           <div className="career-aside-inner">
             {/* Sin índice: «Cómo inscribirte» decía lo mismo que «Quiero
                 inscribirme» en la tarjeta de abajo. */}
+            {/* En Teclab, «Empezá ahora» y la inscripción rápida son una sola
+                tarjeta (05/12/2026): el título arriba, el formulario abajo y
+                WhatsApp debajo de «Enviar». El formulario reemplaza al botón
+                «Quiero inscribirme» del lateral. */}
+            {isTeclab ? (
+              <div className="career-aside-cta career-aside-cta--rapido">
+                {carrera.proximamente && <span>Próxima apertura</span>}
+                <strong>
+                  {carrera.proximamente ? (
+                    <>Te avisamos <em>cuando abra.</em></>
+                  ) : (
+                    <>Empezá <em>ahora.</em></>
+                  )}
+                </strong>
+                <FormularioRapido casa="teclab" carrera={carrera.nombre} carreraId={carrera.id} />
+                {/* Fuera del formulario: al enviarlo, el formulario se oculta
+                    detrás de la confirmación y WhatsApp tiene que seguir a mano.
+                    Envuelto para que no lo alcance `.career-aside-cta > a:first-of-type`,
+                    el degradé cian del botón principal. */}
+                <div className="career-aside-rapido-whatsapp">
+                  <a className="career-aside-whatsapp" href={waHref} target="_blank" rel="noopener nofollow">
+                    <span>Consultar por WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            ) : (
             <div className="career-aside-cta">
               {carrera.proximamente && <span>Próxima apertura</span>}
               <strong>
@@ -679,11 +715,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 <span>Consultar por WhatsApp</span>
               </a>
             </div>
-            {/* Formulario corto, abajo de «Empezá ahora»: el lateral ya lleva al
-                formulario completo, y acá queda a mano para el que no quiere
-                bajar. */}
-            {isTeclab && (
-              <FormularioRapido casa="teclab" carrera={carrera.nombre} carreraId={carrera.id} />
             )}
           </div>
         </aside>
@@ -819,8 +850,15 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
         </div>
       </div>
 
-      {(relacionadas.length > 0 || equivalente) && (
+      {conPrecio && <PrecioFichaTeclab carrera={carrera} />}
+
+      {/* Con «Ver precio» al final, la lista de otras carreras sale: casi nadie
+          la usaba (05/12/2026) y cada ficha sigue enlazada desde la home y desde
+          /teclab. El enlace a la pareja de la otra casa se queda: es el que le
+          dice a Google cuál responde a cada marca. */}
+      {((!conPrecio && relacionadas.length > 0) || equivalente) && (
         <section className="career-related career-reveal">
+          {!conPrecio && (
           <div className="career-related-heading">
             <div>
               {/* El curso es el unico de su nivel: sus enlaces son las carreras
@@ -829,6 +867,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
             </div>
             <Link href="/#carreras" prefetch={false}>Ver todas <ArrowIcon /></Link>
           </div>
+          )}
           {/* Antes de la grilla y con la casa en el texto del enlace: es lo que
               separa a esta ficha de su pareja de la otra casa en el buscador. */}
           {equivalente && (
@@ -840,7 +879,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
               </Link>.
             </p>
           )}
-          {relacionadas.length > 0 && (
+          {!conPrecio && relacionadas.length > 0 && (
           <ul>
             {/* Con inlineCss cada precarga arrastra los 123 KB de CSS de la ruta:
                 al llegar scrolleando hasta aca se pedian hasta 8 paginas de golpe. */}

@@ -294,6 +294,7 @@ export function PanelVerPrecio({
   pedido = 0,
   casa = 'teclab',
   onInscribirse,
+  onPedidoRegistrado,
 }: {
   casa?: CasaId;
   carreraId: number;
@@ -331,6 +332,11 @@ export function PanelVerPrecio({
    * al slide de preinscripción) en vez del enlace a la página de inscripción.
    */
   onInscribirse?: () => void;
+  /**
+   * Se llama cuando el servidor registró el pedido (el lead ya entró). La ficha
+   * lo usa para que su medición no cuente como «se fue» a quien pidió el precio.
+   */
+  onPedidoRegistrado?: () => void;
 }) {
   const [vista, setVista] = useState<Vista>('formulario');
   // El panel sólo se monta en el navegador (modal con import dinámico), así
@@ -426,6 +432,9 @@ export function PanelVerPrecio({
       if (!respuesta.ok) throw new Error('submit_failed');
       guardarClave(CLAVE_MAIL, payload.email);
       if (pideCelular) guardarClave(CLAVE_TELEFONO, payload.telefono);
+      // El lead ya entró: un error de quien escucha no puede mostrarse como
+      // un pedido fallido.
+      try { onPedidoRegistrado?.(); } catch { /* sin efecto en el panel */ }
       const datos = (await respuesta.json()) as Respuesta;
       if ((datos.estado === 'vigente' || datos.estado === 'vencido') && datos.precio) {
         setPrecio(datos.precio);

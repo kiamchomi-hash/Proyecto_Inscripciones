@@ -250,6 +250,11 @@ const dependencias = {
   '@/components/index/planes-teclab': cargarTypescript('components/index/planes-teclab.ts', {}),
   './descargar-plan': { default: vacio, __esModule: true },
   './formulario-rapido': { default: vacio, __esModule: true },
+  './precio-ficha-teclab': {
+    default: () => React.createElement('section', { id: 'precio', className: 'career-precio' }),
+    ANCLA_PRECIO: 'precio',
+    __esModule: true,
+  },
 };
 dependencias['./career-content'] = cargarTypescript('components/carreras/career-content.ts', dependencias);
 const inscripcion = cargarTypescript('components/carreras/inscripcion-carrera.tsx', dependencias);

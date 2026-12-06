@@ -225,6 +225,12 @@ formularios (`d6f32ad`). Lo que quedó anotado del relevamiento —el plan largo
 celular, los dos formularios seguidos y el perfil después de pedir los datos— no
 se vuelve a proponer.
 
+Excepción pedida por el usuario el 05/12/2026: las tecnicaturas con inscripción
+abierta llevan «Ver precio» (el mismo panel del modal) en el encabezado y al
+final, en el lugar de la lista de carreras relacionadas, que sale. Las
+anunciadas y los cursos conservan las relacionadas. Fuera de eso, la regla
+sigue.
+
 ### El precio de Siglo 21 no se muestra en los modales
 
 Decidido el 24/11/2026. Los modales de la home ya no ofrecen ver el precio en

@@ -417,7 +417,7 @@ if (embudoTeclab instanceof Error) {
     },
     ficha: {
       nombre: 'Ficha /carreras/...', unidad: ['visita', 'visitas'],
-      pasos: ['portada', 'plan', 'faq', 'formulario', 'perfil', 'oficial', 'relacionadas'],
+      pasos: ['portada', 'plan', 'faq', 'formulario', 'perfil', 'oficial', 'precio', 'relacionadas'],
       columnas: ['whatsapp', 'inscripcion', 'consulta', 'relacionada'],
     },
   };
