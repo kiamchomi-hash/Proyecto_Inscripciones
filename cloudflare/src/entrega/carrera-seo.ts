@@ -6,7 +6,7 @@ import ogTeclab from '@/components/carreras/og-teclab.json';
 
 // Port de los contratos SEO de app/carreras/[slug]/page.tsx. El presupuesto se
 // prueba por nombre y luego por sufijo: no sacrificar el prefijo académico antes.
-const ESPECIFICOS: Record<string, { title?: string; description: string }> = {
+const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
   'Tecnicatura Superior en Gestión de Inteligencia Artificial y Transformación Digital': {
     title: 'Gestión de IA y Transformación Digital | Teclab',
     description: 'Estudiá Gestión de Inteligencia Artificial y Transformación Digital en Teclab. Conocé el plan de estudios de la tecnicatura online de 2 años.',
@@ -30,6 +30,13 @@ const ESPECIFICOS: Record<string, { title?: string; description: string }> = {
   'Tecnicatura Superior en Cloud Administration': {
     title: 'Técnico Superior en Cloud Administration online | Teclab',
     description: 'Aprendé a administrar servicios en la nube con AWS, Azure y Google Cloud. Título oficial de Teclab en 2 años, 100% online. Conocé el plan de estudios.',
+  },
+  // Sin «Siglo 21» en el título (06/12/2026): la ficha aparecía en posición 6-7
+  // para «administración de empresas siglo 21» y sus variantes —gente que busca
+  // la licenciatura de la universidad— y no las clickeaba (4 clics en 288
+  // impresiones en 90 días). La descripción sigue siendo la de plantilla.
+  'Tecnicatura Superior en Administración de Empresas': {
+    title: 'Tecnicatura Superior en Administración de Empresas | Teclab',
   },
   'Tecnicatura Superior en Gestión Contable': {
     title: 'Tecnicatura en Gestión Contable Online | Teclab',
