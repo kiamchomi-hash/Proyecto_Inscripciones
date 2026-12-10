@@ -64,7 +64,7 @@ test('las referencias corregidas y las históricas siguen íntegras y separadas'
     ['sobre-nosotros-escritorio', 1440, 6104, 6688],
     ['sobre-nosotros-movil', 390, 6580, 7508],
     ['calendario-academico-escritorio', 1440, 4233, 4474],
-    ['calendario-academico-movil', 390, 4613, 4666],
+    ['calendario-academico-movil', 390, 4613, 4636],
   ]) {
     const historica = await sharp(await leerReferenciaVisual(join(base, 'visuales-next'), nombre)).metadata();
     const corregida = await sharp(await leerReferenciaVisual(join(base, 'visuales-corregidas'), nombre)).metadata();

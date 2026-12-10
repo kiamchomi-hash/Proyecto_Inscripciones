@@ -46,3 +46,9 @@ origen. Se comparan en paralelo con Next, usando los umbrales existentes y el
 margen de un píxel de `/sobre-nosotros`. La integración aún no está validada:
 una corrida agotó el plazo y otra falló por capturas de distinto alto y un 404
 de asset local. No eliminar la comparación con Next hasta resolverlo.
+
+El 10/12/2026 se regeneraron con el build local `home.json`, todo `rutas.json`,
+`sitemap.xml` y la altura de `calendario-academico-movil` en
+`tests/bandas-webp.test.mjs`: las diferencias eran cambios intencionales del
+sitio de las semanas anteriores (navbar, pie, textos, fichas y la salida de la
+preinscripción de Siglo 21), confirmados por el usuario.
