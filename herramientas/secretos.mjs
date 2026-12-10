@@ -25,6 +25,7 @@ const ENLACES_SKILLS_PUBLICOS = Object.freeze({
   '.agents/skills/remotion': '../../.claude/skills/remotion',
   '.agents/skills/reels': '../../.claude/skills/reels',
   '.agents/skills/modern-web-guidance': '../../.claude/skills/modern-web-guidance',
+  '.agents/skills/modelos-tear': '../../.claude/skills/modelos-tear',
   '.agents/skills/security-audit': '../../.claude/skills/security-audit',
 });
 

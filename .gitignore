@@ -57,6 +57,7 @@ DOCUMENTACION_PROYECTO.md
 # Skill de terceros que se versiona entera: la copia de Cloudflare son varios
 # archivos de referencia que se leen entre sí, no un SKILL.md suelto.
 !/.agents/skills/security-audit
+!/.agents/skills/modelos-tear
 /.agents/skills/*/**
 # Lo genera `npx skills add`; no se versiona con los enlaces selectivos.
 skills-lock.json
@@ -100,3 +101,6 @@ __pycache__/
 # App independiente de carga de leads: perfil con la sesión de HubSpot y binarios.
 /carga-leads-app/perfil-hubspot/
 /carga-leads-app/target/
+
+# Fallas guardadas por las pruebas de propiedades de Tear (se reproducen con su token).
+.tear-failures/

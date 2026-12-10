@@ -1,0 +1,23 @@
+# Todos los días a las 10:30 (hora de Buenos Aires). Persistent=true: si la PC
+# estaba apagada, corre apenas vuelve a prender.
+#
+# Instalación (no se instala sola):
+#   mkdir -p ~/.config/systemd/user
+#   cp herramientas/sistema/cau-tear.service herramientas/sistema/cau-tear.timer ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now cau-tear.timer
+# Ver la próxima corrida: systemctl --user list-timers cau-tear.timer
+# Ver la última: journalctl --user -u cau-tear.service -n 50
+# Probarla ahora: systemctl --user start cau-tear.service
+# Informe de cada día: herramientas/vigilancia-logs/tear/<fecha>/informe.json
+[Unit]
+Description=Modelos de Tear del Worker del CAU, una vez por dia
+
+[Timer]
+OnCalendar=*-*-* 10:30:00 America/Argentina/Buenos_Aires
+Persistent=true
+AccuracySec=5min
+Unit=cau-tear.service
+
+[Install]
+WantedBy=timers.target

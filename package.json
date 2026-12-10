@@ -25,6 +25,8 @@
     "indexnow": "node herramientas/indexnow.mjs",
     "db:d1": "node herramientas/d1.mjs",
     "db:respaldo": "node herramientas/respaldo-d1.mjs",
+    "tear": "node herramientas/tear.mjs",
+    "tear:rapido": "node herramientas/tear.mjs --rapido",
     "respaldo:nube": "node herramientas/respaldo-nube.mjs"
   },
   "repository": {

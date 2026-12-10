@@ -151,6 +151,8 @@ conocidas están en [`docs/verificacion.md`](docs/verificacion.md) y
 
 **La vigilancia de producción ya existe, son dos y no se duplican**: el cron del Worker cada 6 horas (`0 */6`, `cloudflare/src/api/vigilancia.ts`, avisa por Telegram con la máquina apagada) y `herramientas/vigilancia.mjs` en la máquina de casa, disparado por cron. **Antes de proponer cualquier monitoreo o alerta, está hecho.** Lo que se espera de producción lo declara **un solo archivo, `lib/vigilancia-esperado.ts`**, que leen los dos: rutas, cabeceras, HSTS, noindex y redirects se tocan ahí y nada más.
 
+**Modelos de Tear** (`npm run tear`, timer diario `cau-tear`): buscan carreras y estados imposibles del outbox y las colas contra una D1 en memoria; si algo falla avisan por Telegram y lo interpreta el agente `cazador-tear`. Cómo se escriben: skill `modelos-tear`.
+
 **El detalle de cada script, las banderas que aceptan, los dos vigilantes y los generadores (`og:teclab`, y sin script npm `generar-og`, `generar-favicon`) están en `docs/herramientas.md`.** Leerlo antes de correr o tocar cualquiera de ellos.
 
 ### Deploy

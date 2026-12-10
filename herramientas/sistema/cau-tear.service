@@ -1,0 +1,20 @@
+# Modelos de Tear del Worker: busca carreras y estados imposibles en el outbox
+# (y en los modelos que se sumen) con una semilla nueva cada día. Lo dispara
+# cau-tear.timer. Sólo corre código local contra una D1 en memoria: no toca
+# producción. Si encuentra algo avisa por Telegram (tema sistema) con las dos
+# variables TELEGRAM_* de .env.local. Instalación: ver el encabezado del .timer.
+[Unit]
+Description=Modelos de Tear del Worker del CAU
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Escritorio/proyecto-cau
+# Tear necesita Bun en el PATH; los dos están en el bin de nvm. Si se actualiza
+# Node, corregir estas dos líneas.
+Environment="PATH=%h/.nvm/versions/node/v24.22.1/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=%h/.nvm/versions/node/v24.22.1/bin/node %h/Escritorio/proyecto-cau/herramientas/tear.mjs
+# El código 1 (bug) y el 2 (mutante vivo) dejan la unidad en failed a propósito:
+# se ven en `systemctl --user --failed`.
+TimeoutStartSec=45min
+Nice=10
+UMask=0077
