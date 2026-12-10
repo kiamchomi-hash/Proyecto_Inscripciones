@@ -88,8 +88,7 @@ test('errores y redirects de carreras y novedades conservan el contrato', async 
     ['/novedades/articulo/segundo-semestre-2026-inicio-3-de-agosto?origen=local', 301, '/novedades/articulo/inicio-de-clases?origen=local'],
     ['/novedades/articulo/teclab-tecnicaturas-online?origen=local', 301, '/teclab?origen=local'],
     ['/carreras/LICENCIATURA_EN_ADMINISTRACION', 308, '/carreras/licenciatura-en-administracion'],
-    // Siglo 21 no tiene página de inscripción desde el 10/12/2026: va a la ficha.
-    ['/carreras/LICENCIATURA_EN_ADMINISTRACION/inscripcion', 301, '/carreras/licenciatura-en-administracion'],
+    ['/carreras/LICENCIATURA_EN_ADMINISTRACION/inscripcion', 308, '/carreras/licenciatura-en-administracion/inscripcion'],
     ['/carreras/licenciatura-en-agroinformatica', 301, '/'],
     ['/carreras/diplomatura-en-inteligencia-artificial', 302, '/'],
     ['/carreras/tecnicatura-superior-en-customer-experience', 301, '/carreras/tecnicatura-superior-en-experiencia-del-cliente'],

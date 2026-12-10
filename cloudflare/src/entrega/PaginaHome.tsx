@@ -24,10 +24,11 @@ export default function PaginaHome(
         <h1 className="sr-only">Universidad Siglo 21 online: carreras e inscripciones</h1>
         <Hero />
         <CareersCatalog carreras={carreras} teclabLandingHref="/teclab" />
-        {/* Sólo el contacto: la preinscripción de la home se sacó el
-            10/12/2026. Los leads de Siglo 21 llegan por acá o por WhatsApp;
-            Teclab conserva su preinscripción en /teclab y en sus fichas. */}
+        {/* Dos formularios y no uno: el contacto es la puerta general y ofrece
+            toda la oferta; la preinscripción arma el legajo y sus campos los
+            define la casa de la carrera que el lead elija. */}
         <FormularioLead carreras={carreras} modo="contacto" origen="home" />
+        <FormularioLead carreras={carreras} modo="preinscripcion" origen="home" />
         <StatsCounter />
       </main>
     </ContextoTurnstile.Provider>

@@ -34,10 +34,10 @@ export default function Hero() {
                   Inscripciones 2027
                 </h2>
                 <a
-                  href="#formulario"
+                  href="#preinscripcion"
                   className="relative z-10 mt-[12px] sm:mt-[18px] flex min-h-[48px] max-w-full items-center justify-center rounded-full border border-transparent bg-white px-4 py-2 text-center text-[12px] leading-tight font-black tracking-[.04em] text-[#013729] uppercase shadow-[0_4px_15px_rgba(255,255,255,0.3)] transition-colors hover:bg-[#e2faec] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                  Ir al formulario de contacto
+                  Ir al formulario de preinscripción
                 </a>
               </div>
             </div>

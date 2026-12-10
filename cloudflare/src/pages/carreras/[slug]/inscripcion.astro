@@ -5,7 +5,6 @@ import PaginaInscripcionCarrera from '../../../entrega/PaginaInscripcionCarrera'
 import { carrerasPublicas, carreraPorSlug } from '../../../datos/carreras';
 import { configTurnstile } from '../../../entrega/entorno-publico';
 import { casaDeCarrera } from '@/components/formularios/casas';
-import { carreraToSlug } from '@/components/index/types';
 import { SITIO, tieneInscripcionPropia, rutaInscripcion, tituloInscripcion, descripcionInscripcion, ogInscripcion } from '@/components/carreras/inscripcion-carrera';
 import '@/estilos/poppins.css';
 import '@/estilos/carreras/career-detail.css';
@@ -16,9 +15,6 @@ import '@/estilos/carreras/[slug]/inscripcion/inscripcion.css';
 const carreras = await carrerasPublicas(env.DB);
 const slug = Astro.params.slug!;
 const carrera = carreraPorSlug(carreras, slug);
-// Siglo 21 ya no tiene preinscripción: la URL vieja lleva a la ficha, que
-// tiene el formulario de contacto y WhatsApp.
-if (carrera && casaDeCarrera(carrera) === 'siglo21') return Astro.redirect(`/carreras/${carreraToSlug(carrera)}`, 301);
 if (!carrera || !tieneInscripcionPropia(carrera)) return new Response(null, { status: 404 });
 const ruta = rutaInscripcion(carrera);
 if (`/carreras/${slug}/inscripcion` !== ruta) return Astro.redirect(ruta, 308);

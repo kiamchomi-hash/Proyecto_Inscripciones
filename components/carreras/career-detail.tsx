@@ -211,9 +211,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   // ficha, al final y antes de las relacionadas (ver precio-ficha-teclab.tsx).
   // Las anunciadas todavía no tienen precio.
   const conPrecio = isTeclab && !carrera.proximamente;
-  // Siglo 21 no tiene preinscripción desde el 10/12/2026: sus botones de
-  // inscripción bajan al formulario de contacto.
-  const anclaInscripcion = conMaterialTeclab ? '#preinscripcion' : '#formulario';
   // Teclab (tecnicaturas y cursos) usa la paleta oficial del instituto; el
   // resto del diseno vive en career-detail-teclab.css bajo `career-page--teclab`.
   const accent = conMaterialTeclab ? '#4AE2E7' : '#00c7b1';
@@ -462,7 +459,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                   legajo. La de una carrera que todavia no abrio solo guarda la
                   consulta y avisa por Telegram: sin precio. */}
               <a
-                href={anclaInscripcion}
+                href="#preinscripcion"
                 className="career-button career-button--primary"
                 data-career-primary-cta
               >
@@ -502,7 +499,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
       <ResaltarInscripcion />
 
       <StickyEnrollmentCta
-        destino={anclaInscripcion}
+        destino="#preinscripcion"
         texto={carrera.proximamente ? 'Preinscribite' : 'Quiero inscribirme'}
       />
 
@@ -706,7 +703,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                   <>Empezá <em>ahora.</em></>
                 )}
               </strong>
-              <a href={anclaInscripcion}>
+              <a href="#preinscripcion">
                 {carrera.proximamente ? 'Preinscribite' : 'Quiero inscribirme'} <ArrowIcon />
               </a>
               <a

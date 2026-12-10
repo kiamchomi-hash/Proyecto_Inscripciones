@@ -66,8 +66,7 @@ export default function PaginaCarrera({ carrera, relacionadas, equivalente, opci
       <CareerDetail carrera={carrera} relacionadas={relacionadas} equivalente={equivalente}
         preinscripcion={teclab ? <DeferredEnrollmentForm carreras={opciones} carreraInicial={carrera.id} modoUnico="preinscripcion" conUsuarioTeclab /> : undefined}
       />
-      {/* Siglo 21: sólo contacto, sin preinscripción (10/12/2026). */}
-      {!teclab && <DeferredEnrollmentForm carreras={opciones} carreraInicial={carrera.id} modoUnico="contacto" />}
+      {!teclab && <DeferredEnrollmentForm carreras={opciones} carreraInicial={carrera.id} />}
     </main>
     <SiteFooter casa={teclab ? 'teclab' : 'cau'} fuente={teclab ? 'fuente-poppins' : ''} />
   </ContextoTurnstile.Provider>;

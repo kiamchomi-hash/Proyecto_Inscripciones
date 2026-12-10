@@ -931,8 +931,7 @@ export default function TeclabModal({ carrera, onClose }: Props) {
       pedirCarreraEnFormulario(carrera.id);
       handleClose();
       setTimeout(() => {
-        // En la home ya no hay preinscripción: cae al contacto.
-        (document.getElementById('preinscripcion') ?? document.getElementById('formulario'))?.scrollIntoView({ behavior: comportamientoScroll() });
+        document.getElementById('preinscripcion')?.scrollIntoView({ behavior: comportamientoScroll() });
       }, 350);
     };
     s.push({ key: 'cierre', node: <SlideCierre carrera={carrera} acento={acento} ficha={ficha} sinPrecio={sinPrecio} onVerPrecio={irAPrecio} onAvisame={avisar} /> });
@@ -1188,7 +1187,7 @@ export default function TeclabModal({ carrera, onClose }: Props) {
                 pedirCarreraEnFormulario(carrera.id);
                 handleClose();
                 setTimeout(() => {
-                  (document.getElementById(destinoFormulario.slice(1)) ?? document.getElementById('formulario'))?.scrollIntoView({ behavior: comportamientoScroll() });
+                  document.getElementById(destinoFormulario.slice(1))?.scrollIntoView({ behavior: comportamientoScroll() });
                 }, 350);
               }}
               className="flex-1 sm:flex-none sm:w-36 flex items-center justify-center gap-2 py-2 font-bold rounded-lg hover:brightness-110 transition-colors text-sm whitespace-nowrap"

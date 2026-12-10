@@ -52,3 +52,8 @@ El 10/12/2026 se regeneraron con el build local `home.json`, todo `rutas.json`,
 `tests/bandas-webp.test.mjs`: las diferencias eran cambios intencionales del
 sitio de las semanas anteriores (navbar, pie, textos, fichas y la salida de la
 preinscripción de Siglo 21), confirmados por el usuario.
+
+El mismo 10/12/2026 se regeneraron otra vez la home, `/contacto` y la
+preinscripción de Administración al restaurar la preinscripción de Siglo 21: la
+home vuelve a tener sus dos formularios y `/contacto` queda con el celular
+obligatorio que trajo `eec67f5`. El resto de las entradas no cambió.

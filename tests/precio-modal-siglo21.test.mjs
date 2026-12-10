@@ -28,9 +28,7 @@ test('el cierre sin precio ofrece preinscribirse y no «Ver precio»', () => {
 test('«Inscribite ya» de los modales de Siglo 21 lleva al formulario de la misma página', () => {
   for (const archivo of ['career-modal.tsx', 'carousel-modal.tsx']) {
     const fuente = readFileSync(`components/index/${archivo}`, 'utf8');
-    // Siglo 21 no tiene preinscripción (10/12/2026): baja al contacto.
-    assert.match(fuente, /href="#formulario"/, `${archivo} debe bajar al formulario en vez de navegar`);
-    assert.doesNotMatch(fuente, /#preinscripcion|'preinscripcion'/, `${archivo} no debe bajar a una preinscripción`);
+    assert.match(fuente, /href="#preinscripcion"/, `${archivo} debe bajar al formulario en vez de navegar`);
     assert.doesNotMatch(fuente, /\/inscripcion`/, `${archivo} no debe enlazar a la página de inscripción`);
     assert.match(fuente, /pedirCarreraEnFormulario|inscribir\(\)/, `${archivo} debe elegir la carrera al bajar`);
   }
