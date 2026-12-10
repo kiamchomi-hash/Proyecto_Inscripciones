@@ -88,13 +88,6 @@ const sinControl = (valor: string | null) =>
 export function filaConsulta(payload: JsonRecord): FilaConsulta {
   const email = text(payload.email, 254);
   const telefono = text(payload.telefono, 30);
-  if ((!email && !telefono) || (email && !EMAIL.test(email)) || (telefono && !PHONE.test(telefono))) {
-    throw new TypeError('Datos de contacto inválidos');
-  }
-  // La inscripción rápida de la ficha pide los dos datos desde el 05/12/2026.
-  if (payload.origen === 'inscripcion-rapida' && (!email || !telefono)) {
-    throw new TypeError('Datos de contacto inválidos');
-  }
   // Un discriminador mal formado no rebota el envío: se guarda en null.
   const casa = esCasa(payload.casa) ? payload.casa : null;
   // `usuario` sólo existe en la casa que lo declara (Teclab): con otra casa se
@@ -102,6 +95,19 @@ export function filaConsulta(payload: JsonRecord): FilaConsulta {
   const modo = esModo(payload.tipoFormulario)
     && (payload.tipoFormulario !== 'usuario' || (casa !== null && camposDe(casa, 'usuario').length > 0))
     ? payload.tipoFormulario : null;
+  if ((!email && !telefono) || (email && !EMAIL.test(email)) || (telefono && !PHONE.test(telefono))) {
+    throw new TypeError('Datos de contacto inválidos');
+  }
+  // La inscripción rápida de la ficha pide los dos datos desde el 05/12/2026.
+  if (payload.origen === 'inscripcion-rapida' && (!email || !telefono)) {
+    throw new TypeError('Datos de contacto inválidos');
+  }
+  // El contacto de Siglo 21 exige el celular desde el 10/12/2026: su asesora
+  // necesita un número para llamar. El de Teclab sigue aceptando mail o
+  // teléfono. Sin casa en el sobre no se puede deducir, y ahí manda el cliente.
+  if (modo === 'contacto' && casa === 'siglo21' && !telefono) {
+    throw new TypeError('Datos de contacto inválidos');
+  }
   const fila: FilaConsulta = {
     carrera: sinControl(nullableText(payload.carrera, 160)),
     tipo: sinControl(nullableText(payload.tipo, 80)),
@@ -144,7 +150,10 @@ export function filasClase(payload: JsonRecord) {
     const horarios = Array.isArray(raw.horarios)
       ? raw.horarios.map(hora => text(hora, 20)).filter(hora => SLOT.test(hora)).slice(0, 14)
       : [];
-    if (!/^[0-9a-f-]{36}$/i.test(materiaId) || !PHONE.test(telefono) || !dias.length || !horarios.length) {
+    // Forma exacta de UUID: `[0-9a-f-]{36}` aceptaba 36 guiones y terminaba en
+    // un error de base (500) en vez de una validación (400).
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!UUID.test(materiaId) || !PHONE.test(telefono) || !dias.length || !horarios.length) {
       throw new TypeError('Solicitud inválida');
     }
     return {

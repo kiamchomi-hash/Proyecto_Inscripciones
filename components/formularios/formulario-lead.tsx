@@ -693,35 +693,32 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
   const casaVisual = casaActiva ?? (esLegajo ? 'siglo21' : null);
   const esperandoCarrera = false;
   const campos = casaVisual ? camposDe(casaVisual, modo) : camposComunes(modo);
-  const obligatorios = casaVisual ? obligatoriosDe(casaVisual, modo) : [];
+  // Sin casa todavía —la home, antes de elegir carrera— el contacto es el de
+  // Siglo 21: el sitio es suyo y el celular se pide igual. Con una carrera de
+  // Teclab elegida deja de exigirse. En los modos de legajo la casa nunca falta.
+  const obligatorios = casaVisual
+    ? obligatoriosDe(casaVisual, modo)
+    : modo === 'contacto' ? obligatoriosDe('siglo21', modo) : [];
   // Si la casa no declara ninguno, no hay distinción que marcar: nada es
   // obligatorio y decírselo campo por campo sería ruido en veinte etiquetas.
   const hayObligatorios = obligatorios.length > 0;
 
   /**
-   * Qué campos llevan el "(opcional)" al lado de la etiqueta.
+   * Qué campos llevan el "(opcional)" al lado de la etiqueta: todos menos los
+   * que la casa declara obligatorios.
    *
-   * En preinscripción es lo de siempre: los que la casa no exige, y sólo si
-   * exige alguno.
-   *
-   * En contacto la regla es otra y va al revés. Ninguna casa declara
-   * obligatorios en este modo —a propósito: una consulta que rebota es un lead
-   * perdido—, así que la condición de arriba daba falso en todos y el
-   * formulario no decía en ningún lado que se puede mandar con el nombre en
-   * blanco. Acá lo único que hace falta es una forma de contestar, así que se
-   * marcan todos menos el par mail/teléfono, que ya tiene su propio aviso
-   * arriba del bloque.
-   *
-   * Sale del grupo del campo y no de una lista escrita a mano: si mañana el
-   * contacto pide un campo más, entra marcado solo.
+   * En el contacto de Teclab la casa no declara ninguno, así que la marca sale
+   * del grupo: el mail y el teléfono son la forma de contestar y no se marcan.
+   * En el de Siglo 21 el celular es obligatorio, y el resto —mail incluido— se
+   * marca solo.
    */
   const esOpcional = (id: CampoId) =>
     // Piso, depto y torre lo son siempre: dependen de cómo sea el domicilio, no
     // de lo que pida la casa. Sin esto, en Teclab —que todavía no declaró sus
     // obligatorios— se leían como obligatorios.
     CAMPOS[id].siempreOpcional
-    || (esLegajo
-      ? hayObligatorios && !obligatorios.includes(id)
+    || (hayObligatorios
+      ? !obligatorios.includes(id)
       : CAMPOS[id].grupo !== 'contacto');
 
   // El contacto pinta siempre la unión de las tres casas y oculta lo que la
@@ -737,8 +734,9 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
   const pide = (id: CampoId) => campos.includes(id);
   // El mail y el teléfono van juntos en su propia caja, en los dos modos: es
   // por dónde se contesta, y ponerlo aparte lo saca de la lista de datos donde
-  // se pierde. Lo que cambia es la exigencia — en el contacto alcanza con uno,
-  // en una preinscripción hacen falta los dos— y eso lo dice la caja.
+  // se pierde. Lo que cambia es la exigencia — en el contacto de Teclab
+  // alcanza con uno y el de Siglo 21 pide el celular; en una preinscripción
+  // hacen falta los dos— y eso lo dice la caja.
   const columnas = repartirColumnas(
     enPantalla.filter(id => CAMPOS[id].grupo !== 'contacto'),
     esLegajo,
@@ -834,7 +832,9 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
 
     const alCambiarHash = () => {
       intentos = 0;
-      window.setTimeout(intentar, 0);
+      // Se guarda: si el componente se desmonta, este timer no puede quedar vivo.
+      if (temporizador !== undefined) window.clearTimeout(temporizador);
+      temporizador = window.setTimeout(intentar, 0);
     };
 
     window.addEventListener('hashchange', alCambiarHash);
@@ -1498,14 +1498,17 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
                   {/* En la preinscripción es un bloque más del legajo y se
                       rotula como tal; los dos son obligatorios como todo lo
                       demás y no hace falta aclararlo. En el contacto sí, porque
-                      ahí la regla es otra: con uno de los dos alcanza. */}
+                      la regla cambia por casa: Siglo 21 exige el celular y en
+                      Teclab alcanza con uno de los dos. */}
                   <span>
                     {esLegajo ? (
                       <strong className="text-[var(--catalogo-acento)]">Datos de contacto</strong>
                     ) : (
                       <>
                         <strong className="text-[var(--catalogo-acento)]">Cómo te contestamos:</strong>{' '}
-                        con el mail o el teléfono alcanza
+                        {obligatorios.includes('telefono')
+                          ? 'dejá tu celular; el mail es opcional'
+                          : 'con el mail o el teléfono alcanza'}
                       </>
                     )}
                   </span>

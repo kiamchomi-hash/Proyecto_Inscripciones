@@ -86,7 +86,9 @@ function ContactForm() {
     : '';
   const telefonoInvalid = telefonoError !== '';
 
-  const contactValid = (email.trim() || telefono.trim()) && !emailInvalid && !telefonoInvalid;
+  // El celular es obligatorio desde el 10/12/2026 (lo pidió la asesora de
+  // Siglo 21: necesita un número para llamar). El mail queda opcional.
+  const contactValid = Boolean(telefono.trim()) && !emailInvalid && !telefonoInvalid;
   const isValid = contactValid && !!turnstileToken;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -203,7 +205,7 @@ function ContactForm() {
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="contacto-email" className="block text-xs text-[#e8d0d8]">Email</label>
+              <label htmlFor="contacto-email" className="block text-xs text-[#e8d0d8]">Email (opcional)</label>
               <input
                 id="contacto-email"
                 type="email"
@@ -249,7 +251,7 @@ function ContactForm() {
             </label>
 
             <p className="text-[11px] text-white">
-              Solo necesitamos un dato de contacto (email o teléfono). El resto es opcional.
+              Necesitamos tu celular para responderte. El resto es opcional.
             </p>
           </div>
 

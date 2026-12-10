@@ -29,6 +29,15 @@ en Teclab, también el celular (obligatorio); el lead se guarda en `consultas`
 con `tipo_formulario = 'precio'`. En Teclab ese registro dispara el aviso de
 Telegram «Vio el precio»; en Siglo 21 se guarda sin aviso (24/11/2026). Los
 correos se procesan mediante el outbox.
+
+Desde el 10/12/2026 el **contacto de Siglo 21 exige el celular** (lo pidió su
+asesora: necesita un número para llamar). La casa lo declara en
+`obligatoriosContacto` y `obligatoriosDe` lo devuelve; el mail sigue
+aceptándose pero solo no alcanza. Teclab no declara ninguno y su contacto sigue
+con mail o teléfono. `filaConsulta` lo rechaza cuando la casa y el modo llegan
+en el sobre; en la home sin carrera el sobre no lleva casa, así que ahí el
+bloqueo lo hace el componente.
+
 Las suscripciones y bajas se implementan en `cloudflare/src/datos/newsletter.ts`;
 el envío programado vive en `cloudflare/src/api/newsletter.ts`.
 

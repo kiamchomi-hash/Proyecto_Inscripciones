@@ -185,7 +185,7 @@ test('el formulario rápido exige mail y teléfono', async t => {
   assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '' }), { db })).status, 400);
   assert.equal((await pedir(sobre('consulta', { ...base, email: '', telefono: '11 1234-5678' }), { db })).status, 400);
   assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '11 1234-5678' }), { db })).status, 201);
-  // Los demás formularios de contacto siguen aceptando un solo dato.
+  // El contacto de Teclab sigue aceptando un solo dato.
   const { origen: _origen, ...sinOrigen } = base;
   assert.equal((await pedir(sobre('consulta', { ...sinOrigen, email: 'otro@example.invalid', telefono: '' }), { db })).status, 201);
 
@@ -193,6 +193,25 @@ test('el formulario rápido exige mail y teléfono', async t => {
   assert.deepEqual(guardadas.results, [
     { email: 'lead@example.invalid', telefono: '11 1234-5678' },
     { email: 'otro@example.invalid', telefono: null },
+  ]);
+});
+
+// El contacto de Siglo 21 pide el celular desde el 10/12/2026: su asesora
+// necesita un número. Sin celular rebota aunque venga el mail.
+test('el contacto de Siglo 21 exige el celular', async t => {
+  const { db } = await crearD1(t);
+  const base = { casa: 'siglo21', tipoFormulario: 'contacto', nombre: 'Ana' };
+
+  assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid' }), { db })).status, 400);
+  assert.equal((await pedir(sobre('consulta', { ...base, telefono: '11 1234-5678' }), { db })).status, 201);
+  assert.equal((await pedir(sobre('consulta', {
+    ...base, email: 'lead@example.invalid', telefono: '11 1234-5678',
+  }), { db })).status, 201);
+
+  const guardadas = await db.prepare('SELECT email, telefono FROM consultas ORDER BY id').all();
+  assert.deepEqual(guardadas.results, [
+    { email: null, telefono: '11 1234-5678' },
+    { email: 'lead@example.invalid', telefono: '11 1234-5678' },
   ]);
 });
 

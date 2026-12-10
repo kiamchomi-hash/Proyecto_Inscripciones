@@ -103,7 +103,10 @@ test('el endpoint no escribe nombres de columna a mano', async () => {
 
 test('la consulta guarda de que casa y de que formulario vino', async () => {
   const { filaConsulta } = await import('../cloudflare/src/api/filas.ts');
-  const fila = filaConsulta({ casa: 'siglo21', tipoFormulario: 'contacto', email: 'prueba@example.com' });
+  const fila = filaConsulta({
+    casa: 'siglo21', tipoFormulario: 'contacto',
+    email: 'prueba@example.com', telefono: '1112345678',
+  });
   assert.equal(fila.casa, 'siglo21');
   assert.equal(fila.tipo_formulario, 'contacto');
 });
@@ -111,7 +114,8 @@ test('la consulta guarda de que casa y de que formulario vino', async () => {
 test('la carrera y el tipo no guardan controles que muevan la terminal del informe', async () => {
   const { filaConsulta } = await import('../cloudflare/src/api/filas.ts');
   const fila = filaConsulta({
-    casa: 'siglo21', tipoFormulario: 'contacto', email: 'prueba@example.com',
+    casa: 'siglo21', tipoFormulario: 'contacto',
+    email: 'prueba@example.com', telefono: '1112345678',
     carrera: 'Contador\u001b]52;c;Zm9v', tipo: 'a\u0000b',
   });
   assert.doesNotMatch(String(fila.carrera), /[\u0000-\u001f\u007f]/);

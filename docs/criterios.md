@@ -230,6 +230,16 @@ abierta llevan «Ver precio» (el mismo panel del modal) en el encabezado y al
 final. El 06/12/2026 las carreras relacionadas volvieron, debajo del precio.
 Fuera de eso, la regla sigue.
 
+### El celular es obligatorio en el contacto de Siglo 21
+
+Decidido el 10/12/2026 a pedido de la asesora de Siglo 21: prefiere que le dejen
+un número siempre. En los formularios de contacto de Siglo 21 —la home y
+`/contacto`— el celular bloquea el envío y el mail queda opcional. Teclab no
+cambia: su contacto y el lateral de la ficha siguen aceptando mail o teléfono.
+La casa lo declara en `obligatoriosContacto`
+(`components/formularios/casas.ts`) y el endpoint lo valida en
+`filaConsulta`. No volver a proponer sacarlo para «bajar la fricción».
+
 ### El precio de Siglo 21 no se muestra en los modales
 
 Decidido el 24/11/2026. Los modales de la home ya no ofrecen ver el precio en

@@ -203,6 +203,12 @@ export interface Casa {
    * muestran igual y no bloquean el envío.
    */
   opcionales?: CampoId[];
+  /**
+   * Campos que la casa exige en el contacto. Sin declararlos acá el contacto no
+   * bloquea ninguno. Siglo 21 pide el celular desde el 10/12/2026: su asesora
+   * necesita un número para llamar. Teclab sigue aceptando mail o teléfono.
+   */
+  obligatoriosContacto?: CampoId[];
 }
 
 export const CASAS: Record<CasaId, Casa> = {
@@ -210,6 +216,9 @@ export const CASAS: Record<CasaId, Casa> = {
     nombre: 'Universidad Siglo 21',
     niveles: ['Grado', 'Grado (CCC)', 'Pregrado'],
     contacto: ['nombre', 'apellido', 'equivalencias', 'email', 'telefono'],
+    // El mail sigue aceptándose, pero solo no alcanza: sin celular no hay por
+    // dónde llamar al lead.
+    obligatoriosContacto: ['telefono'],
     // La ficha del portal de Siglo 21, en su orden. No pide nivel de estudios
     // ni colegio: eso es de Teclab, no de acá.
     //
@@ -295,20 +304,23 @@ export function camposPosibles(modo: Modo): CampoId[] {
 /**
  * Los campos que bloquean el envío.
  *
- * En **preinscripción son todos**, menos los que son opcionales por lo que son
- * (piso, depto, torre) y los que el portal de la casa no exige (`opcionales`). Es un legajo: si el lead no quiere darlos, lo que le
+ * En **preinscripción y usuario son todos**, menos los que son opcionales por
+ * lo que son (piso, depto, torre) y los que el portal de la casa no exige
+ * (`opcionales`). Es un legajo: si el lead no quiere darlos, lo que le
  * corresponde es el formulario de contacto, no una preinscripción a medias que
  * después hay que completar a mano.
  *
- * En **contacto no bloquea ninguno**: una consulta que rebota es un lead
- * perdido, y para eso alcanza con la regla de mail o teléfono.
+ * En **contacto bloquea sólo lo que la casa declara** (`obligatoriosContacto`).
+ * La regla de base sigue siendo mail o teléfono, porque una consulta que rebota
+ * es un lead perdido; Siglo 21 declara el celular desde el 10/12/2026 y Teclab
+ * no declara nada.
  *
  * Se deduce, no se escribe casa por casa: así una casa nueva —o una que todavía
  * no tiene su ficha oficial cargada, como Teclab— no queda sin exigir nada.
  */
 export const obligatoriosDe = (casa: CasaId, modo: Modo): CampoId[] =>
   modo === 'contacto'
-    ? []
+    ? (CASAS[casa].obligatoriosContacto ?? []).filter(id => camposDe(casa, modo).includes(id))
     : camposDe(casa, modo).filter(id => !CAMPOS[id].siempreOpcional && !CASAS[casa].opcionales?.includes(id));
 
 // ── Qué viaja en el envío ──

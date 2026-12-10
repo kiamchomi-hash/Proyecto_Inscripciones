@@ -1346,6 +1346,8 @@ test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_
       if (respuesta.url().includes('/api/formularios')) envios.push(respuesta.status());
     });
     await demo.pagina.fill('#contacto-email', 'ana@example.invalid');
+    // El celular es obligatorio desde el 10/12/2026: sin él el botón no se activa.
+    await demo.pagina.fill('#contacto-telefono', '11 1234-5678');
     await demo.pagina.fill('input[autocomplete="given-name"]', 'Ana');
     await demo.pagina.waitForFunction(
       () => !document.querySelector('button[type="submit"]').disabled,
@@ -1375,6 +1377,7 @@ test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_
       body: JSON.stringify({ error: 'No se pudo guardar la solicitud' }),
     }));
     await fallo.pagina.fill('#contacto-email', 'ana@example.invalid');
+    await fallo.pagina.fill('#contacto-telefono', '11 1234-5678');
     await fallo.pagina.fill('input[autocomplete="given-name"]', 'Ana');
     await fallo.pagina.waitForFunction(
       () => !document.querySelector('button[type="submit"]').disabled,
@@ -1408,6 +1411,7 @@ test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_
         body: JSON.stringify({ error: 'campo-fuera-de-ensayo', campo: 'newsletter' }),
       }));
       await ensayo.pagina.fill('#contacto-email', 'ana@example.invalid');
+      await ensayo.pagina.fill('#contacto-telefono', '11 1234-5678');
       let cuerpoEnviado = null;
       ensayo.pagina.on('request', pedido => {
         if (pedido.url().includes('/api/formularios')) cuerpoEnviado = pedido.postDataJSON?.() ?? null;
@@ -1460,6 +1464,7 @@ test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_
       body: JSON.stringify({ error: 'campo-fuera-de-ensayo', campo: 'newsletter' }),
     }));
     await movil.pagina.fill('#contacto-email', 'ana@example.invalid');
+    await movil.pagina.fill('#contacto-telefono', '11 1234-5678');
     await movil.pagina.waitForFunction(
       () => !document.querySelector('button[type="submit"]').disabled, null, { timeout: 10_000 },
     );

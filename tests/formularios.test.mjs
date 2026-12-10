@@ -166,11 +166,12 @@ test('los obligatorios de una casa son campos que esa casa pide', () => {
   }
 });
 
-test('el contacto no exige nada: la regla es mail o telefono', () => {
-  // Un contacto que bloquea pierde el lead. El legajo si puede exigir.
-  for (const casa of ['siglo21', 'teclab']) {
-    assert.deepEqual(obligatoriosDe(casa, 'contacto'), []);
-  }
+test('el contacto sólo exige lo que la casa declara: Siglo 21 pide el celular', () => {
+  // La regla de base sigue siendo mail o teléfono: un contacto que bloquea
+  // pierde el lead. Siglo 21 declaró el celular obligatorio el 10/12/2026
+  // porque su asesora necesita un número; Teclab sigue con uno de los dos.
+  assert.deepEqual(obligatoriosDe('siglo21', 'contacto'), ['telefono']);
+  assert.deepEqual(obligatoriosDe('teclab', 'contacto'), []);
   assert.ok(obligatoriosDe('siglo21', 'preinscripcion').length > 0);
 });
 
