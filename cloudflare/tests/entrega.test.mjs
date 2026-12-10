@@ -486,8 +486,11 @@ test('sitemap, robots y cabeceras reales en el build compilado', async t => {
   assert.match(home.headers.get('strict-transport-security') ?? '', HSTS_ESPERADO);
   const respuestasNoindex = {
     '/api/formularios': await astro.fetch('/api/formularios', { method: 'POST' }),
+    // En producción esa ruta es de Teclab; en el fixture la carrera de ese
+    // slug es de Siglo 21, que ya no tiene inscripción (10/12/2026). Se prueba
+    // el mismo contrato sobre la Teclab del fixture.
     '/carreras/tecnicatura-superior-en-programacion/inscripcion':
-      await astro.fetch('/carreras/tecnicatura-superior-en-programacion/inscripcion'),
+      await astro.fetch('/carreras/tecnicatura-en-programacion/inscripcion'),
     // La inscripción de Teclab declara el mismo noindex desde el 30/10/2026
     // (lib/vigilancia-esperado.ts): sin este pedido, la sonda no tenía contra
     // qué comparar y la prueba fallaba con «undefined».
@@ -508,8 +511,13 @@ test('sitemap, robots y cabeceras reales en el build compilado', async t => {
   assert.equal(api.status, 400);
   assert.equal(api.headers.get('x-robots-tag'), 'noindex');
   assert.equal((await astro.fetch('/imagenes')).headers.get('x-robots-tag'), 'noindex, nofollow');
-  const inscripcion = await astro.fetch('/carreras/licenciatura-en-administracion/inscripcion');
-  assert.equal(inscripcion.headers.get('x-robots-tag'), 'noindex, follow');
+  // Siglo 21 no tiene preinscripción desde el 10/12/2026: su URL vieja va a la ficha.
+  const inscripcion = await astro.fetch('/carreras/licenciatura-en-administracion/inscripcion', { redirect: 'manual' });
+  assert.equal(inscripcion.status, 301);
+  assert.equal(new URL(inscripcion.headers.get('location') ?? '', 'https://x').pathname, '/carreras/licenciatura-en-administracion');
+  const inscripcionTeclab = await astro.fetch('/carreras/tecnicatura-en-programacion/inscripcion');
+  assert.equal(inscripcionTeclab.status, 200);
+  assert.equal(inscripcionTeclab.headers.get('x-robots-tag'), 'noindex, follow');
   // La autoinscripción se dio de baja el 27/10/2026: la ruta del enlace ya no existe.
   assert.equal((await astro.fetch('/inscripcion/EnlaceSinteticoLocal1234567890ABCD')).status, 404);
 

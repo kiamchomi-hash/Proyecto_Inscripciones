@@ -11,7 +11,8 @@ export const RUTAS_REFERENCIA = [
     '?id=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa&id=otro'].map(query => ({ ruta: `/newsletter/baja${query}`, sinPie: true })),
   ...['licenciatura-en-administracion', 'contador-publico', 'tecnicatura-en-programacion',
     'tecnicatura-en-desarrollo-de-software', 'diplomatura-en-oratoria'].map(slug => ({ ruta: `/carreras/${slug}` })),
-  ...['licenciatura-en-administracion', 'tecnicatura-en-programacion'].map(slug => ({
+  // Siglo 21 ya no tiene página de inscripción (10/12/2026): sólo Teclab.
+  ...['tecnicatura-en-programacion'].map(slug => ({
     ruta: `/carreras/${slug}/inscripcion`, sinPie: true, sinNavbar: true,
   })),
   ...[1, 2, 3].map(id => ({ ruta: `/novedades/${id}` })),

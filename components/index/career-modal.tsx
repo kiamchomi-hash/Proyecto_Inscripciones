@@ -164,7 +164,7 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
               WhatsApp
             </a>
             <a
-              href="#preinscripcion"
+              href="#formulario"
               onClick={(e) => {
                 e.preventDefault();
                 // La carrera viaja con el clic: el formulario de esta misma
@@ -172,7 +172,7 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
                 pedirCarreraEnFormulario(carrera.id);
                 handleClose();
                 setTimeout(() => {
-                  const form = document.getElementById('preinscripcion');
+                  const form = document.getElementById('formulario');
                   if (form) form.scrollIntoView({ behavior: 'smooth' });
                 }, 350);
               }}

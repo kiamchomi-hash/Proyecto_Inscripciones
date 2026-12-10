@@ -168,7 +168,8 @@ test('en las tecnicaturas, «Empezá ahora» y la inscripción rápida son una s
     const otra = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: { ...carrera, nivel, slides: [faq] }, relacionadas: [] }));
     const suyo = otra.slice(otra.indexOf('career-aside'), otra.indexOf('</aside>'));
     assert.doesNotMatch(suyo, /career-aside-cta--rapido/, nivel);
-    assert.match(suyo, /href="#preinscripcion"/, nivel);
+    // Siglo 21 no tiene preinscripción (10/12/2026): baja al contacto.
+    assert.match(suyo, nivel === 'Licenciatura' ? /href="#formulario"/ : /href="#preinscripcion"/, nivel);
   }
 });
 
