@@ -1,0 +1,18 @@
+[package]
+name = "videos-pendientes"
+version = "0.1.0"
+edition = "2024"
+description = "Videos pendientes como app de escritorio (WebKitGTK del sistema)"
+
+[dependencies]
+serde_json = "1.0.154"
+tao = "0.38.0"
+wry = "0.58.2"
+
+# lo más liviano posible: binario chico y sin símbolos
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

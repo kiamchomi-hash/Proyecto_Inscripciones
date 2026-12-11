@@ -48,6 +48,8 @@ export async function acceso() {
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
       assertion: `${sinFirmar}.${firma}`,
     }),
+    // Sin timeout, una conexión que queda abierta cuelga el cron para siempre.
+    signal: AbortSignal.timeout(30_000),
   });
 
   if (!r.ok) throw new Error(`No se pudo autenticar contra Google (${r.status}): ${await r.text()}`);
@@ -63,7 +65,7 @@ export async function acceso() {
 export async function sitemaps(token, sitio) {
   const r = await fetch(
     `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(sitio)}/sitemaps`,
-    { headers: { Authorization: `Bearer ${token}` } },
+    { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30_000) },
   );
   if (!r.ok) throw new Error(`sitemaps ${r.status}: ${await r.text()}`);
   return (await r.json()).sitemap ?? [];
@@ -81,6 +83,8 @@ export async function consultar(token, sitio, cuerpo) {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...cuerpo, dataState: 'final' }),
+      // Una fila por consulta de 5000: el corte es más largo que el resto.
+      signal: AbortSignal.timeout(45_000),
     },
   );
   if (!r.ok) throw new Error(`searchAnalytics ${r.status}: ${await r.text()}`);

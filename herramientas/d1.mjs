@@ -40,13 +40,51 @@ if (!sql) {
 
 const sinComentarios = sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 
-// Un UPDATE o DELETE sin WHERE toca la tabla entera y no hay undo.
-if (/\b(update|delete)\b(?![\s\S]*\bwhere\b)/i.test(sinComentarios) && !sinRed) {
+/** Un UPDATE o DELETE sin WHERE toca la tabla entera y no hay undo. */
+function sentenciaSinWhere(sentencia) {
+  const limpia = sentencia.trim();
+  const esEscritura = /^(?:update|delete)\b/i.test(limpia)
+    // Un WITH que termina en UPDATE/DELETE también escribe.
+    || (/^with\b/i.test(limpia) && /\b(?:update|delete)\b/i.test(limpia));
+  return esEscritura && !/\bwhere\b/i.test(limpia);
+}
+
+/**
+ * Separa sentencias por `;` ignorando lo que va dentro de literales de texto:
+ * un punto y coma o un `where` escrito en un valor no son sintaxis.
+ */
+function sentenciasSinLiterales(sql) {
+  const partes = [];
+  let actual = '';
+  let comilla = null;
+  for (let i = 0; i < sql.length; i++) {
+    const caracter = sql[i];
+    if (comilla) {
+      if (caracter === comilla) {
+        // En SQLite una comilla se escapa duplicándola: sigue siendo el mismo literal.
+        if (sql[i + 1] === comilla) i++;
+        else comilla = null;
+      }
+      continue;
+    }
+    if (caracter === "'" || caracter === '"' || caracter === '`') {
+      comilla = caracter;
+      continue;
+    }
+    if (caracter === ';') { partes.push(actual); actual = ''; continue; }
+    actual += caracter;
+  }
+  partes.push(actual);
+  return partes;
+}
+
+// Se evalúa sentencia por sentencia: un WHERE en otra sentencia del mismo
+// archivo no puede habilitar una escritura que toca la tabla entera.
+if (!sinRed && sentenciasSinLiterales(sinComentarios).some(sentenciaSinWhere)) {
   console.error('Frenado: hay un UPDATE o DELETE sin WHERE, que toca la tabla entera.');
   console.error('Si es a propósito, repetirlo con --sin-red.');
   process.exit(2);
 }
-
 // Lectura sin ceremonia; escritura, siempre declarada.
 const soloLectura = /^\s*(?:select|pragma|explain|with)\b/i.test(sinComentarios)
   && !/\b(insert|update|delete|replace|create|drop|alter)\b/i.test(sinComentarios);

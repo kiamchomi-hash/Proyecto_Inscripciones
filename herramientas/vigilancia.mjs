@@ -399,7 +399,9 @@ async function main() {
   await avisarTelegram(clave, veredicto, cambio);
 
   console.log(`${chequeo.titulo}: ${veredicto.estado}`);
-  process.exit(veredicto.estado === 'problema' ? 1 : 0);
+  // Tres codigos, como el resto de los controles: 1 es una falla real, 2 es que
+  // no se pudo verificar (no es un aprobado) y 0 es todo en orden.
+  process.exit(veredicto.estado === 'problema' ? 1 : veredicto.estado === 'indeterminado' ? 2 : 0);
 }
 
 // Solo corre cuando se lo invoca como script. Importarlo (lo hace el test) no

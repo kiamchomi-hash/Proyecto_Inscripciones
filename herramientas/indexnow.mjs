@@ -23,14 +23,14 @@ const BASE = `https://${INDEXNOW_HOST}`;
 const MAXIMO = 10000;
 const probar = process.argv.includes('--probar');
 
-const clave = await fetch(`${BASE}/${INDEXNOW_KEY}.txt`);
+const clave = await fetch(`${BASE}/${INDEXNOW_KEY}.txt`, { signal: AbortSignal.timeout(30_000) });
 const textoClave = clave.ok ? (await clave.text()).trim() : '';
 if (textoClave !== INDEXNOW_KEY) {
   console.error(`La clave no está publicada en ${BASE}/${INDEXNOW_KEY}.txt (HTTP ${clave.status}). Deployar antes de avisar.`);
   process.exit(1);
 }
 
-const sitemap = await fetch(`${BASE}/sitemap.xml`);
+const sitemap = await fetch(`${BASE}/sitemap.xml`, { signal: AbortSignal.timeout(30_000) });
 if (!sitemap.ok) {
   console.error(`No se pudo leer el sitemap (HTTP ${sitemap.status}).`);
   process.exit(1);

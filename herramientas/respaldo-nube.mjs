@@ -46,6 +46,8 @@ const EXCLUSIONES = ['node_modules', 'target', 'temp', 'perfil-*'];
 const CONOCIMIENTO = [
   { nombre: 'ventas', origen: path.join(RAIZ, 'ventas') },
   { nombre: 'carreras', origen: path.join(RAIZ, 'carreras') },
+  // La Academia vive fuera del repo, en su propia carpeta del Escritorio.
+  { nombre: 'academia-identidad', origen: path.join(CASA, 'Escritorio', 'academia-identidad-argentina') },
   { nombre: 'base', origen: path.join(RAIZ, 'conocimiento') },
   { nombre: 'notas-locales', origen: path.join(RAIZ, 'notas-locales') },
   { nombre: 'herramientas-ventas', origen: path.join(RAIZ, 'herramientas', 'ventas') },

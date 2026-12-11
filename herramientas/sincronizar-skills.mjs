@@ -50,6 +50,8 @@ function nombreDeclarado(skill) {
   const nombre = frontmatter.match(/^name:\s*(.+)$/m)?.[1].trim();
   const descripcion = frontmatter.match(/^description:\s*(.+)$/m)?.[1].trim();
   if (!nombre) return { error: 'el frontmatter no declara name' };
+  // El nombre se usa como carpeta destino: un solo segmento, sin '/', '\' ni '..'.
+  if (!/^[a-z0-9][a-z0-9_-]*$/i.test(nombre)) return { error: `name inválido para una carpeta: "${nombre}"` };
   if (!descripcion) return { error: 'el frontmatter no declara description' };
   return { nombre };
 }

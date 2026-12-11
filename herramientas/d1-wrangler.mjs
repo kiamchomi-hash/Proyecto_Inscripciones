@@ -16,8 +16,9 @@
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const PROYECTO = path.resolve(new URL('..', import.meta.url).pathname);
+const PROYECTO = fileURLToPath(new URL('..', import.meta.url));
 export const RUTA_WRANGLER = path.join(PROYECTO, 'cloudflare', 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 
 // Suma ~7 minutos de espera: la corrida diaria tiene una hora de techo y no

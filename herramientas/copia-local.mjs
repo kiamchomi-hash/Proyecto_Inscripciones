@@ -370,7 +370,9 @@ try {
         carpetaBuild = worktree;
         for (const modulo of ['node_modules', 'cloudflare/node_modules']) {
           const enlace = path.join(worktree, modulo);
-          if (!fs.existsSync(path.dirname(enlace))) throw new Error(`${version.rama}: no contiene el Worker de Cloudflare`);
+          // El worktree recién creado no trae node_modules: se completan con los
+          // del repo, y sin ellos el enlace quedaría roto.
+          if (!fs.existsSync(path.join(raiz, modulo))) throw new Error(`Falta ${modulo} en el repo`);
           fs.symlinkSync(path.join(raiz, modulo), enlace, 'dir');
         }
       }

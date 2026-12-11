@@ -93,6 +93,7 @@ async function inspeccionar(url) {
     method: 'POST',
     headers: { Authorization: `Bearer ${ACCESO}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ inspectionUrl: url, siteUrl: SITIO, languageCode: 'es-AR' }),
+    signal: AbortSignal.timeout(30_000),
   });
   if (!r.ok) return { url, error: `${r.status}` };
   const idx = (await r.json())?.inspectionResult?.indexStatusResult ?? {};
@@ -161,10 +162,11 @@ async function slugsDeLaOferta() {
 }
 
 async function urlsDelSitemap() {
-  const r = await fetch(`${BASE}/sitemap.xml`);
+  // Devuelve null cuando no se pudo leer: vacío y roto no son lo mismo.
+  const r = await fetch(`${BASE}/sitemap.xml`, { signal: AbortSignal.timeout(30_000) });
   if (!r.ok) {
     contexto.push(`No se pudo leer el sitemap (${r.status}).`);
-    return [];
+    return null;
   }
   const xml = await r.text();
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].trim());
@@ -496,13 +498,19 @@ async function main() {
 
   const estadoPrevio = existsSync(ESTADO) ? JSON.parse(readFileSync(ESTADO, 'utf8')) : {};
   let estadoNuevo = estadoPrevio;
+  // Sitemap ilegible o ninguna inspección válida: la corrida no verificó nada.
+  let fuenteIncompleta = false;
 
   if (RAPIDO) {
     contexto.push('Inspeccion de indexacion salteada (--rapido).');
   } else {
     const urls = await urlsDelSitemap();
-    if (urls.length) {
+    if (urls === null) {
+      fuenteIncompleta = true;
+    } else if (urls.length) {
       const inspecciones = await enTanda(urls, 5, inspeccionar);
+      // Sin una sola inspección exitosa no hay veredicto: es falta de fuente.
+      if (!inspecciones.some(i => !i.error)) fuenteIncompleta = true;
       estadoNuevo = {};
       let indexadas = 0;
 
@@ -566,6 +574,10 @@ async function main() {
   console.log(`\n${problemas.length} problema(s), ${sugerencias.length} cosa(s) para mirar.`);
   console.log(`Informe: ${ULTIMO}`);
 
+  if (fuenteIncompleta) {
+    console.log('\nFaltó una fuente (sitemap o inspecciones): la corrida no verificó la indexación.');
+    process.exit(problemas.length ? 1 : 2);
+  }
   process.exit(problemas.length ? 1 : 0);
 }
 

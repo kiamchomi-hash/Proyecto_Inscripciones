@@ -1,0 +1,1 @@
+/home/lolom/Escritorio/proyecto-cau/herramientas/app-teclab/target/release/app-teclab: /home/lolom/Escritorio/proyecto-cau/herramientas/app-teclab/src/main.rs /home/lolom/Escritorio/proyecto-cau/herramientas/app-teclab/ui/index.html

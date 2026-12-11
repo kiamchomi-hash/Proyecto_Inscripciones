@@ -57,6 +57,8 @@ if (!/^[\w.-]+\/[\w.-]+$/.test(REPO)) {
 async function api(ruta, opciones = {}) {
   return fetch(`${API}${ruta}`, {
     ...opciones,
+    // Un token vencido o la API lenta no pueden colgar el cron.
+    signal: AbortSignal.timeout(30_000),
     headers: {
       Authorization: `Bearer ${TOKEN}`,
       Accept: 'application/vnd.github+json',

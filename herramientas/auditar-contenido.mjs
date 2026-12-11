@@ -53,6 +53,8 @@ const FAQ_MINIMO_PREGUNTAS = 6;
 
 const problemas = [];
 const avisos = [];
+// Fuentes que no se pudieron leer: un bloque sin revisar no es un bloque limpio.
+const sinFuente = [];
 
 function problema(grupo, detalle) {
   problemas.push({ grupo, detalle });
@@ -172,7 +174,7 @@ try {
   materias = consultar('SELECT id, label, slug, activa FROM materias WHERE activa = 1')
     .map(fila => ({ ...fila, activa: fila.activa === 1 }));
 } catch (error) {
-  aviso('Materias', `no se pudieron leer: ${String(error.message ?? error).slice(0, 200)}`);
+  sinFuente.push({ grupo: 'Materias', detalle: `no se pudieron leer: ${String(error.message ?? error).slice(0, 200)}` });
 }
 if (!materias) {
   // sin materias no hay nada más que revisar en ese bloque
@@ -198,7 +200,7 @@ try {
   novedades = consultar('SELECT id, titulo, slug, imagen_url, extracto, publicada FROM novedades WHERE publicada = 1')
     .map(fila => ({ ...fila, publicada: fila.publicada === 1 }));
 } catch (error) {
-  aviso('Novedades', `no se pudieron leer: ${String(error.message ?? error).slice(0, 200)}`);
+  sinFuente.push({ grupo: 'Novedades', detalle: `no se pudieron leer: ${String(error.message ?? error).slice(0, 200)}` });
 }
 if (!novedades) {
   // sin novedades no hay nada más que revisar en ese bloque
@@ -250,11 +252,17 @@ console.log(`Carreras activas: ${carreras.length} — visibles ${visibles.length
 console.log(`Materias activas: ${materias?.length ?? '?'} — Novedades publicadas: ${novedades?.length ?? '?'}`);
 
 imprimir('PROBLEMAS', problemas);
+imprimir('SIN FUENTE (no se pudo verificar)', sinFuente);
 imprimir('AVISOS (no bloquean)', avisos);
 
-if (problemas.length === 0) {
+if (problemas.length === 0 && sinFuente.length === 0) {
   console.log('\nSin problemas.');
   process.exit(0);
+}
+if (problemas.length === 0) {
+  // Faltó una fuente: el bloque no se revisó y esto no es un aprobado.
+  console.log(`\n${sinFuente.length} fuente(s) sin leer: la auditoría quedó incompleta.`);
+  process.exit(2);
 }
 console.log(`\n${problemas.length} problema(s).`);
 process.exit(1);

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Material de Teclab</title>
+<style>
+:root{
+  --tinta:#031E26; --panel:#0a2129; --panel2:#0e2a33; --linea:rgba(255,255,255,.09);
+  --cian:#3BFFDE; --violeta:#8513EB; --texto:#EAF3F2; --apagado:#94A9AD; --rojo:#ff5f56;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--tinta);color:var(--texto);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--linea);background:linear-gradient(180deg,#06222a,#04191f);position:sticky;top:0;z-index:5}
+h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.01em}
+h1 span{color:var(--cian)}
+.buscador{flex:1;max-width:420px;position:relative}
+.buscador input{width:100%;padding:9px 12px 9px 34px;border-radius:10px;border:1px solid var(--linea);background:#071c22;color:var(--texto);font-size:13px;outline:none}
+.buscador input:focus{border-color:var(--cian)}
+.buscador svg{position:absolute;left:10px;top:9px;opacity:.55}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn{border:1px solid var(--linea);background:#0b2830;padding:8px 14px;border-radius:10px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--cian)}
+.btn.primario{background:var(--cian);color:#04232a;border-color:var(--cian)}
+.btn:disabled{opacity:.5;cursor:default}
+nav{display:flex;gap:6px;padding:10px 18px;flex-wrap:wrap;border-bottom:1px solid var(--linea);align-items:center}
+.tab{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--apagado);border:1px solid transparent}
+.tab:hover{color:var(--texto)}
+.tab.activo{color:#04232a;background:var(--cian)}
+.tab .n{opacity:.65;font-weight:500;margin-left:6px;font-size:12px}
+main{flex:1;overflow:auto;padding:18px}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:border-color .15s,transform .15s}
+.card:hover{border-color:rgba(59,255,222,.45);transform:translateY(-1px)}
+.mini{aspect-ratio:16/10;background:#071c22;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:pointer}
+.mini img,.mini video{width:100%;height:100%;object-fit:cover;display:block}
+.mini .glifo{font-size:34px;opacity:.55}
+.tag{position:absolute;left:8px;top:8px;background:rgba(3,23,30,.82);border:1px solid var(--linea);padding:2px 8px;border-radius:999px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--cian);backdrop-filter:blur(4px)}
+.duracion{position:absolute;right:8px;bottom:8px;background:rgba(3,23,30,.85);padding:2px 7px;border-radius:6px;font-size:11px}
+.info{padding:9px 10px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.nombre{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:11px;color:var(--apagado);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tacho{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:8px;background:rgba(3,23,30,.85);border:1px solid var(--linea);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s,border-color .15s}
+.card:hover .tacho,.card:focus-within .tacho{opacity:1}
+.tacho:hover{border-color:var(--rojo);color:var(--rojo)}
+.vacio{padding:60px 10px;text-align:center;color:var(--apagado)}
+#visor{position:fixed;inset:0;background:rgba(2,12,16,.94);display:none;z-index:20;flex-direction:column}
+#visor.abierto{display:flex}
+#visor .barra{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--linea);gap:16px}
+#visor .cuerpo{flex:1;display:flex;align-items:center;justify-content:center;padding:16px;min-height:0}
+#visor video,#visor img{max-width:100%;max-height:100%;border-radius:10px;background:#000}
+#visor audio{width:min(560px,90%)}
+#visor .titulo{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aviso{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0d2f38;border:1px solid var(--cian);color:var(--texto);padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:70vw}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+.lista{display:flex;flex-direction:column;gap:10px;max-width:900px}
+.fila{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+.fila .crece{flex:1;min-width:0}
+.fila h3{margin:0 0 3px;font-size:14px}
+.fila p{margin:0;color:var(--apagado);font-size:12.5px}
+.chip{font-size:11px;color:var(--cian);border:1px solid rgba(59,255,222,.35);padding:2px 8px;border-radius:999px;white-space:nowrap}
+pre{background:#071c22;border:1px solid var(--linea);padding:12px;border-radius:10px;font-size:12px;overflow:auto;max-height:220px;white-space:pre-wrap}
+.cargando{padding:40px;text-align:center;color:var(--apagado)}
+h2.seccion{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--apagado);margin:22px 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Material de <span>Teclab</span></h1>
+  <div class="buscador">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Buscar por nombre o carpeta…" autocomplete="off">
+  </div>
+  <button class="btn primario" id="btn-sync" title="Baja el Dashboard Comercial de Agentes de Teclab y actualiza el JSON local">Sincronizar dashboard</button>
+  <span id="contador" class="meta" style="margin-left:auto"></span>
+</header>
+<nav id="tabs"></nav>
+<main><div id="contenido" class="cargando">Cargando material…</div></main>
+
+<div id="visor">
+  <div class="barra">
+    <div class="titulo" id="visor-titulo"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="visor-abrir">Abrir con el sistema</button>
+      <button class="btn" id="visor-cerrar">Cerrar</button>
+    </div>
+  </div>
+  <div class="cuerpo" id="visor-cuerpo"></div>
+</div>
+<div id="aviso"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let archivos = [], papelera = [], tab = "todos", filtroCarpeta = "", pagina = 0;
+const POR_PAGINA = 60;
+const TABS = [["todos","Todo"],["video","Videos"],["imagen","Imágenes"],["pdf","PDF"],["audio","Audio"]];
+const tam = (b) => b > 1e9 ? (b/1e9).toFixed(1)+" GB" : b > 1e6 ? (b/1e6).toFixed(1)+" MB" : Math.round(b/1e3)+" KB";
+const fecha = (s) => new Date(s*1000).toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"2-digit"});
+const esc = (t) => String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const avisar = (t) => { const a=$("#aviso"); a.textContent=t; a.classList.add("ver"); clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove("ver"),3200); };
+
+async function api(ruta, cuerpo) {
+  const r = await fetch(ruta, cuerpo ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cuerpo)} : undefined);
+  return r.json();
+}
+
+function pintarTabs(){
+  const cuenta = (t) => t==="todos" ? archivos.length : archivos.filter(a=>a.tipo===t).length;
+  $("#tabs").innerHTML = TABS.map(([id,n]) => `<button class="tab ${tab===id?"activo":""}" data-tab="${id}">${n}<span class="n">${cuenta(id)}</span></button>`).join("")
+    + `<button class="tab ${tab==="papelera"?"activo":""}" data-tab="papelera">Papelera<span class="n">${papelera.length}</span></button>`
+    + `<button class="tab ${tab==="dashboard"?"activo":""}" data-tab="dashboard">Dashboard comercial</button>`
+    + (filtroCarpeta ? `<span class="chip" style="margin-left:auto">carpeta: ${esc(filtroCarpeta)} <button data-quitar style="color:var(--cian)">✕</button></span>` : "");
+  $("#tabs").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; pagina = 0; pintar(); });
+  const quitar = $("#tabs").querySelector("[data-quitar]"); if (quitar) quitar.onclick = () => { filtroCarpeta=""; pintar(); };
+}
+
+const filtrados = () => {
+  const q = $("#q").value.trim().toLowerCase();
+  return archivos.filter(a => (tab==="todos" || a.tipo===tab)
+    && (!filtroCarpeta || a.carpeta===filtroCarpeta)
+    && (!q || a.rel.toLowerCase().includes(q)));
+};
+
+function tarjeta(a){
+  const src = "/m/" + a.rel.split("/").map(encodeURIComponent).join("/");
+  let mini;
+  if (a.tipo==="imagen" || a.tipo==="svg") mini = `<img loading="lazy" src="${src}" alt="">`;
+  else if (a.tipo==="video") mini = `<video preload="metadata" muted src="${src}#t=0.6"></video><span class="glifo" style="position:absolute">▶</span>`;
+  else if (a.tipo==="pdf") mini = `<span class="glifo">📄</span>`;
+  else mini = `<span class="glifo">♫</span>`;
+  return `<article class="card">
+    <div class="mini" data-ver="${esc(a.rel)}" data-tipo="${a.tipo}">${mini}<span class="tag">${a.tipo}</span></div>
+    <button class="tacho" data-borrar="${esc(a.rel)}" title="Mover a la papelera">🗑</button>
+    <div class="info">
+      <div class="nombre" title="${esc(a.rel)}">${esc(a.nombre)}</div>
+      <div class="meta"><button data-carpeta="${esc(a.carpeta)}" style="color:var(--cian)">${esc(a.carpeta)}</button>·<span>${tam(a.tam)}</span>·<span>${fecha(a.modi)}</span></div>
+    </div>
+  </article>`;
+}
+
+function pintar(){
+  pintarTabs();
+  const c = $("#contenido");
+  if (tab==="papelera") return pintarPapelera();
+  if (tab==="dashboard") return pintarDashboard();
+  const lista = filtrados();
+  $("#contador").textContent = `${lista.length} archivo${lista.length===1?"":"s"}`;
+  if (!lista.length) { c.className="vacio"; c.textContent="No hay nada con ese filtro."; return; }
+  c.className = "";
+  const hasta = Math.min(lista.length, (pagina+1)*POR_PAGINA);
+  c.innerHTML = `<div class="grilla">${lista.slice(0,hasta).map(tarjeta).join("")}</div>` + (hasta<lista.length?`<div class="cargando" id="mas">Cargando…</div>`:"");
+  c.querySelectorAll("[data-borrar]").forEach(b => b.onclick = async (e) => { e.stopPropagation(); await borrar(b.dataset.borrar); });
+  c.querySelectorAll("[data-ver]").forEach(m => m.onclick = () => abrir(m.dataset.ver, m.dataset.tipo));
+  c.querySelectorAll("[data-carpeta]").forEach(b => b.onclick = (e) => { e.stopPropagation(); filtroCarpeta = b.dataset.carpeta; pagina = 0; pintar(); });
+  const mas = $("#mas");
+  if (mas) {
+    const obs = new IntersectionObserver((es) => { if (es[0].isIntersecting) { obs.disconnect(); pagina++; pintar(); } }, {rootMargin:"600px"});
+    obs.observe(mas);
+  }
+}
+
+async function borrar(rel){
+  const r = await api("/api/papelera", {rel});
+  if (!r.ok) return avisar("No se pudo mover: " + (r.error||""));
+  archivos = archivos.filter(a => a.rel !== rel);
+  await recargarPapelera();
+  avisar("Movido a la papelera: " + rel.split("/").pop());
+  pintar();
+}
+
+async function recargarPapelera(){ papelera = await api("/api/papelera"); }
+
+async function pintarPapelera(){
+  $("#contador").textContent = `${papelera.length} en la papelera`;
+  const c = $("#contenido");
+  if (!papelera.length) { c.className="vacio"; c.textContent="La papelera está vacía."; return; }
+  c.className = "";
+  c.innerHTML = `<div class="lista">${papelera.map(p => `<div class="fila">
+      <div class="crece"><h3>${esc(p.rel.split("/").pop())}</h3><p>${esc(p.rel)}</p></div>
+      <button class="btn" data-restaurar="${esc(p.rel)}">Restaurar</button>
+    </div>`).join("")}</div>`;
+  c.querySelectorAll("[data-restaurar]").forEach(b => b.onclick = async () => {
+    const r = await api("/api/restaurar", {rel: b.dataset.restaurar});
+    if (!r.ok) return avisar("No se pudo restaurar: " + (r.error||""));
+    avisar("Restaurado"); await cargar(); await recargarPapelera(); pintar();
+  });
+}
+
+async function pintarDashboard(){
+  const c = $("#contenido"); c.className=""; c.innerHTML = `<div class="cargando">Leyendo el dashboard…</div>`;
+  const d = await api("/api/dashboard");
+  $("#contador").textContent = d.bajado ? `Bajado ${new Date(d.bajado).toLocaleString("es-AR")}` : "";
+  if (!d.ok) { c.innerHTML = `<div class="vacio">No encontré <code>carreras/teclab/dashboard-comercial.json</code>. Probá sincronizar.</div>`; return; }
+  const carreras = (d.carreras||[]).map(g => `<div class="fila"><div class="crece"><h3>${esc(g.nombre)}</h3><p>${esc((g.ficha||[]).map(f=>f.join(": ")).slice(0,3).join(" · "))}</p></div></div>`).join("");
+  const docs = (d.docs||[]).map(x => Array.isArray(x) ? `<div class="fila"><div class="crece"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div></div>` : "").join("");
+  c.innerHTML = `${d.bajado?`<p class="meta">Última sincronización: ${new Date(d.bajado).toLocaleString("es-AR")}</p>`:""}
+    <h2 class="seccion">Carreras del dashboard (${(d.carreras||[]).length})</h2><div class="lista">${carreras}</div>
+    ${docs?`<h2 class="seccion">Documentos</h2><div class="lista">${docs}</div>`:""}
+    <div id="salida-sync"></div>`;
+}
+
+function abrir(rel, tipo){
+  const src = "/m/" + rel.split("/").map(encodeURIComponent).join("/");
+  $("#visor-titulo").textContent = rel;
+  const cuerpo = $("#visor-cuerpo");
+  cuerpo.innerHTML = tipo==="video" ? `<video src="${src}" controls autoplay playsinline></video>`
+    : tipo==="audio" ? `<audio src="${src}" controls autoplay></audio>`
+    : (tipo==="imagen"||tipo==="svg") ? `<img src="${src}" alt="">`
+    : `<div class="vacio">Este archivo se abre con el programa del sistema.<br><br><button class="btn primario" onclick="abrirSistema('${rel.replace(/'/g,"\\'")}')">Abrir</button></div>`;
+  $("#visor-abrir").onclick = () => abrirSistema(rel);
+  $("#visor").classList.add("abierto");
+}
+function abrirSistema(rel){ api("/api/abrir", {rel}); }
+$("#visor-cerrar").onclick = () => { $("#visor").classList.remove("abierto"); $("#visor-cuerpo").innerHTML=""; };
+$("#visor").onclick = (e) => { if (e.target.id==="visor") $("#visor-cerrar").click(); };
+document.addEventListener("keydown", (e) => { if (e.key==="Escape") $("#visor-cerrar").click(); });
+
+$("#q").oninput = () => { pagina = 0; if (tab==="papelera"||tab==="dashboard") { tab="todos"; } pintar(); };
+
+$("#btn-sync").onclick = async () => {
+  const b = $("#btn-sync"); b.disabled = true; b.textContent = "Sincronizando…";
+  const r = await api("/api/sync");
+  b.disabled = false; b.textContent = "Sincronizar dashboard";
+  const texto = (r.salida||"").trim() || (r.error||"sin respuesta").trim();
+  avisar(r.ok ? "Dashboard sincronizado" : "Falló la sincronización");
+  if (tab==="dashboard") { await pintarDashboard(); }
+  const salida = $("#salida-sync");
+  if (salida) salida.innerHTML = `<h2 class="seccion">Resultado</h2><pre>${esc(texto)}</pre>`;
+};
+
+async function cargar(){
+  const r = await api("/api/catalogo");
+  archivos = r.archivos || [];
+  await recargarPapelera();
+  pintar();
+}
+window.onerror = (m, f, l) => fetch("/api/log", {method:"POST", body: JSON.stringify({error:String(m), donde:f+":"+l})});
+window.onunhandledrejection = (e) => fetch("/api/log", {method:"POST", body: JSON.stringify({promesa:String(e.reason)})});
+cargar().then(() => fetch("/api/log", {method:"POST", body: JSON.stringify({ok:true, archivos: archivos.length})})).catch(e => { $("#contenido").className="vacio"; $("#contenido").textContent = "No pude leer el material: " + e; });
+</script>
+</body>
+</html>
