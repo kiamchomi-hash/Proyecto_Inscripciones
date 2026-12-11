@@ -54,3 +54,15 @@ export async function reservarMailPrecio(db: D1Database, email: unknown, carrera
   // No se libera al fallar SMTP: reservar no significa que el proveedor entregó.
   return fila !== null;
 }
+
+/**
+ * Devuelve la reserva de 168 h cuando se sabe que no se llamó al proveedor
+ * (`sin-configurar`). Nunca se libera al fallar el envío: ahí no se sabe si el
+ * proveedor aceptó, y la ventana protege de duplicar el mail.
+ */
+export async function liberarReservaMailPrecio(db: D1Database, email: unknown, carreraId: unknown): Promise<void> {
+  const correo = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!correo || !idValido(carreraId)) return;
+  await db.prepare('DELETE FROM reservas_mail_precio WHERE email = ?1 AND carrera_id = ?2')
+    .bind(correo, carreraId).run();
+}

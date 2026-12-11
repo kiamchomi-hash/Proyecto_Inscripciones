@@ -5,7 +5,7 @@ import { insertarConsulta } from './helpers/consultas.mjs';
 import { sentenciaInsertConsulta } from '../src/api/filas.ts';
 import {
   ESTADOS_EFECTO, leerEfecto, listarPendientes, marcarAmbiguo, marcarEnviado, marcarError,
-  marcarIntento, marcarOmitido, reintentar, sentenciaEfectos, TOPE_LOTE_OUTBOX,
+  liberarReclamosSinIntento, marcarIntento, marcarOmitido, reintentar, sentenciaEfectos, TOPE_LOTE_OUTBOX,
 } from '../src/operativa/outbox.ts';
 import { consumirPendientes, ErrorAmbiguo } from '../src/operativa/consumidores.ts';
 
@@ -264,4 +264,32 @@ test('avisos de faq y clase: la fuente y el id viajan al transporte', async t =>
   const otro = await consumirPendientes(db, { telegram: async () => 'enviado' });
   assert.equal(otro.omitidos, 1);
   assert.equal((await db.prepare("SELECT ultimo_error FROM outbox WHERE clave='huerfano:1'").first('ultimo_error')), 'sin-ancla');
+});
+
+test('reclamos: se liberan si la fila no avanzó desde el reclamo', async t => {
+  const { db } = await crearD1(t);
+  const consultaId = await insertarConsulta(db);
+  const insertar = clave => db.prepare(`INSERT INTO outbox(tipo, clave, consulta_id)
+    VALUES ('aviso-lead', ?1, ?2) RETURNING id`).bind(clave, consultaId).first('id');
+  const perdido = await insertar('perdido');
+  const avanzado = await insertar('avanzado');
+  const nuevo = await insertar('nuevo');
+
+  // Las tres quedaron como si el proceso hubiera muerto justo después del reclamo.
+  await db.prepare(`UPDATE outbox SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now','-3 hours')`).run();
+  const reclamar = (id, horas) => db.prepare(`INSERT INTO outbox_reclamos(efecto_id, token, created_at)
+    VALUES (?1, ?2, strftime('%Y-%m-%dT%H:%M:%fZ','now',?3))`)
+    .bind(id, crypto.randomUUID(), `-${horas} hours`).run();
+  await reclamar(perdido, 2);
+  await reclamar(avanzado, 2);
+  await reclamar(nuevo, 0);
+
+  // `avanzado` sí llegó a marcar el intento antes de morir: no se toca.
+  await db.prepare(`UPDATE outbox SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
+    .bind(avanzado).run();
+
+  assert.equal(await liberarReclamosSinIntento(db, 15), 1, 'sólo el reclamo viejo y sin avance');
+  const quedan = (await db.prepare('SELECT efecto_id FROM outbox_reclamos ORDER BY efecto_id').all())
+    .results.map(fila => fila.efecto_id).sort((a, b) => a - b);
+  assert.deepEqual(quedan, [avanzado, nuevo].sort((a, b) => a - b));
 });

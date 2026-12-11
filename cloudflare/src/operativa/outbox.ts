@@ -171,17 +171,53 @@ export async function reclamarEfecto(db: D1Database, id: number): Promise<string
 export async function liberarReclamo(db: D1Database, id: number, token: string) {
   await db.prepare('DELETE FROM outbox_reclamos WHERE efecto_id=?1 AND token=?2').bind(id, token).run();
 }
-
-/** Sólo se usa al confirmar que NO se llamó al proveedor por falta de configuración. */
-export async function devolverSinTransporte(db: D1Database, id: number) {
-  await db.prepare("UPDATE outbox SET estado='pendiente', ultimo_error=NULL WHERE id=?1 AND estado='ambiguo'")
-    .bind(id).run();
+/**
+ * Libera reclamos viejos de filas donde el proceso murió antes de escribir en
+ * la fila. La condición `o.updated_at < r.created_at` es la garantía: `marcarIntento`
+ * y `marcarAmbiguo` actualizan la fila antes de llamar al proveedor, así que una
+ * fila que no cambió desde el reclamo no cruzó la frontera externa y reintentarla
+ * no puede duplicar un envío. Las que sí avanzaron se dejan intactas: ahí no se
+ * sabe si el proveedor recibió.
+ *
+ * Una sola consulta: el corte se calcula con el reloj de la base en el mismo SQL.
+ */
+export async function liberarReclamosSinIntento(db: D1Database, minutos = 15): Promise<number> {
+  if (!Number.isInteger(minutos) || minutos < 1) throw new TypeError('Minutos inválidos.');
+  const { results } = await db.prepare(`DELETE FROM outbox_reclamos
+    WHERE efecto_id IN (
+      SELECT r.efecto_id FROM outbox_reclamos r
+      JOIN outbox o ON o.id = r.efecto_id
+      WHERE o.estado = 'pendiente'
+        AND o.updated_at < r.created_at
+        AND r.created_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?1)
+    )
+    RETURNING efecto_id`)
+    .bind(`-${minutos} minutes`).all<{ efecto_id: number }>();
+  return results.length;
 }
 
-/** El intento se persiste antes de llamar al transporte; no se reembolsa después. */
-export async function marcarIntento(db: D1Database, id: number): Promise<boolean> {
+/**
+ * Sólo se usa al confirmar que NO se llamó al proveedor por falta de configuración.
+ * Se lleva el reclamo puesto: si el proceso muere justo después, el reclamo
+ * quedaría huérfano sobre una fila pendiente que el barrido nunca podría tomar.
+ */
+export async function devolverSinTransporte(db: D1Database, id: number) {
+  await db.batch([
+    db.prepare("UPDATE outbox SET estado='pendiente', ultimo_error=NULL WHERE id=?1 AND estado='ambiguo'").bind(id),
+    db.prepare('DELETE FROM outbox_reclamos WHERE efecto_id=?1').bind(id),
+  ]);
+}
+
+/**
+ * El intento se persiste antes de llamar al transporte; no se reembolsa después.
+ * Con `token`, exige seguir siendo el dueño del reclamo: un proceso que despertó
+ * después de perderlo no puede volver a intentar el mismo efecto.
+ */
+export async function marcarIntento(db: D1Database, id: number, token?: string): Promise<boolean> {
   const fila = await db.prepare(`UPDATE outbox SET intentos = intentos + 1, updated_at = ?2
-    WHERE id = ?1 AND estado = 'pendiente' RETURNING id`).bind(id, await leerRelojBase(db)).first();
+    WHERE id = ?1 AND estado = 'pendiente'
+      AND (?3 IS NULL OR EXISTS (SELECT 1 FROM outbox_reclamos WHERE efecto_id = ?1 AND token = ?3))
+    RETURNING id`).bind(id, await leerRelojBase(db), token ?? null).first();
   return fila !== null;
 }
 

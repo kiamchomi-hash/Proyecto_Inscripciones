@@ -271,16 +271,19 @@ function transportarHubspot(config: ConfigEnvios, buscar: Buscar): NonNullable<T
 }
 
 /**
- * Los tres transportes con la configuración y el `buscar` inyectados. Sin la
- * sección correspondiente devuelven `sin-configurar`: la intención queda
- * pendiente en el outbox y la levanta un barrido posterior.
+ * Sólo los transportes que tienen con qué enviar. Un canal sin credencial no se
+ * ofrece: así el barrido lo ve como `sin-transporte` y deja la intención
+ * pendiente sin marcar intentos ni consumir la reserva del mail. Antes se
+ * devolvían los tres siempre y el barrido insistía cada 5 minutos.
  */
 export function crearTransportes(config: ConfigEnvios, buscar: Buscar, db: D1Database): Transportes {
-  return {
-    telegram: transportarTelegram(db, config, buscar),
-    mail: transportarMail(config),
-    hubspot: transportarHubspot(config, buscar),
-  };
+  const transportes: Transportes = {};
+  if (config.telegram?.token && config.telegram.chatId) {
+    transportes.telegram = transportarTelegram(db, config, buscar);
+  }
+  if (config.email) transportes.mail = transportarMail(config);
+  if (config.hubspot?.habilitado) transportes.hubspot = transportarHubspot(config, buscar);
+  return transportes;
 }
 
 /** El mismo transporte de mail, sin exigir una base para los otros canales. */

@@ -82,7 +82,11 @@ test('telegram: un aviso de una clase sale de la fila de la solicitud', async t 
   const { buscar, llamadas } = espia(() => new Response('{"ok":true}', { status: 200 }));
   const transportes = crearTransportes({ telegram: { token: 't', chatId: '123' } }, buscar, db);
   assert.equal(await consumirEfecto(db, outboxId, transportes), 'enviado');
-  assert.match(JSON.parse(llamadas[0].init.body).text, /Fixture Sintético/);
+  const texto = JSON.parse(llamadas[0].init.body).text;
+  assert.match(texto, /Fixture Sintético/);
+  // La fila viene de D1: días y horarios son columnas TEXT con JSON, no arrays.
+  assert.match(texto, /\*Días:\* lunes/, 'los días se leen de la columna JSON');
+  assert.match(texto, /\*Horarios:\* 18:00/, 'los horarios se leen de la columna JSON');
 });
 
 test('telegram: una fila inexistente es rechazo conocido, no ambigüedad', async t => {
@@ -114,7 +118,9 @@ test('telegram: sin configuración la intención queda pendiente y sin intentos'
   assert.equal(llamadas.length, 0);
   const fila = await filaOutbox(db, id);
   assert.equal(fila.estado, 'pendiente', 'sin proveedor la intención es recuperable');
-  assert.equal(fila.intentos, 1, 'el intento se persiste aunque el transporte no esté');
+  // Un canal sin configurar ya no se ofrece como transporte: no hay intento que
+  // persistir ni reserva que consumir (antes sumaba uno por barrido, sin tope).
+  assert.equal(fila.intentos, 0, 'sin transporte ofrecido no hay intento');
 });
 
 // ── Clasificación de fallos ──
@@ -340,7 +346,7 @@ test('hubspot: reenvía la URL y el cuerpo ya armados; apagado no llama a la red
   const pedido = { url: 'https://api.hsforms.test/submit', body: { fields: [], context: {} } };
 
   const apagado = crearTransportes({ hubspot: { habilitado: false } }, buscar, {});
-  assert.equal(await apagado.hubspot(pedido), 'sin-configurar');
+  assert.equal(apagado.hubspot, undefined, 'un canal apagado no se ofrece');
   assert.equal(llamadas.length, 0);
 
   const encendido = crearTransportes({ hubspot: { habilitado: true } }, buscar, {});
@@ -575,4 +581,21 @@ test('correo-prueba: rechazo con código 502 y ambiguo 504, sin mensaje del prov
   });
   assert.equal(ambiguo.status, 504);
   assert.deepEqual(await ambiguo.json(), { error: 'TypeError' });
+});
+
+test('mail: un transporte sin configurar no consume la reserva de 168 h', async t => {
+  const { db } = await crearD1(t);
+  await prepararPrecio(db);
+  const { id } = await efectoDeConsulta(db, 'mail-precio', JSON.stringify({ carreraId: 1, limitar: true }));
+
+  // El transporte existe pero no tiene binding: no se llamó a nadie.
+  assert.equal(await consumirEfecto(db, id, { mail: async () => 'sin-configurar' }), 'sin-transporte');
+  assert.equal((await filaOutbox(db, id)).estado, 'pendiente');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 0,
+    'la reserva quedó tomada y el barrido siguiente omitiría el mail');
+
+  // Con el transporte real, el mismo efecto sale: la reserva no lo bloquea.
+  assert.equal(await consumirEfecto(db, id, { mail: async () => 'enviado' }), 'enviado');
+  assert.equal((await filaOutbox(db, id)).estado, 'enviado');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 1);
 });

@@ -1,12 +1,12 @@
 import { pedidoLeadSede, resultadoPrecio, type ResultadoPrecio } from '../../../components/formularios/casas.ts';
-import { leerPrecioPrivado, reservarMailPrecio } from '../datos/repositorio.ts';
+import { leerPrecioPrivado, liberarReservaMailPrecio, reservarMailPrecio } from '../datos/repositorio.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
 import { idParaBaja, suscribirNewsletter } from '../datos/newsletter.ts';
 import { payloadCompletoDesdeConsulta, diaArgentino } from '../api/filas.ts';
 import { BASE_PROD } from '../../../lib/vigilancia-esperado.ts';
 import {
-  leerEfecto, listarParaBarrido, reclamarEfecto, liberarReclamo, devolverSinTransporte,
-  marcarAmbiguo, marcarEnviado, marcarError, marcarIntento,
+  leerEfecto, listarParaBarrido, reclamarEfecto, liberarReclamo, liberarReclamosSinIntento,
+  devolverSinTransporte, marcarAmbiguo, marcarEnviado, marcarError, marcarIntento,
   marcarOmitido, TOPE_LOTE_OUTBOX, type FilaOutbox, type ResumenConsumo,
 } from './outbox.ts';
 
@@ -255,10 +255,23 @@ export async function consumirPendientes(
   const resumen: ResumenConsumo = {
     leidos: 0, enviados: 0, errores: 0, ambiguos: 0, omitidos: 0, sinTransporte: 0,
   };
+  // Reclamos de procesos que murieron antes de intentar el envío: sin esto la
+  // fila queda pendiente y bloqueada para siempre, sin aviso.
+  await liberarReclamosSinIntento(db);
   const filas = await listarParaBarrido(db, limite);
   for (const fila of filas) {
     resumen.leidos += 1;
-    const resultado = await consumirEfecto(db, fila.id, transportes);
+    let resultado: ResultadoConsumo;
+    try {
+      resultado = await consumirEfecto(db, fila.id, transportes);
+    } catch (error) {
+      // Una fila que falla no puede dejar al resto esperando cinco minutos.
+      resumen.errores += 1;
+      console.error('[outbox] Falló el consumo de una fila', {
+        code: error instanceof Error ? error.name : 'desconocido',
+      });
+      continue;
+    }
     if (resultado === 'enviado') resumen.enviados += 1;
     else if (resultado === 'omitido') resumen.omitidos += 1;
     else if (resultado === 'error') resumen.errores += 1;
@@ -289,7 +302,7 @@ export async function consumirEfecto(
   const intento = { externo: false };
   let completado = false;
   try {
-    const resultado = await procesarFila(db, fila, transportes, intento);
+    const resultado = await procesarFila(db, fila, transportes, intento, token);
     completado = true;
     return resultado;
   } finally {
@@ -301,7 +314,7 @@ export async function consumirEfecto(
 
 /** Sólo se llama con el reclamo durable adquirido. */
 async function procesarFila(
-  db: D1Database, fila: FilaOutbox, transportes: Transportes, intento: { externo: boolean },
+  db: D1Database, fila: FilaOutbox, transportes: Transportes, intento: { externo: boolean }, token: string,
 ): Promise<Exclude<ResultadoConsumo, 'no-pendiente' | 'inexistente'>> {
   const ahora = await leerRelojBase(db);
   const preparado = await prepararEfecto(db, fila, ahora);
@@ -320,19 +333,26 @@ async function procesarFila(
     // Sin transporte configurado la intención sigue pendiente: es recuperable.
     return 'sin-transporte';
   }
-  // Sólo reservar cuando los datos y el puerto ya están disponibles. El reclamo
-  // protege también esta preparación; reservar no equivale a haber entregado.
+  // El intento se persiste antes de llamar al proveedor y no se reembolsa. Con
+  // el token del reclamo se corta la carrera de un proceso viejo que despertó
+  // después de que otro reclamó la misma fila.
+  if (!await marcarIntento(db, fila.id, token)) return 'sin-transporte';
+  // La reserva de 168 h se toma recién acá, con el transporte disponible y el
+  // intento persistido: un error de D1 antes de este punto no la consume.
+  let pedidoMail: PedidoMail | null = null;
   if (preparado.transporte === 'mail') {
-    const pedido = preparado.pedido as PedidoMail;
-    if (pedido.limitar && !await reservarMailPrecio(db, pedido.para, pedido.carrera.id)) {
+    pedidoMail = preparado.pedido as PedidoMail;
+    if (pedidoMail.limitar && !await reservarMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id)) {
       return await marcarOmitido(db, fila.id, 'reserva-vigente') ? 'omitido' : 'sin-transporte';
     }
   }
-  // El intento se persiste antes de llamar al proveedor y no se reembolsa.
-  if (!await marcarIntento(db, fila.id)) return 'sin-transporte';
   // Estado conservador ANTES de cruzar la frontera externa. Si el isolate muere
   // o falla D1 después del envío, ni cron ni Queues vuelven a enviarlo a ciegas.
-  if (!await marcarAmbiguo(db, fila.id, 'envio-en-curso')) return 'sin-transporte';
+  if (!await marcarAmbiguo(db, fila.id, 'envio-en-curso')) {
+    // No se llamó a nadie: la reserva recién tomada no debe quedar consumida.
+    if (pedidoMail?.limitar) await liberarReservaMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id);
+    return 'sin-transporte';
+  }
   intento.externo = true;
   let resultado: ResultadoTransporte;
   try {
@@ -347,6 +367,9 @@ async function procesarFila(
   if (resultado === 'enviado') return await marcarEnviado(db, fila.id) ? 'enviado' : 'sin-transporte';
   if (resultado === 'sin-configurar') {
     await devolverSinTransporte(db, fila.id);
+    // No se llamó al proveedor: la reserva no protege nada y dejarla puesta
+    // haría que el próximo barrido omita la fila para siempre.
+    if (pedidoMail?.limitar) await liberarReservaMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id);
     return 'sin-transporte';
   }
   return await marcarError(db, fila.id, 'rechazado') ? 'error' : 'sin-transporte';
