@@ -17,12 +17,19 @@ test('detecta las fichas que todavía no tienen la intro nueva', () => {
   ]);
 });
 
-test('el mensaje recuerda los dos seguimientos y lista las fichas pendientes', () => {
+test('el mensaje recuerda la intro de cada carrera y lista las fichas pendientes', () => {
   const texto = mensajeRecordatorioTeclab([conIntro, sinIntro]);
-  assert.match(texto, /diseño de las fichas/);
-  assert.match(texto, /intro/);
+  assert.match(texto, /Cada carrera nueva de Teclab lleva su intro/);
   assert.match(texto, /Algo Nuevo/);
   assert.doesNotMatch(texto, /Seguros/);
+});
+
+test('el recordatorio ya no repite diseño ni preinscripciones', () => {
+  for (const fichas of [[conIntro, sinIntro], null]) {
+    const texto = mensajeRecordatorioTeclab(fichas);
+    assert.doesNotMatch(texto, /diseño de las fichas/);
+    assert.doesNotMatch(texto, /preinscripciones/);
+  }
 });
 
 test('sin fichas pendientes, el mensaje lo dice', () => {
@@ -31,16 +38,6 @@ test('sin fichas pendientes, el mensaje lo dice', () => {
 
 test('sin lectura de la base, el mensaje avisa que no se pudo revisar', () => {
   assert.match(mensajeRecordatorioTeclab(null), /no se pudo/i);
-});
-
-test('recuerda verificar en producción las preinscripciones de Teclab', () => {
-  for (const fichas of [[conIntro], null]) {
-    const texto = mensajeRecordatorioTeclab(fichas);
-    assert.match(texto, /Verificar en producción las preinscripciones de Teclab/);
-    assert.match(texto, /\/teclab\/inscripcion/);
-    assert.match(texto, /\/inscripcion\/<código>/);
-    assert.match(texto, /Próximamente no muestran precio/);
-  }
 });
 
 test('recuerda la revisión de datos de ambos tests vocacionales', () => {

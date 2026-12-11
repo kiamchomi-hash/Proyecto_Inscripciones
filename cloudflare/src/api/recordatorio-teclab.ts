@@ -15,8 +15,9 @@ export interface EntornoRecordatorio {
   telegram?: (texto: string) => Promise<string>;
 }
 
-const respuesta = (cuerpo: Record<string, unknown>) =>
+const respuesta = (cuerpo: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(cuerpo), {
+    status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 
@@ -42,9 +43,16 @@ export async function manejarRecordatorio(
     console.error('[recordatorio-teclab] No se pudieron leer las carreras', { code: 'sin-base' });
   }
 
-  // Sin puerto de Telegram, el contrato vigente responde «sin configurar» 200.
-  const aviso = entorno.telegram
-    ? await entorno.telegram(mensajeRecordatorioTeclab(fichas))
-    : 'sin configurar';
-  return respuesta({ aviso });
+  // Sin puerto o sin confirmación del envío, el cron tiene que enterarse: un
+  // 200 acá deja el recordatorio perdido sin que nadie lo note.
+  if (!entorno.telegram) {
+    console.error('[recordatorio-teclab] Telegram sin configurar');
+    return respuesta({ aviso: 'sin configurar' }, 502);
+  }
+  const aviso = await entorno.telegram(mensajeRecordatorioTeclab(fichas));
+  if (aviso !== 'enviado') {
+    console.error('[recordatorio-teclab] Telegram no confirmó el envío', { estado: aviso });
+    return respuesta({ aviso }, 502);
+  }
+  return respuesta({ aviso }, 200);
 }

@@ -16,21 +16,20 @@ const NOMBRES: Record<string, string> = { siglo21: 'Siglo 21', teclab: 'Teclab' 
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
-function fechaArgentina(ahora: Date): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Argentina/Buenos_Aires',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(ahora);
-}
-
 const legible = (fecha: string) => fecha.split('-').reverse().join('/');
 
 /**
- * Aviso para Telegram si alguna institución tiene todos sus precios vencidos
- * hace más de `HORAS_VENCIDO_TOLERADAS`, o null si no hace falta avisar.
- * `vigente_hasta` es una fecha (`AAAA-MM-DD`) y el precio vale todo ese día.
+ * Instante en que el precio deja de estar vigente: el día siguiente a
+ * `vigente_hasta` a las 00:00 de Argentina. El país no cambia de huso, así que
+ * el desfase fijo de −03:00 alcanza y evita depender del reloj del proceso.
  */
-export function preciosVencidos(
+const expiracion = (fecha: string) => Date.parse(`${fecha}T00:00:00-03:00`) + 24 * 3_600_000;
+
+/**
+ * Aviso para Telegram si alguna institución tiene todos sus precios vencidos
+ * hace más de `HORAS_VENCIDO_TOLERADAS`: se compara el instante, no el día, así
+ * que el umbral son 24 h exactas y no «entre 24 y 48».
+ */export function preciosVencidos(
   filas: { institucion: string; vigente_hasta: string }[],
   ahora: Date,
 ): string | null {
@@ -42,10 +41,9 @@ export function preciosVencidos(
     if (!previa || fecha > previa) ultima.set(institucion, fecha);
   }
 
-  // Vencido hace más de 24 h: el último día vigente es anterior al de ayer.
-  const ayer = fechaArgentina(new Date(ahora.getTime() - HORAS_VENCIDO_TOLERADAS * 3_600_000));
+  const tolerancia = HORAS_VENCIDO_TOLERADAS * 3_600_000;
   const vencidas = [...ultima]
-    .filter(([, fecha]) => fecha < ayer)
+    .filter(([, fecha]) => ahora.getTime() - expiracion(fecha) > tolerancia)
     .map(([institucion, fecha]) => `${NOMBRES[institucion.toLowerCase()] ?? institucion} (vigentes hasta el ${legible(fecha)})`);
   if (vencidas.length === 0) return null;
 
