@@ -1,0 +1,31 @@
+-- Reconciliación manual de los envíos del newsletter que quedaron en duda.
+--
+-- `newsletter_envios` no se resuelve solo: `en-curso` y `ambiguo` pueden
+-- corresponder a un mail que el proveedor aceptó, y reintentarlo duplicaría el
+-- envío. Este script documenta las dos salidas posibles; elegir una es una
+-- decisión de quien operó.
+--
+-- 1) Se comprobó en el proveedor que el mail salió: marcar como enviado y
+--    actualizar el último envío de la suscripción.
+--
+--   UPDATE newsletter_envios
+--      SET estado = 'enviado', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+--    WHERE suscripcion_id = '<uuid>'
+--      AND estado IN ('en-curso', 'ambiguo');
+--   UPDATE suscripciones_newsletter
+--      SET ultimo_envio_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+--    WHERE id = '<uuid>';
+--
+-- 2) Se comprobó que NO salió: volver a `error`, que el próximo barrido vuelve
+--    a reclamar.
+--
+--   UPDATE newsletter_envios
+--      SET estado = 'error', ultimo_error = 'reconciliado', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+--    WHERE suscripcion_id = '<uuid>'
+--      AND estado IN ('en-curso', 'ambiguo');
+--
+-- Para ver qué hay pendiente:
+--   SELECT suscripcion_id, estado, ultimo_error, updated_at
+--     FROM newsletter_envios
+--    WHERE estado IN ('en-curso', 'ambiguo')
+--    ORDER BY updated_at;
