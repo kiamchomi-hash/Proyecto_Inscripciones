@@ -14,7 +14,7 @@ Tres reglas para no romperlo:
 
 - **Ningún script arma rutas a mano**: el mapa entero está en `herramientas/ventas/rutas.mjs` y todos importan de ahí. Si algo se muda, se toca ese archivo y nada más.
 - **Las tres carpetas están gitignoradas y ancladas con `/`** (`/carreras/`, no `carreras/`). Sin la barra el patrón matchea a cualquier nivel y se comería `app/carreras/` y `components/carreras/`, que sí son código del sitio. Van gitignoradas porque el repo es público y ahí hay precios.
-- **El material comercial vive dentro del proyecto, pero git lo ignora.** Las fuentes de Identidad Argentina están en `carreras/identidad/fuentes/`; `entorno.mjs` no las empaqueta porque contienen precios y material comercial. La historia git vieja quedó archivada en `~/Desktop/historico-repo-ventas.git`.
+- **El material comercial vive fuera del repo.** Las fuentes de Identidad Argentina están en `~/Escritorio/academia-identidad-argentina/fuentes/`, en la carpeta propia de la Academia: no se empaquetan porque contienen precios y material comercial, y `rutas.mjs` las resuelve como `ACADEMIA_IDENTIDAD`. La historia git vieja quedó archivada en `~/Desktop/historico-repo-ventas.git`.
 
 Las fuentes internas que antes estaban en `Teclab_Info/conocimiento-hermes/` quedaron copiadas en `ventas/fuentes/teclab/`. Los planes, PDFs y videos por carrera ya viven en `carreras/teclab/`.
 

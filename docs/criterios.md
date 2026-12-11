@@ -132,6 +132,14 @@ roto al destinatario.
 Las tildes y la `ñ` sí van. Y esto **no** aplica a los archivos del repo, donde el
 guión largo es el estilo de la casa.
 
+### Lo que se copia y pega va en un bloque de código
+
+Todo texto que el usuario vaya a copiar (mensaje de WhatsApp, mail, respuesta a
+un lead) se entrega dentro de un bloque de código, listo para pegar, con el
+formato de destino ya puesto: en WhatsApp, negrita con `*asteriscos simples*`,
+cursiva con `_guiones bajos_`. Nunca como cita de Markdown ni con `**doble
+asterisco**`, que WhatsApp no interpreta.
+
 ### Los mensajes se presentan por la institución
 
 En saludos, presentaciones y respuestas comerciales generales se nombra a
@@ -139,6 +147,10 @@ Universidad Siglo 21, Teclab o Academia Identidad Argentina, según corresponda.
 No se agrega "CAU Villa Lugano" como firma o coletilla rutinaria. El CAU se
 menciona sólo cuando hace falta ubicar la sede o explicar una atención, gestión
 o examen presencial concreto.
+
+El motivo: llegan leads de todo el país, y un mensaje firmado por una sede de
+Villa Lugano le hace creer a quien vive en otra provincia que la carrera no es para su zona.
+Eso vale también para los mensajes masivos y las campañas a leads.
 
 ### Las notas de trabajo no van en la pieza
 
@@ -229,6 +241,14 @@ Excepción pedida por el usuario el 05/12/2026: las tecnicaturas con inscripció
 abierta llevan «Ver precio» (el mismo panel del modal) en el encabezado y al
 final. El 06/12/2026 las carreras relacionadas volvieron, debajo del precio.
 Fuera de eso, la regla sigue.
+
+### El FAQ sale del navbar y no vuelve
+
+Decidido el 10/12/2026. «FAQ» ya no está en la barra (`components/navbar.tsx`):
+es página de soporte, sigue en el pie de todas las páginas y las preguntas
+aparecen dentro de cada ficha. «Clases de Apoyo» sigue en la barra porque es la
+única entrada a esa sección arriba del pliegue. No reproponer sumar páginas de
+soporte a la barra.
 
 ### El celular es obligatorio en el contacto de Siglo 21
 

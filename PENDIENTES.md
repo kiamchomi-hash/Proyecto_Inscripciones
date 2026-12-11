@@ -4,6 +4,14 @@ Reordenada el 30/10/2026 por prioridad, con el orden marcado por el usuario punt
 
 Marcar una tarea terminada sólo con evidencia y mover su detalle al historial; las revisiones repetibles van en rutinas.
 
+## Prioridad del usuario (10/12/2026)
+
+El orden que manda sobre todo lo demás, fijado por el usuario:
+
+1. **Generar ventas de Teclab.**
+2. **Generar clases de apoyo de Computación** para el Centro Educativo Villa Lugano.
+3. **Generar ventas en Academia Identidad Argentina** (se trabaja en otra carpeta, no en este repo).
+
 ## Cola de trabajo
 
 La prioridad de esta lista ordena el backlog; la cola ordena qué se propone hacer ahora. Se avanza de a un pendiente: si el usuario dice que no por ahora, no se marca como resuelto ni se cambia su prioridad; se lo baja al final de la cola activa y se propone el siguiente. Si no hay una cola activa explícita, se arma siguiendo el orden de prioridad de esta lista. Al retomar una tarea aplazada, vuelve a su lugar según la prioridad original.
@@ -18,6 +26,8 @@ La prioridad de esta lista ordena el backlog; la cola ordena qué se propone hac
 
 Sin pendientes de alta.
 ## Media
+
+- **Carrousel de Instagram para llevar interesados a la lista de carreras de Teclab** (08/12/2026): 3 o 4 imágenes simples que conviertan a quien ya mostró interés en la lista de carreras. El enlace lleva a **WhatsApp**. La serie es: la primera con el título (recibirse en 2 años) y las otras tres repartiendo las carreras en fracciones, una por imagen. Falta definir el reparto de carreras por placa y el destino exacto del enlace de WhatsApp. Relacionado con las [campañas de Instagram](docs/plans/2026-11-23-campanas-instagram-inscripciones.md) y con el pendiente de automatizar la publicación.
 
 - **Terminar el reel de Programación de Teclab: falta la locución** (02/12/2026). El video está armado y aprobado en lo visual y en la música (`contenidos/teclab/remotion/teclab-carreras/src/reel-programacion/`, composición `ReelProgramacion`; ojeada en `contenidos/teclab/en-curso/2026-11-30-reel-programacion/ojeada-reel-programacion.mp4`). La voz es Kadrath y la toma 1 quedó elegida, salvo «Ese alguien puede ser vos», que hay que regenerar calmo, al ritmo de lo anterior y con pausas («esa persona… podés ser… vos»); el último intento falló en ElevenLabs. Después: cortar por frase, montar con la música bajando debajo de la voz, reajustar duraciones y render final. Queda pendiente elegir el ambiente de código del fondo (A, B o C). Se cambió de cuenta de ElevenLabs: comprobar la conexión y los créditos antes de generar. Guion, decisiones y descartes en el `proceso.md` de esa carpeta.
 
@@ -63,6 +73,8 @@ Sin pendientes de alta.
 
 38. **Revisar el flujo de inscripción de Identidad Argentina** de punta a punta (35c).
 
+- **Crear agentes nuevos para tareas que todavía no tienen uno** (08/12/2026): ahora que el usuario ya sabe usar OpenCode, armar perfiles para lo que hoy no está cubierto. **No repetir los que ya existen**: los vigentes están en `~/.config/opencode/agents/` y el reparto con sus permisos, techos y modelos en la tabla de [AGENTS.md](AGENTS.md). Antes de crear uno, comprobar que no esté cubierto por un perfil ni por una skill. Falta relevar qué tareas quedan sin perfil y definir para cada una el alcance, las instrucciones, los permisos, el techo de pasos y el modelo.
+
 ## Baja
 
 39. **Limpiar la estética «vibecodeada» del sitio** (6, 30/10/2026): hay muchas cosas que se ven claramente hechas por IA. Arreglo inmediato cuando se retome: bordes a la izquierda de las tarjetas, glassmorfismo y frases orientativas dentro de la propia página.
@@ -90,6 +102,12 @@ Sin pendientes de alta.
 - **Cargar las otras carreras del bloque 4 cuando Teclab las publique** (1.5 y 40; bajada de Altísima a Baja el 20/11/2026 y movida a la última posición de Baja el 20/11/2026): Diseño y Desarrollo de IA y Comunicación Digital. Al 31/10/2026 no estaban publicadas; usar el material de la presentación (`Descargas/Nuevas carreras Teclab Bloque 4 -.pptx`, 65 diapositivas). Gestión de IA y Transformación Digital se publicó el 16/11/2026 y cotizó el 18/11/2026. Absorbe «Empezar a revisar nuevas carreras de Teclab» (39). Sigue al final de la cola activa, a la espera de que Teclab las publique.
 
 - **Migrar las carreras de Teclab a un dominio propio** (pendiente 10; bajada al fondo el 28/11/2026 a pedido del usuario, que no tiene apuro). El plan está en [`docs/plans/2026-11-20-migracion-teclab-dominio-propio.md`](docs/plans/2026-11-20-migracion-teclab-dominio-propio.md). Se hace de a una carrera por deploy, con 301 desde `siglo21sur.com`, canónicas y sitemap por host, sin tocar Siglo 21 ni las páginas `/teclab`, `/teclab/inscripcion` y `/teclab/test-vocacional`. El plan asume `teclab-lugano.com`: hay que confirmar el nombre antes de empezar. La Tarea 5 (compra del dominio, zona en Cloudflare, token y Turnstile) requiere autorización explícita y pasos del usuario. No se retoma hasta que el usuario lo pida.
+
+## Ideas propias (fuera del sitio)
+
+No son tareas del CAU ni de Teclab o Siglo 21. Quedan acá porque es en este proyecto donde el usuario pregunta por pendientes.
+
+- **Canal de videos con automatización de video** (10/12/2026): armar un canal propio y publicar en serie videos generados con automatización, reutilizando lo que ya está armado (Remotion, locución, música y render vertical). Falta definir plataforma, tema, frecuencia y qué partes del proceso se automatizan.
 
 ## Ratos muertos
 
@@ -127,6 +145,10 @@ Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 - **Mirar las fichas de `siglo21online.com.ar` para sumar ideas a las páginas de carreras** (6.3; descartada el 22/11/2026 a pedido del usuario): se retira sin incorporar ideas de ese sitio a las fichas. No confundir con la revisión de las fichas de Teclab contra `siglo21online.com.ar/teclab` (pendiente 11), cerrada el 21/11/2026 con el diferimiento del CSS del formulario.
 
 ## Cerradas el 03/12/2026
+
+- **Skill de identidad visual basada en Google Design** (53): cerrada con evidencia el 03/12/2026. Vive en `.claude/skills/google-design-ia/SKILL.md`, con su enlace en `.agents/skills/google-design-ia`. Es de alcance cerrado a propósito: la descripción sólo la habilita si el pedido nombra el artículo, «estilo Google IA», «lenguaje de energía», «capas translúcidas» o «gradientes que responden»; no se invoca para diseño general ni para las marcas de las casas. Resume el artículo en dos modos —utilitario, con la energía sólo cuando ayuda, y conversacional, con simplicidad radical y grises—, los recursos concretos (capas translúcidas, color luminoso, gradientes que responden, hue-shift, íconos en movimiento, tipografía) y un checklist con pisos de accesibilidad. `npm run skills` pasa.
+
+- **Probar Forma, el motor 3D en Rust** (52): cerrada con evidencia el 03/12/2026. Se instaló el binario estático `forma 0.4.4` (Linux x86_64 musl, ~1 MB, GPL-3.0) en `~/.local/bin/forma`. Prueba de punta a punta: se modeló un pisapapeles del CAU de 90 mm —disco verde con aro teal, «CAU» y «VILLA LUGANO» en relieve— en `~/Escritorio/forma-cau/`, con su `.forma`, el GLB y dos renders de 1024 px (cuatro vistas e isométrica), evaluado en ~30–50 ms. Copia en `notas-locales/forma-cau/` (fuera del repo). El lenguaje es declarativo (`box | bevel | shell | cut`) y trae MCP y WASM; la GPL-3.0 queda como límite si alguna vez se integra a algo que se distribuya. Después se armó una pieza más ambiciosa: un **planetario de 15 piezas** —sol de 12 dientes, tres planetas de 15 y corona interna de 42, módulo 2, sobre una base de 124 mm— con carrier en Y, pernos, tapa y la marca CAU; evalúa en ~155 ms, renderiza en ~195 ms y el GLB pesa 496 KB. Archivos `planetario.forma`, `planetario.glb`, `planetario-iso.png` y `planetario-quad.png` en `~/Escritorio/forma-cau/` y en `notas-locales/forma-cau/`. Falta elegir un uso real —piezas 3D del sitio, renders de producto o escenas para video—, pero la prueba quedó hecha.
 
 - **Identidad Argentina: formulario y carpeta propia** (14): cerrada por decisión del usuario el 03/12/2026. La Academia sigue viva en `topykly.com` con el Worker `cau-identidad-20261126`, que no se volvió a publicar ni se tocó. Todo lo de Identidad salió de este repo: la casa del catálogo y del formulario, el modal propio, el isotipo, los estilos, las imágenes de fichas, el segundo sitio del paquete (`sitios.ts`, `PaginaIdentidad.tsx`, `wrangler-identidad.json`, `publicar-identidad.mjs`), los SQL, los documentos y las pruebas. La fuente queda en la rama `archivo/identidad-2026-12-03` de GitHub. Del lado del CAU se conservan sólo dos cosas, con motivo: las fichas responden **301 a topykly** y el smoke lo vigila, y la casa `identidad` sigue en `cloudflare/src/operativa` porque los formularios de topykly comparten la cola y sus avisos por Telegram los manda el Worker del CAU. **Cambió sólo el código: D1 no se tocó**, así que la Academia sigue leyendo sus carreras y guardando leads. Queda del lado del sitio de la Academia actualizar la nota `/novedades/articulo/identidad-argentina-diplomaturas`, que sigue publicada y enlazando a una categoría que el CAU ya no muestra.
 

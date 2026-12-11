@@ -36,7 +36,7 @@ Todavía no hay una frecuencia mensual confirmada para estas tareas. Cuando se d
 
 - [ ] **Revisar el diseño de las fichas de Teclab (`/carreras/<slug>`).** Ya aplican el sistema de `piezas_teclab`: paleta, Poppins, hero, bloques de datos en color, plan, formularios, navbar, pie, scroll y flecha. Las mejoras no están definidas; preguntar antes de tocar nada. `/teclab`, `/teclab/inscripcion`, `/carreras/<slug>/inscripcion` e `/inscripcion/<codigo>` ya están hechas (commit `d73a904`). [Detalle](../odd/tasks/rediseno-paginas-teclab.md). Última revisión: 09/10/2026.
 
-El recordatorio `/api/recordatorio-teclab` avisa por Telegram los lunes a las 9:00 sobre diseño e intros de fichas vigentes que aún no tienen intro nueva; no recuerda el piloto de RSP.
+El recordatorio `/api/recordatorio-teclab` avisa por Telegram los lunes a las 9:00 sobre la intro de cada carrera nueva y la revisión de los tests vocacionales; no recuerda el diseño de las fichas, las preinscripciones ni el piloto de RSP.
 
 ## Seguimiento permanente de indexación y rendimiento
 

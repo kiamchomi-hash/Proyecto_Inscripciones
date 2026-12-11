@@ -287,6 +287,36 @@ mueve de franja y los medios de pago que el portal no lista. La placa manda como
 fuente comercial, pero el portal es el que cobra: una diferencia se revisa antes
 de publicar.
 
+## Videos pendientes
+
+`herramientas/videos-pendientes.mjs` (doble clic: `videos-pendientes.sh`) arma una
+página con todos los videos que hay en `contenidos/<casa>/en-curso/` —lo que
+todavía no se aprobó—, del más nuevo al más viejo, y la abre en el navegador;
+cada video se reproduce ahí mismo. No escribe en el repo: la página va a la
+carpeta temporal del sistema. No acepta banderas. Se usa para revisar las
+ojeadas de Remotion sin buscar cada archivo; el acceso del escritorio llama a
+este mismo script.
+
+## App del material de Teclab
+
+`herramientas/app-teclab` es una app de escritorio en Rust (binario de ~1 MB; la ventana es el
+navegador instalado en modo aplicación, porque WebKitGTK no pinta la página en esta máquina) que muestra **todo** el material de `contenidos/teclab`: los 2.055
+videos, imágenes, audios y PDF de `aprobados/`, `en-curso/`, `oficial/` y `remotion/`, con
+buscador, pestañas por tipo y filtro por carpeta. Reemplaza la página HTML suelta que se usaba
+para mirar los reels.
+
+- Se abre con `6 - Material de Teclab (app).sh` (o `app-teclab/abrir.sh`), que compila la primera
+  vez y cuando cambia el código.
+- **Tacho en cada tarjeta** → mueve el archivo a `contenidos/.papelera/<sello>/` conservando su
+  ruta y lo anota en `papelera.jsonl`; la pestaña Papelera lo restaura. No borra nada de forma
+  definitiva.
+- **Sincronizar dashboard** → baja el Dashboard Comercial de Agentes de Teclab (HTML público) y
+  actualiza `carreras/teclab/dashboard-comercial.json` con `sincronizar-dashboard.mjs`; la app
+  muestra el resumen (bloques actualizados y cantidad de carreras).
+- Servidor local sólo en `127.0.0.1`, puerto al azar, con soporte de rangos para que los videos
+  busquen. `--servidor` lo corre sin ventana e imprime la URL.
+- Detalle y decisiones: `herramientas/app-teclab/LEER.md`.
+
 ## Modelos de Tear: carreras y estados imposibles en el Worker
 
 Desde el 10/12/2026, `@anomaly/tear` (devDependency de `cloudflare/`, fijado en 0.3.0) ejecuta modelos contra el código real del Worker sobre una D1 en memoria (`cloudflare/tests/tear/d1-sqlite.ts`, `bun:sqlite` con todas las migraciones). Cada modelo ofrece acciones, las superpone de a dos y comprueba invariantes después de cada paso; si una falla, la reduce a los pasos mínimos y da un token `tpbt1_…` que la reproduce exacta. No toca producción ni llama a servicios externos.
