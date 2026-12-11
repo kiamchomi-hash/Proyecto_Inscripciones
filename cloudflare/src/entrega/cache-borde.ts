@@ -49,8 +49,12 @@ export function normalizarParaCache(
 ): EntregaCache {
   const metodo = request.method === 'GET' || request.method === 'HEAD';
   const tipo = respuesta.headers.get('Content-Type') ?? '';
+  // Un HTML con `noindex` puede ser privado (página de baja, inscripción): no
+  // se guarda en el borde como si fuera público.
+  const robots = respuesta.headers.get('X-Robots-Tag') ?? '';
   const publica = metodo && respuesta.status === 200 && tipo.includes('text/html')
     && HTML_PUBLICO.test(url.pathname)
+    && !/noindex/i.test(robots)
     && respuesta.headers.get('Cache-Control') === 'no-store';
   if (!publica) return { respuesta, publica: false };
 

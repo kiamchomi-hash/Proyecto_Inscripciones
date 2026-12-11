@@ -241,7 +241,8 @@ test('crons compilados: secreto correcto, SMTP/Telegram ausente y revalidación'
   const recordatorio = await server.fetch('/api/recordatorio-teclab', {
     headers: { authorization: 'Bearer cron-sintetico' },
   });
-  assert.equal(recordatorio.status, 200);
+  // Sin canal el cron no puede dar por enviado el recordatorio.
+  assert.equal(recordatorio.status, 502);
   assert.deepEqual(await recordatorio.json(), { aviso: 'sin configurar' });
 
   const revalidar = await server.fetch('/api/revalidar', {

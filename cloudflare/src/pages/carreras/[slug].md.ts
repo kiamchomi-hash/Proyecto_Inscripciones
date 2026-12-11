@@ -26,6 +26,11 @@ export const GET: APIRoute = async ({ params }) => {
   }
 
   const ruta = `/carreras/${carreraToSlug(carrera)}`;
+  // Igual que el HTML: una variante del slug (mayúsculas, guiones bajos) va a
+  // la canónica, para no dejar una copia indexable en otra URL.
+  if (slug !== carreraToSlug(carrera)) {
+    return new Response(null, { status: 308, headers: { Location: `${ruta}.md` } });
+  }
   if (esNivelRetirado(carrera.nivel)) {
     return new Response(null, {
       status: 301,

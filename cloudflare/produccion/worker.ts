@@ -77,7 +77,29 @@ export default {
       if (copia) return servirDesdeCopia(copia);
     }
 
-    const renderizada = await aplicacion.fetch(request, env, ctx);
+    let renderizada: Response;
+    try {
+      renderizada = await aplicacion.fetch(request, env, ctx);
+    } catch (error) {
+      // Sin esto, una falla del render devuelve el 500 pelado del runtime, sin
+      // página ni cabeceras de no-store/noindex.
+      console.error('[worker] falló el render', { code: error instanceof Error ? error.name : 'desconocido' });
+      return new Response(
+        '<!doctype html><html lang="es"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        + '<meta name="robots" content="noindex"><title>Error | Siglo 21</title></head>'
+        + '<body style="font-family:system-ui;padding:2rem"><h1>No pudimos cargar la página</h1>'
+        + '<p>Probá de nuevo en un momento o escribinos por WhatsApp.</p></body></html>',
+        {
+          status: 500,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        },
+      );
+    }
     const versionada = version ? versionarRespuestaHtml(renderizada, version, request.url) : renderizada;
     const { respuesta, publica } = normalizarParaCache(versionada, request, url);
 

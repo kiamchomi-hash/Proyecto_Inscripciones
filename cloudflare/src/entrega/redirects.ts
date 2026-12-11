@@ -68,8 +68,17 @@ export function buscarRedireccion(ruta: string): Redireccion | null {
 
   const ficha = FICHA.exec(normalizada);
   if (ficha) {
-    const renombre = redirectCarrera(ficha[1]);
-    if (renombre) return { origen: normalizada, destino: renombre.destino, estado: renombre.status };
+    // El endpoint `/carreras/<slug>.md` llega acá como un solo segmento: el
+    // renombre se busca sin la extensión y se la vuelve a poner al destino.
+    const conMarkdown = ficha[1].endsWith('.md');
+    const slug = conMarkdown ? ficha[1].slice(0, -3) : ficha[1];
+    const renombre = redirectCarrera(slug);
+    if (renombre) {
+      const destino = conMarkdown && renombre.destino.startsWith('/')
+        ? `${renombre.destino}.md`
+        : renombre.destino;
+      return { origen: normalizada, destino, estado: renombre.status };
+    }
   }
 
   // La inscripción de una ficha renombrada o dada de baja va a la ficha vigente
