@@ -383,3 +383,20 @@ Recuperación real parent21/10:49863230847 pasó de Nuevo/logs0 a En Gestión/lo
 - Las filas «Revisión requerida» de negocios ya reconciliados se refrescan a «Ya trabajado» tras un ciclo con escritura.
 - Tres negocios con intención huérfana (68548238160, 68545343847, 68560205077) se reconciliaron con lectura previa y escritura supervisada: uno solo `asesoro` y un `seguimiento` 26/11/2026 08:00 en cada uno, sin duplicados. No se envió WhatsApp.
 - Estado final verificado: automatización activa, sesión activa, `diagnostico: null`, «Sin negocios pendientes», cinco negocios con nota y seguimiento comprobados y uno señalado por teléfono. 186/186 pruebas privadas en verde y sintaxis correcta.
+
+### T42 — 01/12/2026: móvil, botón Copiar y Activity automático
+
+- La lectura del detalle de Activity moría en el paso del teléfono: HubSpot pasó a renderizar la etiqueta «Número de móvil» y el valor en bloques distintos, con un salto de línea antes de los dos puntos. La regex `/Número de móvil:/i` no coincidía, el `waitForFunction` agotaba 45 s y cada ficha quedaba «Contacto sin comprobar», sin criterio, vencimiento ni enlace de WhatsApp. Se cambió a `/n[uú]mero de m[oó]vil\s*:/i` en `telefonoActivityDom` y `correoContactoActivityDom`, con un test para el formato en líneas separadas.
+- Activity pasó de 15 a 39 pendientes. Los 18 tickets «Nuevo» del pipeline New Activity Manager quedaron con contacto, móvil, vencimiento, criterio y enlace.
+- Botón «Copiar» junto a «Modificar demás con el mismo texto»: pasa al portapapeles el texto que muestra la fila, con respaldo por selección. No guarda, no replica y no toca HubSpot.
+- Automático de Activity habilitado con autorización del usuario, siguiendo el procedimiento escrito: prueba real en 51920106098 (Noelia Daniela Ledesma) con `/api/activity-aplicar`, correo «Contacto» y estado «En Gestión»; `/api/activity-verificar` confirmó fase `verificada`; `/api/activity-habilitar` con `habilitada:true`; servicio reiniciado. Comprobado en el CRM: el ticket muestra «Estado del ticket: En gestión» y el correo registrado.
+- Quedan cuatro operaciones bloqueadas por `error_no_clasificado` (ANA LAURA JAURENA CUELLAR, Paula Alejandra Lentini, Analia Barsola, Julieta Portal): necesitan reconciliación manual y no se reintentan solas.
+
+### T43 — Ocultar, Borrar y Abrir en HubSpot por fila (02/12/2026)
+
+- [x] Columna «Acciones» en Tickets, Seguimientos y Activity con tres botones: «Abrir en HubSpot», «Ocultar» y «Borrar».
+- [x] «Ocultar» guarda `ocultos.negocios[id]` u `ocultos.activity[id]` y manda la fila al desplegable «Ocultos (n)» del fondo de su pestaña; ahí el botón pasa a «Mostrar». El desplegable queda abierto entre sondeos.
+- [x] «Borrar» pide confirmación y guarda `borrados.*[id]`: la fila no se muestra más aunque el rastreo la vuelva a leer. Es sólo del panel, por decisión del usuario: no borra nada en HubSpot ni los datos locales (checks, motivo, operaciones).
+- [x] Ocultos y borrados no cuentan en los contadores rojos. La poda de Activity limpia los ocultos cuando la fila sale de la ventana de 168 h; los borrados se conservan para que un ticket releído no reaparezca (hallazgo de la revisión final).
+- [x] «Abrir en HubSpot» del negocio: `POST /api/negocio-hubspot` arma `/contacts/44080364/record/0-3/<id>` sólo desde el ID y lo abre en el perfil siglo21, igual que el ticket de Activity (T36). En Activity el botón reutiliza `/api/activity-hubspot`.
+- Verificación: 197/197 pruebas HubSpot PASS (tres nuevas: endpoint con rollback, destino 0-3 exacto y poda). Servicio reiniciado en reposo; en la app real se ocultó y se volvió a mostrar una fila de Tickets sin dejar estado. La apertura real del negocio en Brave no se probó.
