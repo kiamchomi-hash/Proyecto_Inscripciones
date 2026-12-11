@@ -27,6 +27,14 @@ const ENLACES_SKILLS_PUBLICOS = Object.freeze({
   '.agents/skills/modern-web-guidance': '../../.claude/skills/modern-web-guidance',
   '.agents/skills/modelos-tear': '../../.claude/skills/modelos-tear',
   '.agents/skills/security-audit': '../../.claude/skills/security-audit',
+  '.agents/skills/video-texto': '../../.claude/skills/video-texto',
+  '.agents/skills/video-movimiento': '../../.claude/skills/video-movimiento',
+  '.agents/skills/video-objetos': '../../.claude/skills/video-objetos',
+  '.agents/skills/video-entrega': '../../.claude/skills/video-entrega',
+  '.agents/skills/publicar-reel': '../../.claude/skills/publicar-reel',
+  '.agents/skills/google-design-ia': '../../.claude/skills/google-design-ia',
+  '.agents/skills/locucion': '../../.claude/skills/locucion',
+  '.agents/skills/pista-musical': '../../.claude/skills/pista-musical',
 });
 
 /**
