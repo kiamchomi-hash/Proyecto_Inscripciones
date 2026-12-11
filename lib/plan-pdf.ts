@@ -42,6 +42,8 @@ export async function descargarPlanPDF(anios: AnioPlan[], carreraNombre: string)
   y += 10;
 
   const renderYear = (anio: AnioPlan) => {
+    // El rótulo del año no puede quedar solo al pie de la página anterior.
+    checkPage(20);
     doc.setFillColor(232, 245, 243);
     doc.rect(marginL, y - 4, contentW, 8, 'F');
     doc.setFillColor(0, 199, 177);
@@ -49,7 +51,7 @@ export async function descargarPlanPDF(anios: AnioPlan[], carreraNombre: string)
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(1, 55, 41);
-    doc.text(anio.anio.toUpperCase(), marginL + 4, y + 1);
+    doc.text(anio.anio.toUpperCase(), marginL + 4, y + 1, { maxWidth: contentW - 8 });
     y += 10;
 
     for (const cuatri of anio.cuatrimestres) {

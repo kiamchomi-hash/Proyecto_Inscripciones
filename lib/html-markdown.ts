@@ -27,13 +27,15 @@ const ENTIDADES: Record<string, string> = {
 
 function desentidades(texto: string): string {
   return texto.replace(/&(#x?[0-9a-fA-F]+|\w+);/g, (original, codigo: string) => {
+    // `fromCodePoint` tira RangeError fuera de 0..0x10FFFF: un texto importado
+    // con una entidad rota no puede tumbar la página.
+    const valida = (numero: number) =>
+      Number.isFinite(numero) && numero >= 0 && numero <= 0x10ffff ? String.fromCodePoint(numero) : original;
     if (codigo.startsWith('#x') || codigo.startsWith('#X')) {
-      const numero = Number.parseInt(codigo.slice(2), 16);
-      return Number.isFinite(numero) ? String.fromCodePoint(numero) : original;
+      return valida(Number.parseInt(codigo.slice(2), 16));
     }
     if (codigo.startsWith('#')) {
-      const numero = Number.parseInt(codigo.slice(1), 10);
-      return Number.isFinite(numero) ? String.fromCodePoint(numero) : original;
+      return valida(Number.parseInt(codigo.slice(1), 10));
     }
     return ENTIDADES[codigo] ?? original;
   });
@@ -44,13 +46,41 @@ function atributo(etiqueta: string, nombre: string): string {
   return regex.exec(etiqueta)?.[1] ?? '';
 }
 
-/** Una fila de tabla: las celdas en una línea con pipes, como las de GFM. */
-function filaAMarkdown(fila: string): string {
-  const celdas = [...fila.matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+/** Las celdas de una fila, sin etiquetas y con los espacios colapsados. */
+function celdasDe(fila: string): string[] {
+  return [...fila.matchAll(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map(([, , interior]) => interior.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
-  return celdas.length ? `| ${celdas.join(' | ')} |` : '';
 }
 
+/**
+ * Convierte <ul>/<ol> de adentro hacia afuera. Un <ul> anidado se resuelve
+ * primero; al volver, el ítem padre ya tiene el texto del hijo y se le agrega
+ * la sangría de dos espacios.
+ */
+function convertirListas(texto: string): string {
+  // Sólo listas que no contengan otra: las internas se van resolviendo antes.
+  const LISTA = /<(ul|ol)\b[^>]*>((?:(?!<(?:ul|ol)\b)[\s\S])*?)<\/\1>/gi;
+  let anterior;
+  do {
+    anterior = texto;
+    texto = texto.replace(LISTA, (_, tipo: string, interior: string) => {
+      let numero = 0;
+      const marca = () => (tipo.toLowerCase() === 'ol' ? `${++numero}.` : '-');
+      const items = [...interior.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
+        .map(([, contenido]) => contenido.trim())
+        .filter(contenido => contenido !== '');
+      if (!items.length) return '';
+      const lineas = items.map(contenido => {
+        const [primera, ...resto] = contenido.split('\n');
+        return [`${marca()} ${primera.replace(/\s+/g, ' ').trim()}`,
+          ...resto.map(linea => (linea.trim() ? `  ${linea.trimEnd()}` : ''))]
+          .filter((linea, i) => i === 0 || linea !== '').join('\n');
+      });
+      return `\n\n${lineas.join('\n')}\n\n`;
+    });
+  } while (texto !== anterior);
+  return texto;
+}
 export function htmlAMarkdown(html: string): string {
   let texto = html;
 
@@ -60,12 +90,17 @@ export function htmlAMarkdown(html: string): string {
   // Tablas: la primera fila es la cabecera y las siguientes son datos.
   texto = texto.replace(/<table\b[^>]*>([\s\S]*?)<\/table>/gi, (_, interior: string) => {
     const filas = [...interior.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
-      .map(([, fila]) => filaAMarkdown(fila))
-      .filter(Boolean);
+      .map(([, fila]) => celdasDe(fila))
+      .filter(celdas => celdas.length > 0);
     if (!filas.length) return '';
+    // GFM exige las mismas celdas en todas las filas: un `colspan` en la
+    // cabecera no puede dejar la tabla rota.
+    const columnas = Math.max(...filas.map(celdas => celdas.length));
+    const linea = (celdas: string[]) =>
+      `| ${[...celdas, ...Array(columnas - celdas.length).fill('')].join(' | ')} |`;
     const [cabecera, ...datos] = filas;
-    const separador = `| ${cabecera.slice(2, -2).split(' | ').map(() => '---').join(' | ')} |`;
-    return `\n\n${[cabecera, separador, ...datos].join('\n')}\n\n`;
+    const separador = `| ${Array(columnas).fill('---').join(' | ')} |`;
+    return `\n\n${[linea(cabecera), separador, ...datos.map(linea)].join('\n')}\n\n`;
   });
 
   // Imágenes: en su propia línea, con su texto alternativo.
@@ -94,11 +129,9 @@ export function htmlAMarkdown(html: string): string {
       `\n\n${marca} $1\n\n`);
   }
 
-  // Listas: cada ítem en su línea.
-  texto = texto.replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1');
-  // Al cerrarse la lista va una línea en blanco: si no, el markdown sigue
-  // contando lo que viene como parte del último ítem.
-  texto = texto.replace(/<\/(ul|ol)>/gi, '\n\n');
+  // Listas: de la más interna a la más externa, para no cortar un <li> en el
+  // cierre del hijo. Las ordenadas numeran y la lista anidada queda sangrada.
+  texto = convertirListas(texto);
 
   // Párrafos, bloques, saltos de línea y citas.
   texto = texto.replace(/<\/p>/gi, '\n\n');
@@ -115,6 +148,8 @@ export function htmlAMarkdown(html: string): string {
   // Limpieza de espacios: una línea por idea, sin líneas en blanco de más.
   texto = texto.replace(/[ \t]+\n/g, '\n');
   texto = texto.replace(/\n{3,}/g, '\n\n');
-  texto = texto.replace(/^[ \t]+/gm, '');
+  // Se recorta la sangría suelta, salvo la de una lista anidada: ahí marca la
+  // jerarquía y quitarla deja los ítems al mismo nivel.
+  texto = texto.replace(/^[ \t]+(?![ \t]*(?:[-*+]|\d+\.)\s)/gm, '');
   return texto.trim();
 }

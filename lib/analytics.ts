@@ -36,7 +36,9 @@ export function destinoDesdeCalendario(
   href: string,
   origen: string,
 ): 'oferta' | 'teclab' | 'carrera' | 'preinscripcion' | 'contacto' | null {
-  if (paginaActual !== '/calendario-academico') return null;
+  // Astro sirve la ruta con y sin barra final: las dos son el calendario.
+  const rutaActual = paginaActual.replace(/\/+$/, '') || '/';
+  if (rutaActual !== '/calendario-academico') return null;
   const destino = new URL(href, origen);
   if (destino.origin !== new URL(origen).origin) return null;
   const ruta = destino.pathname;

@@ -7,6 +7,8 @@ import { numeroLegible, trazoQr } from '../lib/whatsapp-qr.ts';
 test('el número del QR se lee como un teléfono argentino', () => {
   assert.equal(numeroLegible('5491132973801'), '+54 9 11 3297-3801');
   assert.equal(numeroLegible('12025550123'), '+12025550123');
+  // La otra forma de la casa, con el + adelante, no puede quedar con dos comienzos.
+  assert.equal(numeroLegible('+5491132973801'), '+54 9 11 3297-3801');
 });
 
 test('el trazo dibuja un cuadrado por módulo oscuro y nada más', () => {

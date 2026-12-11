@@ -13,7 +13,11 @@ export interface PaginaFija {
   descripcion: string;
 }
 
-export const PAGINAS: Record<string, PaginaFija> = {
+/** Las claves que existen de verdad: con `Record<string, …>` una clave inexistente
+ * compilaba y explotaba en tiempo de ejecución. */
+export type ClavePagina = 'faq' | 'contacto' | 'home' | 'teclab' | 'clases' | 'vocacional' | 'novedades';
+
+export const PAGINAS: Record<ClavePagina, PaginaFija> = {
   faq: {
     titulo: 'Preguntas Frecuentes | Siglo 21',
     descripcion: 'Resolvé tus dudas sobre cursada, exámenes y aranceles en CAU Villa Lugano. '

@@ -410,3 +410,17 @@ test('las páginas fijas tienen su versión markdown', async t => {
       `<${markdown}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"`, ruta);
   }
 });
+
+test('listas ordenadas, anidadas y tablas con colspan', () => {
+  assert.equal(htmlAMarkdown('<ol><li>Uno</li><li>Dos</li></ol>'), '1. Uno\n2. Dos');
+  assert.equal(htmlAMarkdown('<ul><li>Padre<ul><li>Hijo<ul><li>Nieto</li></ul></li></ul></li></ul>'),
+    '- Padre\n  - Hijo\n    - Nieto');
+  const tabla = htmlAMarkdown('<table><tr><th colspan="2">Titulo</th></tr><tr><td>a</td><td>b</td></tr></table>');
+  assert.match(tabla, /\| Titulo \| {1,2}\|/);
+  assert.match(tabla, /\| --- \| --- \|/);
+});
+
+test('una entidad numérica fuera de rango no rompe la conversión', () => {
+  assert.equal(htmlAMarkdown('<p>Hola&#x110000;mundo</p>'), 'Hola&#x110000;mundo');
+  assert.equal(htmlAMarkdown('<p>Hola&#99999999999;mundo</p>'), 'Hola&#99999999999;mundo');
+});

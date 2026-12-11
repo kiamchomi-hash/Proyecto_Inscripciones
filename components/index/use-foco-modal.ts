@@ -31,14 +31,23 @@ export function useFocoModal({ onClose, initiallyVisible = false }: Opciones) {
     typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null),
   );
 
+  const cuadro = useRef<number | null>(null);
+  const cierre = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    requestAnimationFrame(() => setVisible(true));
+    cuadro.current = requestAnimationFrame(() => setVisible(true));
     closeBtnRef.current?.focus();
+    return () => {
+      if (cuadro.current !== null) cancelAnimationFrame(cuadro.current);
+      if (cierre.current !== null) clearTimeout(cierre.current);
+    };
   }, []);
 
   const cerrar = useCallback(() => {
     setClosing(true);
-    setTimeout(onClose, DURACION_CIERRE);
+    // Un segundo clic no puede dejar dos temporizadores ni cerrar dos veces.
+    if (cierre.current !== null) clearTimeout(cierre.current);
+    cierre.current = setTimeout(onClose, DURACION_CIERRE);
   }, [onClose]);
 
   useEffect(

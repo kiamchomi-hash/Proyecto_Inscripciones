@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useMemo, type ReactNode } from 'react';
+import { useState, useRef, useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import TurnstileWidget from '@/components/turnstile-widget';
 import { trackDiaClase, trackHorarioClase, trackSolicitudClase } from '@/lib/analytics';
 import type { MateriaDB } from '@/components/clases-apoyo/tipos';
@@ -69,6 +69,12 @@ function MonthlyCalendar({ selectedDays, onToggleDay, locked, diasBloqueados, ma
 
   const canGoPrev = viewYear > now.getFullYear() || (viewYear === now.getFullYear() && viewMonth > now.getMonth());
 
+  // El Worker renderiza en UTC y el navegador en hora argentina: entre las 21 y
+  // las 24 el día difiere y React reporta error de hidratación. Hasta montar se
+  // dibuja un marcador del mismo alto, y recién ahí se pinta con la fecha local.
+  const [montado, setMontado] = useState(false);
+  useEffect(() => setMontado(true), []);
+
   const goNext = () => {
     if (viewMonth === 11) { setViewYear(y => y + 1); setViewMonth(0); }
     else setViewMonth(m => m + 1);
@@ -78,6 +84,10 @@ function MonthlyCalendar({ selectedDays, onToggleDay, locked, diasBloqueados, ma
     if (viewMonth === 0) { setViewYear(y => y - 1); setViewMonth(11); }
     else setViewMonth(m => m - 1);
   };
+
+  if (!montado) {
+    return <div className="flex flex-col items-center h-full min-h-0 w-full" style={{ minHeight: '18rem' }} aria-hidden="true" />;
+  }
 
   return (
     <div className="flex flex-col items-center h-full min-h-0 w-full p-[8px_15px] overflow-hidden">

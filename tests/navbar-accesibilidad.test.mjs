@@ -20,7 +20,7 @@ const { default: Navbar } = cargarTypescript('components/navbar.tsx', {
 
 test('navbar identifica la página exacta y la sección de rutas internas', () => {
   for (const [actual, href, estado] of [
-    ['/faq', '/faq', 'page'],
+    ['/novedades/1', '/novedades/1', 'page'],
     ['/teclab', '/teclab', 'page'],
     ['/teclab/test-vocacional', '/teclab', 'location'],
     ['/carreras/abogacia', '/', 'location'],

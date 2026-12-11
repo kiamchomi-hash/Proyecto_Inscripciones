@@ -23,6 +23,8 @@ export function trazoQr(matriz: Matriz): string {
 
 /** `5491132973801` -> `+54 9 11 3297-3801`. Otro formato queda con el `+` y nada más. */
 export function numeroLegible(numero: string): string {
-  const m = numero.match(/^549(11|\d{3,4})(\d{3,4})(\d{4})$/);
-  return m ? `+54 9 ${m[1]} ${m[2]}-${m[3]}` : `+${numero}`;
+  // Acepta las dos formas de la casa: `5491132973801` y `+5491132973801`.
+  const limpio = numero.trim().replace(/^\+/, '');
+  const m = limpio.match(/^549(11|\d{3,4})(\d{3,4})(\d{4})$/);
+  return m ? `+54 9 ${m[1]} ${m[2]}-${m[3]}` : `+${limpio}`;
 }

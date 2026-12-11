@@ -392,21 +392,32 @@ const RATE_LIMIT_KEY = 'faq-submissions';
 const RATE_LIMIT_MAX = 3;
 const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hora
 
+/** `localStorage` puede faltar (Safari privado) o traer basura: nunca lanza. */
+function submissionsRecientes(): number[] {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_KEY);
+    const timestamps = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(timestamps)) return [];
+    const now = Date.now();
+    return timestamps.filter(t => typeof t === 'number' && now - t < RATE_LIMIT_WINDOW);
+  } catch {
+    return [];
+  }
+}
+
 function checkRateLimit(): boolean {
-  const raw = localStorage.getItem(RATE_LIMIT_KEY);
-  const timestamps: number[] = raw ? JSON.parse(raw) : [];
-  const now = Date.now();
-  const recent = timestamps.filter(t => now - t < RATE_LIMIT_WINDOW);
-  return recent.length < RATE_LIMIT_MAX;
+  // Si no se puede leer el almacenamiento, no se bloquea el envío.
+  return submissionsRecientes().length < RATE_LIMIT_MAX;
 }
 
 function recordSubmission() {
-  const raw = localStorage.getItem(RATE_LIMIT_KEY);
-  const timestamps: number[] = raw ? JSON.parse(raw) : [];
-  const now = Date.now();
-  const recent = timestamps.filter(t => now - t < RATE_LIMIT_WINDOW);
-  recent.push(now);
-  localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recent));
+  try {
+    const recent = submissionsRecientes();
+    recent.push(Date.now());
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recent));
+  } catch {
+    // Sin almacenamiento no hay tope que mantener; el servidor igual limita.
+  }
 }
 
 /* ── Ask Modal ────────────────────────────────────────── */
@@ -649,11 +660,15 @@ function AskModal({ open, onClose }: { open: boolean; onClose: () => void }) {
                   className="h-4 w-4 flex-shrink-0 cursor-pointer" style={{ accentColor: '#00c7b1' }} />
                 Quiero recibir novedades por mail
               </label>
-              <TurnstileWidget
-                key={captchaKey}
-                onVerify={setTurnstileToken}
-                onExpire={() => setTurnstileToken('')}
-              />
+              {/* Un widget por vez: montar el de la otra pestaña duplicaba los
+                  scripts invisibles de Turnstile mientras el modal está abierto. */}
+              {slide === 1 && (
+                <TurnstileWidget
+                  key={captchaKey}
+                  onVerify={setTurnstileToken}
+                  onExpire={() => setTurnstileToken('')}
+                />
+              )}
               <button type="button" className="ask-cta-btn w-full flex items-center justify-center gap-2 font-bold py-3 px-5 rounded-xl text-white text-base disabled:opacity-50 disabled:cursor-not-allowed" onClick={submitPub} disabled={submitting || !turnstileToken}>
                 {submitting ? 'Enviando...' : (<><svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>Publicar pregunta</>)}
               </button>
@@ -696,11 +711,13 @@ function AskModal({ open, onClose }: { open: boolean; onClose: () => void }) {
                   Quiero recibir novedades por mail
                 </label>
               )}
-              <TurnstileWidget
-                key={captchaKey}
-                onVerify={setTurnstileToken}
-                onExpire={() => setTurnstileToken('')}
-              />
+              {slide === 2 && (
+                <TurnstileWidget
+                  key={captchaKey}
+                  onVerify={setTurnstileToken}
+                  onExpire={() => setTurnstileToken('')}
+                />
+              )}
               <button type="button" className="ask-cta-btn w-full flex items-center justify-center gap-2 font-bold py-3 px-5 rounded-xl text-white text-base disabled:opacity-50 disabled:cursor-not-allowed" onClick={submitPriv} disabled={submitting || !turnstileToken}>
                 {submitting ? 'Enviando...' : 'Enviar consulta'}
               </button>

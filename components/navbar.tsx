@@ -11,12 +11,13 @@ import { WhatsAppIcon, FacebookIcon, InstagramIcon } from './icons';
 // «Sobre Nosotros» no va en el navbar (02/11/2026): es la página de la sede y
 // se llega a ella desde el pie (`components/footer.tsx`). En su lugar entra
 // Teclab, que es otra marca con otra oferta y su propia landing.
+// «FAQ» tampoco va (10/12/2026): es página de soporte, ya está en el pie y las
+// preguntas aparecen dentro de cada ficha.
 const NAV_LINKS = [
   { href: '/', label: 'INICIO/CARRERAS' },
   { href: '/teclab', label: 'Teclab' },
   { href: '/clases-apoyo', label: 'Clases de Apoyo' },
   { href: '/novedades/1', label: 'Novedades' },
-  { href: '/faq', label: 'FAQ' },
 ];
 
 const SOCIALS = [

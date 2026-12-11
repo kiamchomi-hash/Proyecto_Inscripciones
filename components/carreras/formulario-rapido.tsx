@@ -51,7 +51,10 @@ export default function FormularioRapido({
     && esMail && esTelefono;
 
   const enviar = useCallback(async () => {
-    if (enviando) return;
+    if (enviando || listo) return;
+    // Un envío, un token: apagar la espera acá evita que el efecto de abajo
+    // vuelva a disparar el mismo POST cuando cambia la identidad de `enviar`.
+    setPidiendoToken(false);
     setEnviando(true);
     setError('');
     try {
@@ -77,6 +80,7 @@ export default function FormularioRapido({
       if (!respuesta.ok) throw new Error(String(respuesta.status));
       avisarConsultaEnviada();
       setListo(true);
+      setToken('');
       setValores({ nombre: '', apellido: '', email: '', telefono: '' });
     } catch {
       setError('No pudimos enviarlo. Probá de nuevo o escribinos por WhatsApp.');
@@ -86,7 +90,7 @@ export default function FormularioRapido({
     } finally {
       setEnviando(false);
     }
-  }, [casa, carrera, carreraId, enviando, token, valores]);
+  }, [casa, carrera, carreraId, enviando, listo, token, valores]);
 
   // Con el token en mano —lo trae el captcha recién montado— sale el envío.
   useEffect(() => {

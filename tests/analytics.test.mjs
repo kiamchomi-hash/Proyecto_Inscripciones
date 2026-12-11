@@ -96,3 +96,12 @@ test('sólo una falla de red o del servidor cuenta como fallo técnico del formu
   assert.equal(analytics.tipoFalloTecnicoFormulario(403), null);
   assert.equal(analytics.tipoFalloTecnicoFormulario(429), null);
 });
+
+test('el calendario cuenta sus salidas con o sin barra final', () => {
+  const analytics = cargarTypescript('lib/analytics.ts', { '@/lib/analytics-destino': { track: () => {} } });
+  const href = 'https://www.siglo21sur.com/carreras/abogacia';
+  const origen = 'https://www.siglo21sur.com';
+  assert.equal(analytics.destinoDesdeCalendario('/calendario-academico', href, origen), 'carrera');
+  assert.equal(analytics.destinoDesdeCalendario('/calendario-academico/', href, origen), 'carrera');
+  assert.equal(analytics.destinoDesdeCalendario('/contacto', href, origen), null);
+});
