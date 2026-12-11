@@ -74,14 +74,14 @@ ni bloqueos técnicos.
 | Reparto | Función | Proveedor y modelo | Límite de la tarea |
 | --- | --- | --- | --- |
 | codex-go | Coordinador original de OpenCode | `opencode-go/deepseek-v4.1-flash` | Referencia; T3 no necesita cambiar de coordinador. |
-| codex-go | `borrador` | `opencode-go/claude-haiku-5-5` | Texto; sin edición ni shell, hasta 12 pasos. |
-| codex-go | `dificil` | `opencode-go/glm-5.3` | Depuración y revisión; un intento por pedido, hasta 20 pasos; puede reproducir con comandos, no editar. |
-| codex-go | `lote` | `opencode-go/qwen3.8-flash` | Clasificar, extraer y resumir; sin edición ni shell, hasta 8 pasos. |
-| codex-go | `codex_rapido` | Luna, OpenAI/ChatGPT | Segunda opinión breve; sin edición, hasta 6 pasos. |
-| codex-go | `revision_final` | Terra, OpenAI/ChatGPT | Revisión final cuando corresponda; sin edición, hasta 12 pasos. |
+| codex-go | `borrador` | `opencode-go/claude-haiku-5-5` | Texto; sin edición ni shell. |
+| codex-go | `dificil` | `opencode-go/glm-5.3` | Depuración y revisión; un intento por pedido; puede reproducir con comandos, no editar. |
+| codex-go | `lote` | `opencode-go/qwen3.8-flash` | Clasificar, extraer y resumir; sin edición ni shell. |
+| codex-go | `codex_rapido` | Luna, OpenAI/ChatGPT | Segunda opinión breve; sin edición. |
+| codex-go | `revision_final` | Terra, OpenAI/ChatGPT | Revisión final cuando corresponda; sin edición. |
 | free | Coordinador original de OpenCode | `opencode/deepseek-v4.1-flash-free` | Referencia; T3 no necesita cambiar de coordinador. |
-| free | `free_lote` | `opencode/glm-5.3-flash-free` | Clasificar, extraer, resumir y redactar en volumen; sin edición ni shell, hasta 8 pasos. |
-| free | `free_opinion` | `opencode/beam-free` | Segunda opinión breve; sin edición, hasta 6 pasos. |
+| free | `free_lote` | `opencode/glm-5.3-flash-free` | Clasificar, extraer, resumir y redactar en volumen; sin edición ni shell. |
+| free | `free_opinion` | `opencode/beam-free` | Segunda opinión breve; sin edición. |
 
 **Aplicación en T3:**
 
@@ -103,8 +103,8 @@ ni bloqueos técnicos.
    coordinador ya es Codex ni duplicar una revisión ya realizada.
 4. Si el proveedor o modelo elegido no está disponible o falla, informar el
    resultado y no sustituirlo ni cambiar de reparto automáticamente. No usar Sol
-   o Astra sin autorización explícita para la tarea. Los límites de pasos y de
-   edición son instrucciones al delegado: no suponen un bloqueo técnico de T3.
+   o Astra sin autorización explícita para la tarea. La ausencia de edición y de shell
+   son instrucciones al delegado: no suponen un bloqueo técnico de T3.
    Las restricciones de seguridad, integración y operaciones remotas anteriores
    siguen vigentes.
 
