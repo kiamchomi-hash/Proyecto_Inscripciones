@@ -103,6 +103,6 @@ export async function leerClicks(db: D1Database, fecha: string, origen: Origen =
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha.startsWith('0000') ||
     !Number.isFinite(Date.parse(`${fecha}T00:00:00Z`)) ||
     new Date(`${fecha}T00:00:00Z`).toISOString().slice(0, 10) !== fecha) throw new TypeError('Fecha inválida.');
-  return (await db.prepare('SELECT carrera, clicks FROM career_clicks WHERE fecha = ?1 AND origen = ?2 ORDER BY clicks DESC')
+  return (await db.prepare('SELECT carrera, clicks FROM career_clicks WHERE fecha = ?1 AND origen = ?2 ORDER BY clicks DESC, carrera')
     .bind(fecha, origen).all<{ carrera: string; clicks: number }>()).results;
 }

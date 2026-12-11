@@ -74,5 +74,5 @@ export async function leerClicksWhatsapp(db: D1Database, desde: string, hasta: s
     && Number.isFinite(Date.parse(`${valor}T00:00:00Z`));
   if (!fechaValida(desde) || !fechaValida(hasta)) throw new TypeError('Fecha inválida.');
   return (await db.prepare(`SELECT fecha, origen, movil, clicks FROM whatsapp_clicks
-    WHERE fecha BETWEEN ?1 AND ?2 ORDER BY fecha, clicks DESC`).bind(desde, hasta).all<ClicksWhatsapp>()).results;
+    WHERE fecha BETWEEN ?1 AND ?2 ORDER BY fecha, clicks DESC, origen, movil`).bind(desde, hasta).all<ClicksWhatsapp>()).results;
 }

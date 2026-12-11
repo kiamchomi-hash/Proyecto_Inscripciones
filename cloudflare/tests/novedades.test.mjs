@@ -29,9 +29,10 @@ test('novedades D1: publicación, fecha DESC, destacada más nueva, límites y p
   assert.equal(primera.pinnedItem.id, 1);
   assert.equal(primera.pinnedItem.pinned, true);
   assert.equal(primera.totalPages, 3);
-  assert.deepEqual(primera.items.map(f=>f.id), [3,4,5]);
-  assert.deepEqual((await listarNovedades(db,'2')).items.map(f=>f.id), [6,7,8,9,10,11]);
-  assert.deepEqual((await listarNovedades(db,'3')).items.map(f=>f.id), [12,14,15,16,17]);
+  // La segunda destacada (id 2) ya no desaparece: se lista como una novedad más.
+  assert.deepEqual(primera.items.map(f=>f.id), [2,3,4]);
+  assert.deepEqual((await listarNovedades(db,'2')).items.map(f=>f.id), [5,6,7,8,9,10]);
+  assert.deepEqual((await listarNovedades(db,'3')).items.map(f=>f.id), [11,12,14,15,16,17]);
   assert.equal((await listarNovedades(db,'2')).pinnedItem, null);
   assert.equal(await listarNovedades(db,'4'), null);
   assert.equal(await listarNovedades(db,'999999999999999999'), null);

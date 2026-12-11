@@ -64,5 +64,5 @@ export async function leerSalidasCalendario(
     && Number.isFinite(Date.parse(`${valor}T00:00:00Z`));
   if (!fechaValida(desde) || !fechaValida(hasta)) throw new TypeError('Fecha inválida.');
   return (await db.prepare(`SELECT fecha, destino, salidas FROM calendario_salidas
-    WHERE fecha BETWEEN ?1 AND ?2 ORDER BY fecha, salidas DESC`).bind(desde, hasta).all<SalidasCalendario>()).results;
+    WHERE fecha BETWEEN ?1 AND ?2 ORDER BY fecha, salidas DESC, destino`).bind(desde, hasta).all<SalidasCalendario>()).results;
 }

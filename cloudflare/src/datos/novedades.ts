@@ -19,18 +19,29 @@ const novedad = (fila: Fila): Novedad => ({ ...fila, pinned: fila.pinned === 1 }
 export async function listarNovedades(db: D1Database, valor: string) {
   const currentPage = numeroPagina(valor);
   if (currentPage === null) return null;
-  const total = await db.prepare('SELECT count(*) AS total FROM novedades WHERE publicada = 1 AND pinned = 0').first<number>('total');
+  // Desempate por id: dos novedades con la misma fecha no cambian de orden
+  // entre páginas ni entre corridas.
+  const fijada = await db.prepare(`SELECT ${LISTADO} FROM novedades
+    WHERE publicada = 1 AND pinned = 1 ORDER BY fecha DESC, id DESC LIMIT 1`).first<Fila>();
+  const excluir = fijada?.id ?? null;
+  // Se excluye sólo la fijada que va arriba: cualquier otra publicada con
+  // `pinned = 1` sigue siendo alcanzable en el listado.
+  const total = await db.prepare('SELECT count(*) AS total FROM novedades WHERE publicada = 1 AND (?1 IS NULL OR id <> ?1)')
+    .bind(excluir).first<number>('total');
   const totalPages = totalPaginas(total ?? 0);
   if (currentPage > totalPages) return null;
   const offset = currentPage === 1 ? 0 : 3 + (currentPage - 2) * 6;
-  const [fijada, lista] = await Promise.all([
-    currentPage === 1 ? db.prepare(`SELECT ${LISTADO} FROM novedades WHERE publicada = 1 AND pinned = 1 ORDER BY fecha DESC LIMIT 1`).first<Fila>() : null,
-    db.prepare(`SELECT ${LISTADO} FROM novedades WHERE publicada = 1 AND pinned = 0 ORDER BY fecha DESC LIMIT ? OFFSET ?`)
-      .bind(currentPage === 1 ? 3 : 6, offset).all<Fila>(),
-  ]);
-  return { currentPage, totalPages, pinnedItem: fijada ? novedad(fijada) : null, items: lista.results.map(novedad) };
+  const { results } = await db.prepare(`SELECT ${LISTADO} FROM novedades
+    WHERE publicada = 1 AND (?1 IS NULL OR id <> ?1)
+    ORDER BY fecha DESC, id DESC LIMIT ?2 OFFSET ?3`)
+    .bind(excluir, currentPage === 1 ? 3 : 6, offset).all<Fila>();
+  return {
+    currentPage,
+    totalPages,
+    pinnedItem: fijada && currentPage === 1 ? novedad(fijada) : null,
+    items: results.map(novedad),
+  };
 }
-
 export async function leerArticulo(db: D1Database, slug: string): Promise<Articulo | null> {
   const { results } = await db.prepare(`SELECT ${ARTICULO} FROM novedades WHERE slug = ? AND publicada = 1 LIMIT 2`).bind(slug).all<Articulo>();
   // maybeSingle de PostgREST rechaza duplicados: no se inventa unicidad remota
