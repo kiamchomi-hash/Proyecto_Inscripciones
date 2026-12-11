@@ -6,6 +6,30 @@ import { darDeBaja } from '../datos/newsletter.ts';
 
 /** El formulario de baja manda sólo el UUID: 4 KB sobra. */
 const MAXIMO_CUERPO = 4 * 1024;
+
+/** FormData del cuerpo, o 'excedido' si pasa el tope: nunca se lee sin límite. */
+async function cuerpoLimitado(request: Request, maximo: number): Promise<FormData | 'excedido' | null> {
+  if (!request.body) return null;
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for await (const trozo of request.body as unknown as AsyncIterable<Uint8Array>) {
+    total += trozo.byteLength;
+    if (total > maximo) return 'excedido';
+    partes.push(trozo);
+  }
+  const union = new Uint8Array(total);
+  let desplazamiento = 0;
+  for (const parte of partes) { union.set(parte, desplazamiento); desplazamiento += parte.byteLength; }
+  const tipo = request.headers.get('content-type');
+  if (!tipo) return null;
+  try {
+    return await new Request('https://local.invalid/', {
+      method: 'POST', headers: { 'Content-Type': tipo }, body: union,
+    }).formData();
+  } catch {
+    return null;
+  }
+}
 export async function manejarBaja(request: Request, db: D1Database | null): Promise<Response> {
   const enQuery = new URL(request.url).searchParams.get('id');
   const desdeFormulario = !enQuery;
@@ -15,7 +39,10 @@ export async function manejarBaja(request: Request, db: D1Database | null): Prom
     if (declarado !== null && Number(declarado) > MAXIMO_CUERPO) {
       return Response.json({ error: 'Solicitud inválida' }, { status: 413 });
     }
-    try { id = (await request.formData()).get('id'); } catch { id = null; }
+    // Sin `content-length` (cuerpo chunked) el tope se aplica leyendo el stream.
+    const cuerpo = await cuerpoLimitado(request, MAXIMO_CUERPO);
+    if (cuerpo === 'excedido') return Response.json({ error: 'Solicitud inválida' }, { status: 413 });
+    try { id = cuerpo === null ? null : cuerpo.get('id'); } catch { id = null; }
   }
   if (!esIdSuscripcion(id)) return Response.json({ error: 'Solicitud inválida' }, { status: 400 });
   if (!db) return Response.json({ error: 'No se pudo procesar la baja' }, { status: 503 });

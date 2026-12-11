@@ -74,3 +74,20 @@ test('baja: error D1 no informa éxito ni filtra token, email o SQL en respuesta
   assert.equal(JSON.stringify(mensajes).includes(SUSCRIPCION_ID), false);
   assert.equal(JSON.stringify(mensajes).includes('example.invalid'), false);
 });
+
+test('baja: el id general apaga también la suscripción por carrera del mismo correo', async t => {
+  const { db } = await crearD1(t);
+  await insertarApoyoFaq(db);
+  // La persona se suscribió a una carrera: esa fila es la que mira el cron.
+  await db.prepare("INSERT INTO carreras(id,nombre,nivel,modalidad) VALUES (1,'Fixture','Pregrado','A distancia')").run();
+  const carreraId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  await db.prepare(`INSERT INTO suscripciones_newsletter(id, email, carrera_id, carrera_nombre, activo)
+    VALUES (?1, 'baja@example.invalid', 1, 'Fixture', 1)`).bind(carreraId).run();
+
+  // El enlace del mail de precio trae el id de la fila general.
+  const r = await manejarBaja(pedir(), db);
+  assert.equal(r.status, 303);
+  const filas = await db.prepare('SELECT id, activo FROM suscripciones_newsletter ORDER BY id').all();
+  assert.equal(filas.results.length, 2);
+  assert.ok(filas.results.every(fila => fila.activo === 0), 'quedó una suscripción viva');
+});

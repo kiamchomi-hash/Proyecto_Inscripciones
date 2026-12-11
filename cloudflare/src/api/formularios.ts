@@ -224,7 +224,9 @@ async function registrarPrecio(db: D1Database, payload: JsonRecord) {
   // El aviso de Telegram de «Vio el precio» se manda sólo en Teclab: en Siglo 21
   // el lead se guarda igual, sin notificar (pedido del 24/11/2026).
   const efectos: Efecto[] = casa === 'siglo21' ? [] : [{ tipo: 'aviso-lead' }];
-  if (datos.newsletter) efectos.push({ tipo: 'newsletter-alta' });
+  // Sin la carrera, la suscripción quedaba general y el cron la ignoraba:
+  // el modal «Ver precio» es de una ficha concreta.
+  if (datos.newsletter) efectos.push({ tipo: 'newsletter-alta', detalle: { carreraId: carrera.id } });
   if (resultado.estado === 'vigente') {
     efectos.push({
       tipo: 'mail-precio',

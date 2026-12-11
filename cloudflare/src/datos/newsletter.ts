@@ -72,12 +72,20 @@ export async function idParaBaja(db: D1Database, email: string): Promise<string>
   return fila.id;
 }
 
-/** Baja de un clic: el cron lee `activo`, así que la baja no borra la fila. */
+/**
+ * Baja de un clic: el cron lee `activo`, así que la baja no borra la fila.
+ * Apaga todas las filas del correo, no sólo la del id: conviven la general y
+ * una por carrera, y la que decide el envío es la de carrera. El enlace del
+ * mail puede traer el id de la general, así que mirar sólo ese id dejaba la
+ * suscripción viva.
+ */
 export async function darDeBaja(db: D1Database, id: unknown): Promise<boolean> {
   if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     throw new TypeError('ID de suscripción inválido.');
   }
   const fila = await db.prepare(`UPDATE suscripciones_newsletter SET activo = 0,
-    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?1 RETURNING id`).bind(id.toLowerCase()).first();
+    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    WHERE email = (SELECT email FROM suscripciones_newsletter WHERE id = ?1)
+    RETURNING id`).bind(id.toLowerCase()).first();
   return fila !== null;
 }

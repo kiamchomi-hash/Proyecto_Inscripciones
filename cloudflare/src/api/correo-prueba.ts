@@ -14,8 +14,12 @@ import {
  * un lead que espera un precio que nunca llega.
  *
  * Lo que la hace inofensiva: no lee cuerpo ni query, no acepta destinatario ni
- * contenido, no toca D1 ni el outbox, y exige un secreto propio. Sin
+ * contenido, no encola nada en el outbox y exige un secreto propio. Sin
  * `CORREO_PRUEBA_SECRETO` o sin `CORREO_PRUEBA_DESTINO` responde 503.
+ *
+ * Sí escribe una fila en `suscripciones_newsletter`: el enlace de baja del mail
+ * necesita un id real (`idParaBaja`). Es una fila general inactiva del destino
+ * fijo y no crea consentimiento.
  */
 
 export interface EntornoCorreoPrueba {

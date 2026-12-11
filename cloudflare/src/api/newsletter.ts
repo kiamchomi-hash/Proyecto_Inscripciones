@@ -277,5 +277,8 @@ export async function manejarNewsletter(
   }
 
   console.info('[newsletter] Corrida terminada', resumen);
-  return respuesta(resumen);
+  // Si no salió ninguno y hubo intentos fallidos, el cron tiene que verlo: un
+  // 200 acá deja la corrida como exitosa aunque no llegue nada a nadie.
+  const status = resumen.enviados === 0 && resumen.fallidos > 0 ? 503 : 200;
+  return respuesta(resumen, status);
 }
