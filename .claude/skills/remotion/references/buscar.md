@@ -8,7 +8,7 @@ Dos reglas que van juntas y ninguna sirve sola:
    cual da el mismo resultado que no buscar: una pieza que se parece a todas.
 
 De donde salen los elementos concretos —biblioteca local, paquetes de Remotion,
-librerias de bloques— esta en [elementos.md](elementos.md).
+librerias de bloques— esta en [elementos.md](../../video-objetos/references/elementos.md).
 
 ## Como se usa una referencia
 

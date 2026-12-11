@@ -50,6 +50,14 @@ DOCUMENTACION_PROYECTO.md
 !/.agents/skills/lienzo-de-diseno
 !/.agents/skills/remotion
 !/.agents/skills/reels
+!/.agents/skills/video-texto
+!/.agents/skills/video-movimiento
+!/.agents/skills/video-objetos
+!/.agents/skills/video-entrega
+!/.agents/skills/publicar-reel
+!/.agents/skills/google-design-ia
+!/.agents/skills/locucion
+!/.agents/skills/pista-musical
 !/.agents/skills/calcar-imagenes
 !/.agents/skills/diseno-uiverse
 !/.agents/skills/preview-real-ui
@@ -101,6 +109,7 @@ __pycache__/
 # App independiente de carga de leads: perfil con la sesión de HubSpot y binarios.
 /carga-leads-app/perfil-hubspot/
 /carga-leads-app/target/
+/herramientas/pendientes-app/target/
 
 # Fallas guardadas por las pruebas de propiedades de Tear (se reproducen con su token).
 .tear-failures/

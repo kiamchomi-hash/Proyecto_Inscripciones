@@ -1,0 +1,105 @@
+{
+  "nombre": "8 bits para videojuegos (el del reel de Desarrollo de Videojuegos de Teclab)",
+  "bpm": 120,
+  "tonalidad": "A",
+  "modo": "menor",
+  "progresion": [
+    "i",
+    "VI",
+    "III",
+    "VII"
+  ],
+  "instrumentos": {
+    "arpegio": {
+      "onda": "pulso25",
+      "octava": 1,
+      "vol": 0.08,
+      "pan": -0.25,
+      "brillo": 0.8
+    },
+    "bajo": {
+      "onda": "triangular",
+      "octava": -1,
+      "vol": 0.32,
+      "quintas": true
+    },
+    "melodia": {
+      "onda": "suave",
+      "octava": 1,
+      "vol": 0.16,
+      "pan": 0.2,
+      "brillo": 0.7
+    }
+  },
+  "bateria": {
+    "patron": "cuatro",
+    "brillo": 0.85
+  },
+  "secciones": [
+    {
+      "segundos": 5,
+      "capas": [
+        "arpegio"
+      ]
+    },
+    {
+      "segundos": 4.5,
+      "capas": [
+        "arpegio",
+        "bajo",
+        "melodia",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 7,
+      "capas": [
+        "arpegio",
+        "bajo",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 4.5,
+      "capas": [
+        "arpegio",
+        "bajo",
+        "melodia",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 4.8,
+      "capas": [
+        "arpegio",
+        "bajo",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 6,
+      "capas": [
+        "arpegio",
+        "bajo",
+        "melodia",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 5.5,
+      "capas": [
+        "arpegio",
+        "bajo",
+        "melodia",
+        "bateria"
+      ]
+    }
+  ],
+  "efectos": [
+    {
+      "tipo": "moneda",
+      "seccion": 4,
+      "desde": 0.25
+    }
+  ]
+}

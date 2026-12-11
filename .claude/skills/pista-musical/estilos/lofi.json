@@ -1,0 +1,87 @@
+{
+  "nombre": "Lo-fi tranquilo (para estudiar, testimonios)",
+  "bpm": 80,
+  "tonalidad": "D",
+  "modo": "dorica",
+  "progresion": [
+    "i",
+    "IV",
+    "i",
+    "VII"
+  ],
+  "compasesPorAcorde": 1,
+  "instrumentos": {
+    "pad": {
+      "onda": "triangular",
+      "octava": 0,
+      "vol": 0.05,
+      "brillo": 0.3,
+      "ataque": 0.3
+    },
+    "bajo": {
+      "onda": "seno",
+      "octava": -1,
+      "vol": 0.32,
+      "cada": 4
+    },
+    "melodia": {
+      "onda": "triangular",
+      "octava": 1,
+      "vol": 0.1,
+      "brillo": 0.4,
+      "largo": 2.5,
+      "decaimiento": 1.5
+    }
+  },
+  "motivo": [
+    2,
+    null,
+    null,
+    1,
+    null,
+    null,
+    0,
+    null,
+    null,
+    null,
+    1,
+    null,
+    2,
+    null,
+    null,
+    null
+  ],
+  "bateria": {
+    "patron": "hiphop",
+    "vol": 0.7,
+    "brillo": 0.4
+  },
+  "acentos": {
+    "cortes": false
+  },
+  "secciones": [
+    {
+      "segundos": 4,
+      "capas": [
+        "pad"
+      ]
+    },
+    {
+      "segundos": 12,
+      "capas": [
+        "pad",
+        "bajo",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 12,
+      "capas": [
+        "pad",
+        "bajo",
+        "melodia",
+        "bateria"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 Orden de consulta cuando hace falta un elemento y no hay uno obvio: primero lo
 que ya esta en la maquina, despues lo que da Remotion, despues la web. Y en los
 tres casos lo que se trae es **material**, no una pieza para pegar: ver
-[buscar.md](buscar.md#como-se-usa-una-referencia).
+[buscar.md](../../remotion/references/buscar.md#como-se-usa-una-referencia).
 
 ## 1. UIverse local (offline, es la primera parada)
 
@@ -84,9 +84,46 @@ transforma), ya existe hecho:
 - **Showcase** (`remotion.dev/showcase`) para ver que se puede hacer, y el
   **Discord** cuando algo no cierra.
 
+## Objetos 3D e isométricos
+
+Un objeto (un joystick, una notebook, un casco) no se modela ni se dibuja desde
+cero: se busca uno con licencia libre y se adapta. Regla del 28/11/2026.
+
+- **Poly Pizza** (`poly.pizza/search/<término>`): miles de modelos low poly en
+  CC0 y CC-BY, con la licencia en la página de cada uno. El `.glb` se baja de
+  `static.poly.pizza/<uuid>.glb` (el uuid está en la miniatura).
+- **Kenney** (`kenney.nl`) y **Quaternius** (`quaternius.com`): paquetes CC0,
+  con estilo coherente entre piezas.
+- **fun-isometric** (`skills.klvn.dev/fun-isometric`, MIT): íconos isométricos
+  animados que ya están en el reel de carreras (`public/iso/`). Tiene pocas
+  figuras (carpeta, monedas, calendario, auriculares…); no trae joystick.
+- **Licencia y crédito**: se propone con su link antes de bajarlo; el autor, la
+  licencia y el link van en un comentario del código, y si es CC-BY el crédito
+  también va en la publicación. Se evitan los diseños de marca reconocibles
+  (controles de Xbox o de GameCube, por ejemplo).
+
+Cómo se adapta, probado en `teclab-carreras/src/comparacion-3d/`:
+
+- **Recolorear por nombre de material**: los modelos de Poly Pizza vienen
+  separados por pieza (`Controller`, `Button Colour`…); un mapa nombre → color
+  de la casa reemplaza los materiales sin tocar la geometría.
+- **Normalizar**: centrar con la caja que lo contiene y escalar a un ancho fijo,
+  así todos los objetos de la serie miden lo mismo en cuadro.
+- **Orientación**: cada modelo viene con otra; se corrige con un still antes de
+  animar.
+- **Three.js en Remotion**: `useGLTF(staticFile(...))` dentro de
+  `<ThreeCanvas>`. El `SuspenseLoader` de `@remotion/three` ya espera la
+  carga. El still sale con `--gl=angle`.
+- **Isométrico** sale del mismo modelo: cámara ortográfica en (10, 10, 10) y
+  `meshToonMaterial`.
+- **Blender** (5.3, instalado aparte): importa el mismo `.glb` por script y
+  exporta PNG con alfa, que Remotion lee cuadro a cuadro. Con Cycles por CPU
+  tarda unos 25 s por cuadro a 580 px (una hora para 5 s); en Three.js, el
+  mismo tramo tarda minutos.
+
 ## 4. Fuera de Remotion
 
-- **Codrops** (`tympanus.net/codrops`): demos de efectos con su articulo. Es la
+- **Codrops** (`tympanus.net/codrops`): demos de efectos con su artículo. Es la
   mejor fuente para entender *como* se hace un efecto, no solo para verlo.
 - **CodePen**: buscar por efecto (`text reveal`, `grid distortion`).
 - **Animista** (`animista.net`): generador de animaciones CSS. Sirve como
@@ -97,7 +134,8 @@ transforma), ya existe hecho:
 
 ## 5. Y si no aparece nada
 
-Entonces se inventa, que es la parte que vale: un elemento propio armado con lo
+Entonces se inventa, que es la parte que vale, pero sólo para gráfica de sistema,
+nunca un objeto (ver «Objetos 3D e isométricos»): un elemento propio armado con lo
 que ya tiene el proyecto (una regla, un halo, una luz que recorre, un numeral
-como marca de agua). Ver [buscar.md](buscar.md#experimentar) — la busqueda es
+como marca de agua). Ver [buscar.md](../../remotion/references/buscar.md#experimentar) — la busqueda es
 para no arrancar de cero, no para terminar copiando.

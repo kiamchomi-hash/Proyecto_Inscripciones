@@ -114,6 +114,9 @@ sede en una campaña nacional.**
   escribe en la pantalla). Render y stills con `--gl=angle`.
 - **Íconos animados** con `fun-isometric`: tienen borde negro de sticker, que no
   está en el material oficial; mostrarlos y preguntar antes de llenar el video.
+- **Si el 3D se rasteriza fuera de Three.js** (Python/OSMesa, un renderer propio),
+  no se renderiza al tamaño final: 4× y bajada LANCZOS; el caso y el detalle están
+  en [video-objetos](../video-objetos/SKILL.md).
 - **Un logo en 3D es redibujar el logo**: pide permiso explícito.
 
 ## Errores técnicos que ya pasaron
@@ -132,3 +135,56 @@ sede en una campaña nacional.**
 - Ojeadas en `contenidos/<casa>/en-curso/AAAA-MM-DD-<pieza>/ojeada-A.mp4`; todo lo
   rechazado va al `HISTORIAL-DESCARTES.md` del proyecto con el motivo del usuario.
 - Se muestran los dos videos de un A/B juntos, con su duración real (`ffprobe`).
+
+## Lo que dejó el reel de Seguros (12/2026)
+
+Con el detalle en `contenidos/teclab/en-curso/2026-12-02-reel-seguros/HISTORIAL-DESCARTES.md`. Los valores son
+orientativos: se parte de ellos y se ajustan a la escena.
+
+- **El gancho nombra la carrera o el trabajo en los primeros 2 s.** En Seguros, «Todo lo que tiene valor necesita
+  un seguro» se descartó porque no decía nada de trabajar ni estudiar; quedó «¿Querés trabajar en seguros?». En
+  otra carrera, la misma idea con su carrera, no esa frase.
+- **El contacto llega temprano y queda a la vista.** El botón verde de WhatsApp con el número, más chico, fijo
+  abajo desde los primeros 6–8 s y siempre antes de la mitad del video (en Seguros entraba cuando la cámara llegaba
+  al auto). Se oculta en los bloques cargados (en Seguros, los escudos y los datos) y el cierre lo reemplaza por el
+  grande.
+- **Duración:** objetivo 25–35 s; entre 35 y 45, decir por qué; arriba de 45, avisar y proponer qué acortar.
+  Seguros terminó en 51,6 s, más largo de lo recomendado, por decisión del usuario.
+- **Ritmos de partida.**
+  - Algo que aparece y después se explica (un marcador en el mapa y su mensaje): medio segundo entre uno y otro.
+  - Un bloque que termina de armarse queda quieto ~1 s antes de salir; la salida dura ~0,7 s con curva suave.
+  - Una animación que se repite (en Seguros, la protección de cada bien) se acelera con cuidado: el usuario
+    rechazó 1,8× la original y aceptó 1,5×.
+- **Menos texto, más variación.** Si hay una serie de mensajes en pantalla (notificaciones, comentarios), van tres
+  con texto y dos sin texto (barras grises en lugar de letras): cinco con texto «son demasiados». Las frases no
+  arrancan todas igual: el usuario marcó «necesito, necesito, necesito».
+- **Un bloque que repite la misma idea con distintos objetos** lleva el título fijo y sólo cambia la etiqueta de
+  abajo (en Seguros, «Asesorás a cada cliente» con Hogar → Autos → Celulares → Empresas).
+- **Para publicarlo** (zonas seguras, render final, portada, texto del posteo): `publicar-reel`.
+- **Antes de dar el reel por terminado, la cuenta de marketing:** cuánto dura, en qué segundo aparece el contacto
+  y qué bloque es el más largo. Se dice en el mensaje aunque nadie lo pregunte.
+
+## Reels de una serie: qué tiene que ser propio de cada carrera (7/12/2026)
+
+En los reels de carreras de una misma casa la estructura puede repetirse (gancho, carrera, tres o cuatro
+partes, datos y cierre) y los arreglos de marca también (zona segura, carpeta con WhatsApp, certificado,
+datos con escudos, cierre). **Hay cinco cosas que no se repiten nunca entre dos carreras** (pedido del
+usuario, 7/12/2026: «hay 5 cosas que deben ser distintas en cada una»):
+
+1. **El gancho**: una escena propia de la carrera, no la misma escena con otro texto.
+2. **Los elementos 3D**: los define el usuario; mientras tanto, bocetos de líneas con el ícono del objeto.
+3. **El fondo**: uno por carrera, acorde a ella y en la paleta de la casa (en Teclab, sus azules).
+4. **Cómo se presentan los 3D**: un mecanismo de entrada propio (una balanza, una descarga por capas, una
+   plataforma de escenario…), no la misma órbita con otro objeto.
+5. **La pista musical, el guion y la locución.**
+
+- **Antes de implementar, la tabla**: una fila por carrera con la escena del gancho y la forma de presentar
+  los 3D, para aprobar de una vez. La de Teclab está en
+  `contenidos/teclab/en-curso/2026-12-07-reels-v2/fichas-presentacion.md`.
+- **Se hace de a una carrera**, empezando por la que elige el usuario (Teclab: Planificación y Organización
+  de Eventos), y la siguiente arranca recién con la anterior aprobada.
+- **Lo que no está en la lista se deja igual en todas**, salvo pedido; si una crítica del usuario es ambigua
+  («todos los remarcados iguales»), se pregunta si entra en una de las cinco.
+- **Si el usuario rechaza la factura y no la idea** («la idea está bien, pero está horrible»), se conserva la
+  idea y se cambia la ejecución: en el fondo de Eventos, los conos planos y la grilla de círculos se leían
+  como un diagrama; quedó una escena de luz con haces difusos, niebla y público a contraluz.

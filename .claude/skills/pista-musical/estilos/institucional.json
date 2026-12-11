@@ -1,0 +1,115 @@
+{
+  "nombre": "Institucional luminoso (pad, piano suave y bombo tenue)",
+  "bpm": 96,
+  "tonalidad": "C",
+  "modo": "mayor",
+  "progresion": [
+    "I",
+    "V",
+    "vi",
+    "IV"
+  ],
+  "compasesPorAcorde": 1,
+  "instrumentos": {
+    "pad": {
+      "onda": "sierra",
+      "octava": 0,
+      "vol": 0.035,
+      "brillo": 0.35,
+      "ataque": 0.6,
+      "caida": 0.8
+    },
+    "arpegio": {
+      "onda": "seno",
+      "octava": 1,
+      "vol": 0.09,
+      "cada": 2,
+      "decaimiento": 4
+    },
+    "bajo": {
+      "onda": "seno",
+      "octava": -1,
+      "vol": 0.3,
+      "cada": 4
+    },
+    "melodia": {
+      "onda": "seno",
+      "octava": 2,
+      "vol": 0.08,
+      "decaimiento": 3,
+      "largo": 3
+    }
+  },
+  "motivo": [
+    0,
+    null,
+    null,
+    null,
+    2,
+    null,
+    null,
+    null,
+    1,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "bateria": {
+    "patron": "lento",
+    "vol": 0.6,
+    "brillo": 0.5
+  },
+  "acentos": {
+    "cortes": true,
+    "subida": 0.06,
+    "platillo": 0.08
+  },
+  "secciones": [
+    {
+      "segundos": 6,
+      "capas": [
+        "pad",
+        "arpegio"
+      ]
+    },
+    {
+      "segundos": 8,
+      "capas": [
+        "pad",
+        "arpegio",
+        "bajo",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 8,
+      "capas": [
+        "pad",
+        "arpegio",
+        "bajo",
+        "melodia",
+        "bateria"
+      ]
+    },
+    {
+      "segundos": 6,
+      "capas": [
+        "pad",
+        "arpegio",
+        "bajo",
+        "melodia"
+      ]
+    }
+  ],
+  "efectos": [
+    {
+      "tipo": "campana",
+      "seccion": 0,
+      "desde": 0
+    }
+  ]
+}

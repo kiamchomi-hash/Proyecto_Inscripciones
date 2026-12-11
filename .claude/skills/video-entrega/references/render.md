@@ -151,7 +151,7 @@ Remotion tiene paginas de troubleshooting por mensaje.
 
 - Hoja de contactos de la escena tocada, y mirarla. El mp4 al usuario.
 - **Dejar los enlaces que se usaron** en `referencias/AAAA-MM-DD-<tema>.md`. Ver
-  [buscar.md](buscar.md#el-archivo-de-fuentes) — se agrega al del dia si ya
+  [buscar.md](../../remotion/references/buscar.md#el-archivo-de-fuentes) — se agrega al del dia si ya
   existe, y un ajuste puntual sin consultas no crea archivo.
 - Si se toco algo global (tipografia, paleta, tiempos), sacar un still de cada
   escena y comparar contra el antes.

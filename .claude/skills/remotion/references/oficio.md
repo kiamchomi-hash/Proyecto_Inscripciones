@@ -117,7 +117,7 @@ Lo demas que cambia:
 - Un travelling sobre foto se queda cerca de escala 1 y la imagen va con un
   sobrante (`inset: -5%`) para que no aparezca el borde.
 - **Cada transicion se juzga en su hoja del corte**, no en la de la escena
-  ([render.md](render.md#hoja-del-corte-la-transicion-se-mira-aparte)), y su
+  ([render.md](../../video-entrega/references/render.md#hoja-del-corte-la-transición-se-mira-aparte)), y su
   duracion y su curva salen de una referencia medida igual, no del ojo.
 
 ### Transformar un elemento

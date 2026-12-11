@@ -1,6 +1,6 @@
 ---
 name: remotion
-description: Trabajar video programático con Remotion (React que se renderiza a mp4) - armar o ajustar una composición, animar una escena, resolver tiempos y transiciones, sacar stills para revisar un cuadro, montar música o locución, sacar la versión vertical para redes, renderizar, y diagnosticar parpadeos, cuadros en blanco o renders que fallan. Un video nuevo se arma en siete pasos, y cada uno se muestra y espera la aprobación del usuario antes de seguir - guion y montaje, fondo, imágenes y elementos, tipografía, movimiento, audio, cohesión y entrega. Usar ante cualquier pedido que mencione Remotion, una composición, una escena o "parte" de un video, un guion de video, un render, o cuando se pida ver cómo quedó una animación. Incluye la regla de buscar la documentación y referencias visuales reales en internet en vez de resolver de memoria.
+description: Trabajar video programático con Remotion (React que se renderiza a mp4) - armar o ajustar una composición, animar una escena, resolver tiempos y transiciones, sacar stills para revisar un cuadro, montar música o locución, sacar la versión vertical para redes, renderizar, y diagnosticar parpadeos, cuadros en blanco o renders que fallan. Un video nuevo se arma en siete pasos, y cada uno se muestra y espera la aprobación del usuario antes de seguir - guion y montaje, fondo, imágenes y elementos, tipografía, movimiento, audio, cohesión y entrega. Es la entrada: lo específico está en las subskills video-objetos, video-texto, video-movimiento, video-entrega, locucion y pista-musical. Usar ante cualquier pedido que mencione Remotion, una composición, una escena o "parte" de un video, un guion de video, un render, o cuando se pida ver cómo quedó una animación. Incluye la regla de buscar la documentación y referencias visuales reales en internet en vez de resolver de memoria.
 ---
 
 # Remotion
@@ -23,13 +23,29 @@ está mal entregado.
 |---|---|
 | Un video o una pieza nueva, o rehacer una escena desde cero | Los siete pasos, uno por vez (abajo) |
 | Un ajuste puntual en una escena que ya existe («subí el titular», «que dure menos») | Directo: still o hoja de contactos de lo tocado, se manda y se espera el sí antes del render final. Sin pasos |
-| Un render o una versión de algo ya aprobado | Directo, pero con la hoja primero (ver «Cómo se muestra cada paso»): [references/render.md](references/render.md) |
-| Algo se rompe (parpadeo, cuadro en blanco, timeout) | Directo: el diagnóstico de [references/render.md](references/render.md#diagnostico) |
+| Un render o una versión de algo ya aprobado | Directo, pero con la hoja primero (ver `video-entrega`): [render.md](../video-entrega/references/render.md) |
+| Algo se rompe (parpadeo, cuadro en blanco, timeout) | Directo: el diagnóstico de [render.md](../video-entrega/references/render.md#diagnostico) |
 | «Tengo un video hecho en render» | Es una referencia estética para otra pieza, no un mp4 para embeber: se miran sus stills y su CSS |
 
 Qué proyectos existen, dónde están y sus comandos:
 [references/proyectos.md](references/proyectos.md). **Sin git no hay cómo volver
 atrás**: antes de una reescritura grande, copiar el archivo a `respaldo/`.
+
+## Subskills: qué cargar según lo que se toca
+
+Esta skill es la entrada: el proceso, la marca y las reglas que valen siempre.
+Lo específico vive en subskills chicas, que se cargan cuando se toca su tema:
+
+| Si se toca... | Subskill |
+|---|---|
+| Fotos, objetos, 3D, dispositivos (celular, notebook), íconos, logos | [video-objetos](../video-objetos/SKILL.md) |
+| Títulos, tipografía, resaltadores, palabras clave, centrado del texto | `video-texto` |
+| Entradas, transiciones, ritmo, giros, un objeto que viaja entre bloques | `video-movimiento` |
+| Guion para voz, ElevenLabs, pronunciación | `locucion` |
+| Música propia | [pista-musical](../pista-musical/SKILL.md) |
+| Stills, hojas, ojeadas, render final, entrega, app «Videos pendientes» | `video-entrega` |
+| Zonas seguras de Instagram, render final en HD, portada, texto del posteo, subtítulos | `publicar-reel` |
+| Reels verticales de una casa (gancho, carreras, CTA) | `reels` |
 
 ## Siete pasos, uno por vez
 
@@ -145,6 +161,8 @@ como tal.
   mirando el caso, y se dice en el mensaje con el motivo, en una línea: si va el
   logo, en qué bloques y con cuánto peso. En piezas de otra casa, la sede se
   marca con el logo del CAU en blanco y no con el texto «CAU Villa Lugano».
+  **Excepción: los reels de carreras de Teclab van sin logo del CAU** (pedido
+  del usuario, 29/11/2026); el contacto es el WhatsApp.
 - **Se muestra**: la lista de bloques con su duración y una hoja con el cuadro de
   póster de cada uno.
 
@@ -168,87 +186,28 @@ ruido, gráfica anclada a los bordes—, para que ningún bloque quede plano.
   `halo`, `patrón`, `textura`, `trama`, `grilla`, `ruido`, `degradado`.
   Para video se suman las `loaders` del catálogo abierto, que casi nunca son
   loaders: son el movimiento de fondo de una escena
-  ([references/elementos.md](references/elementos.md)).
+  ([elementos.md](../video-objetos/references/elementos.md)).
 
 ## Paso 3: imágenes y elementos
 
 Adentro de las cajas aprobadas entra todo lo que se mira y no se lee: fotos,
-video, ilustraciones, piezas de UIverse, íconos, el logo, y la gráfica de
-sistema de los márgenes. Todavía sin texto real.
-
-**El error más caro no es elegir mal una fuente: es un video que no tiene nada
-para mirar.** Placas de color con texto encima no son material visual. La
-pregunta es «¿qué le muestro a quien mira esto?», y se responde leyendo el caso
-aunque el pedido no lo diga.
-
-- **Primero el repo y el proyecto**: `public/imagenes/` del sitio (la sede, las
-  carreras, las materias) y el `public/` del proyecto de video.
-- **Después UIverse**, la lista del encargo filtrada por lo que pida el caso, y
-  los paquetes y bloques de Remotion: [references/elementos.md](references/elementos.md).
-  Ninguna pieza de UIverse entra tal cual: sus `@keyframes`, `:hover` y
-  `transition` se rehacen en frames.
-- **Si no está, se dibuja**: SVG con volumen —gradiente, canto, sombra— queda
-  nítido a cualquier escala.
-- **De internet, con permiso**: se propone con su link y su licencia antes de
-  bajarlo, y el crédito va en un comentario del código.
-- **Logos y marcas se calcan, no se dibujan** (skill `calcar-imagenes`), y se
-  usa el oficial que ya exista en el proyecto.
-- **Las zonas que quedaron vacías se llenan con gráfica**, no esperando al
-  texto, anclada a los bordes y nunca sobre la cara del sujeto
-  ([references/oficio.md](references/oficio.md#zonas-vacias)).
-- **Las decoraciones salen del kit de la casa** (`src/kit/` del proyecto):
-  cuatro o cinco elementos aprobados una vez y reusados. No se inventa una por
-  escena; una nueva entra al kit con el sí del usuario, y tiene que poder decir
-  para qué está. Si la casa todavía no tiene kit, armarlo es la primera tarea
-  de este paso.
-- **Se elige por lo que el video necesita, no por lo que hay**, y las fotos que
-  van a tener travelling no pueden tener al sujeto contra el borde de arriba.
-- Un solo lenguaje óptico: la misma luz en todos los elementos, el mismo trazo
-  en todos los íconos. Íconos en SVG, nunca emojis.
+video, ilustraciones, objetos, dispositivos, íconos y logo. Todavía sin texto
+real. **El detalle está en la subskill `video-objetos`**: de dónde sale cada
+elemento, 3D de licencia libre, dispositivos creados y pantallas que se usan
+solas.
 
 ## Paso 4: la tipografía
 
-Recién acá entra el texto, **escrito de verdad y con los datos reales**, con las
-reglas de `piezas-para-el-publico` desde la primera línea.
-
-- La familia ya está decidida (ver «La marca»). Lo que se resuelve es la
-  **escala**, el tracking y el interlineado, declarados en un solo lugar.
-- **El cuerpo del titular se calcula por ancho, no se fija**, y se juzga en el
-  still reducido a un cuarto: lo que no se lee en la miniatura no se lee de lejos
-  ([references/oficio.md](references/oficio.md#legibilidad)).
-- **Dos datos por placa.** Lo que es igual en todas se dice una vez, al final.
-- **Rótulos de sección, casi siempre ninguno**, y nunca la instrucción del
-  pedido convertida en copy («Una fuerte de cada área»).
-- **Si falta un dato**, el elemento va sólo con lo que sí es cierto y el
-  pendiente va en el mensaje. Nada de «PENDIENTE» en pantalla ni de un número
-  inventado.
-- **Si el texto no entra en su caja, se ajusta el texto**, no se achica hasta que
-  no se lea. Si la caja tiene que cambiar, eso es tocar el paso 1: se pregunta.
-- Códigos internos, números de resolución y nomenclaturas no van.
+Recién acá entra el texto, escrito de verdad y con los datos reales. **El
+detalle está en la subskill `video-texto`**: escala, títulos palabra por
+palabra, resaltador que barre y centrado.
 
 ## Paso 5: el movimiento
 
-Todo lo que estaba quieto empieza a moverse: entradas, escalonado, recorridos
-sobre las fotos y las transiciones entre bloques. Criterios completos en
-[references/oficio.md](references/oficio.md#movimiento-y-transiciones).
-
-- **Escalonar**: primero el titular, el dato secundario un segundo después.
-- **Transiciones ópticas** (luz, desenfoque, empuje, latigazo, iris), **encima
-  del final de la escena que sale**, no entre las dos.
-- **Variar el recorrido entre placas hermanas**, elegido por índice y no al
-  azar.
-- **Transformar no es destruir y crear**: el elemento que se transforma sigue
-  vivo de una escena a la otra, fuera de sus `<Sequence>`, con las propiedades
-  desfasadas y no todas con el mismo easing
-  ([references/oficio.md](references/oficio.md#transformar-un-elemento)).
-- **Cada transición y cada transformación lleva su hoja del corte**: doce
-  cuadros en el segundo que la rodea, al lado de la misma hoja sacada de la
-  referencia
-  ([references/render.md](references/render.md#hoja-del-corte-la-transicion-se-mira-aparte)).
-  En la hoja de la escena entera una transición no se ve.
-- **Se muestra con la hoja de contactos**, que es lo que yo puedo leer, y el
-  mp4 de ojeada va al usuario, que es quien ve la fluidez
-  ([references/render.md](references/render.md#hoja-de-contactos-la-unica-forma-de-juzgar-el-movimiento)).
+Todo lo que estaba quieto empieza a moverse. **El detalle está en la subskill
+`video-movimiento`**: entradas, transiciones, ritmo, objetos que siguen vivos
+entre bloques y cómo evitar los huecos. Se muestra con la hoja de contactos y
+un mp4 de ojeada (`video-entrega`).
 
 ## Paso 6: el audio
 
@@ -261,65 +220,19 @@ real ([references/api.md](references/api.md)).
   se mira sin sonido.
 - La composición no puede durar menos que el audio, o se corta antes del final.
 - **Se muestra con el mp4 de ojeada con sonido**, que es lo único que sirve acá.
+- **La voz**: guion, elección de voz, cómo escribir cada palabra y cómo cortar
+  y montar, en la skill `locucion`. **La música propia**, en `pista-musical`.
+- **El final no se apaga**: nada de fundido a negro ni de música que se corta.
+  La música resuelve en la tónica sobre un tiempo fuerte y se deja sonar, y la
+  última pantalla dura lo suficiente (10 s en el reel de Videojuegos).
 
 ## Paso 7: cohesión y entrega
 
-No entra nada nuevo. Se mira el video entero para que se lea como una sola
-cosa, y se hace la revisión que va siempre antes de entregar:
-
-- Un solo radio, una escala tipográfica, espaciados en múltiplos del mismo
-  valor, colores sólo de los tokens.
-- **Ningún `.rotulo-guia` ni nota de trabajo renderizada**, y los datos de la
-  sede contrastados con `cau_brand`.
-- **Contraste real** del texto chico sobre foto y sobre color de acento.
-- **En vertical, nada en la zona que la app se come**: ~250 px de abajo, ~130 de
-  la derecha y ~120 de arriba.
-- Un still de cada bloque, comparado contra lo aprobado.
-- **La hoja del video entero al usuario, y con su sí, recién el render**, en
-  baja calidad salvo que pida la completa, y en segundo plano. El mp4 va con
-  `SendUserFile`.
-- **Si el usuario lo da por aprobado**, se pregunta si va a
-  `contenidos/<casa>/aprobados/` y, con su sí, se copia en
-  `AAAA-MM-DD-<pieza>/` con el mp4, un póster, `ficha.md` (qué es, casa,
-  formato, de qué salió cada decisión, qué se probó y no quedó), `codigo/` y
-  `proceso.md` (qué proyecto, qué composición, qué comando lo renderiza). Nunca
-  se agrega un video ahí sin ese sí. **Después se borra su carpeta de
-  `en-curso/`.** El ciclo completo está en `contenidos/LEER.md`.
-
-## Cómo se muestra cada paso
-
-**Mirado de verdad, no imaginado.** Un ajuste que no se vio renderizado no está
-hecho: el Studio y el render no siempre coinciden.
-
-**Todo render sale en baja calidad**, con los flags de ojeada (`--scale=0.5
---crf=30 --image-format=jpeg --jpeg-quality=72`), incluido el del paso 7. La
-calidad completa se renderiza **sólo si el usuario la pide** explícitamente.
-
-**Las variantes de movimiento se muestran en video, una por archivo y con la
-pieza completa.** El movimiento no se juzga en una hoja de cuadros, y seis
-variantes pegadas en un solo mp4 tampoco se pueden comparar: el 26/09/2026 el
-usuario lo dijo con todas las letras («si no me mostrás todas las versiones en
-video no voy a poder evaluarlo»). Van seis mp4 de ojeada, cada uno con la parte
-entera y no sólo el tramo del principio. Se renderizan en segundo plano, en un
-solo lazo, y **antes de mandar cada uno se revisa también su final**: los
-bloques del cierre son los que nadie miró mientras se armaba la variante.
-
-**Antes de un render, la hoja.** Ningún mp4 que se entrega se renderiza sin
-haberle mandado antes al usuario la hoja de lo que va a salir (los cuadros de
-póster, o la hoja de contactos si hay movimiento) y tener su sí. Vale también
-para un ajuste puntual y para una versión de algo ya aprobado: un render tarda
-minutos, y descubrir un error ahí es tirarlos. La ojeada que se saca para armar
-la hoja de contactos no necesita permiso: es parte de mostrar el paso.
-
-| Paso | Qué miro yo | Qué se le manda |
-|---|---|---|
-| 1 a 4 | una hoja con el cuadro de póster de cada bloque (`renderStill` por bloque, o una composición de hoja con `<Freeze>`), abierta con Read | esa hoja, con `SendUserFile` (`display: "render"`) |
-| 5 | la hoja de contactos de cada escena tocada, y una hoja del corte por cada transición o transformación | las hojas y un mp4 de ojeada por variante, con la pieza completa |
-| 6 | la duración del audio contra la composición | el mp4 de ojeada con sonido |
-| 7 | un still por bloque contra lo aprobado | el mp4 final |
-
-Los comandos de still, ojeada y hoja de contactos, y el truco de empaquetar una
-sola vez para sacar diez stills: [references/render.md](references/render.md).
+No entra nada nuevo: se mira el video entero, se revisa y se renderiza. **El
+detalle, y cómo se muestra cada paso (stills, hojas, ojeadas, render final y
+la app «Videos pendientes»), está en la subskill `video-entrega`.** Lo
+central: mirado de verdad, no imaginado; todo render en baja calidad salvo que
+se pida; antes de un render, la hoja.
 
 ## Cómo se trabaja adentro de un paso
 
@@ -389,7 +302,7 @@ se saca la lista: `diseno-uiverse`, sección «Si la pieza es de Siglo 21 o de
 Teclab». **Se busca por etiquetas, no por el nombre de la carpeta.**
 
 Después, las fuentes de afuera y los paquetes de Remotion:
-[references/elementos.md](references/elementos.md) y
+[elementos.md](../video-objetos/references/elementos.md) y
 [references/buscar.md](references/buscar.md). Lo que se trae es **material, no
 una plantilla**: de una referencia se toma el mecanismo —y en video el mecanismo
 es temporal: «el título entra después del fondo y por eso se lee»—, no la forma.
@@ -447,11 +360,30 @@ lo que le guste. Se agrega al archivo del día si ya existe, y un ajuste puntual
 sin consultas no crea archivo. Formato:
 [references/buscar.md](references/buscar.md#el-archivo-de-fuentes).
 
+## Criterios que salieron del reel de Videojuegos (28-30/11/2026)
+
+Lo aprendido iterando con el usuario, con el detalle y los porqués en
+[references/aprendizajes.md](references/aprendizajes.md). Lo más importante:
+
+- **Que el usuario no tenga que pedir ver**: cada video terminado se le pasa en el
+  chat (mp4 y WebP animado, que es lo que se ve en OpenCode Desktop), **sin abrir
+  ventanas** ni la app «Videos pendientes» (pedido del 5/12/2026; detalle en
+  `video-entrega`).
+- **No cambiar lo que no se pidió.** Sacar un elemento por interpretar un pedido
+  ambiguo («más sin forma» no era «sacá los círculos») cuesta más que preguntar.
+- **Después de tres rechazos seguidos del mismo elemento, se frena** y se
+  pregunta qué busca, con opciones concretas, en vez de probar un cuarto.
+- **Un eje central para todo el video**: títulos, tarjetas y logos centrados.
+- **Cada bloque con su atmósfera**, distinta de la del bloque vecino.
+- **Nada de vidrio translúcido (glassmorphism)** ni de títulos sueltos en una caja.
+- **Objetos 3D de licencia libre, nunca modelados desde cero** (excepción expositiva: [video-objetos](../video-objetos/SKILL.md)); decorativos,
+  sueltos en los bordes, inclinados y **completos dentro de la pantalla**.
+- **Resaltador que barre**: dos capas de texto, la oscura recortada con el mismo `clipPath` que el fondo; la regla y el código, en `video-texto`.
+
 ## Referencias
 
 - [references/proyectos.md](references/proyectos.md): qué proyectos hay, el mapa del institucional y cómo se estructura uno que crece.
 - [references/oficio.md](references/oficio.md): legibilidad, tiempos, composición, vertical, movimiento y zonas vacías.
-- [references/elementos.md](references/elementos.md): UIverse, paquetes de Remotion, librerías de bloques y fuentes de afuera.
 - [references/buscar.md](references/buscar.md): cómo se usa una referencia, cómo se experimenta y el archivo de fuentes.
-- [references/render.md](references/render.md): stills, hoja de contactos, render, flags y diagnóstico.
 - [references/api.md](references/api.md): la API, lo que cambia entre versiones y el audio.
+- [references/aprendizajes.md](references/aprendizajes.md): los criterios del reel de Videojuegos, con medidas y lo descartado.
