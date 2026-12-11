@@ -110,9 +110,8 @@ export async function manejarRevalidar(
     return respuesta({ error: 'body invalido' }, 400);
   }
 
-  // El handler vigente accede a `aviso.accion` sin comprobar el nulo: eso es un
-  // 500. Se conserva el código sin exponer el error del runtime.
-  if (aviso === null) return respuesta({ error: 'Error interno' }, 500);
+  // Un `null` es un cuerpo inválido, no un fallo interno.
+  if (aviso === null || typeof aviso !== 'object') return respuesta({ error: 'body invalido' }, 400);
 
   const rutas = rutasA(aviso);
   if (rutas.length === 0) {

@@ -78,6 +78,10 @@ function mensajeParaTelegram(fallo: string) {
     return `La página ${que} no está disponible. Revisar el sitio publicado.`;
   }
 
+  if (que === 'link') {
+    return 'La cabecera Link no aparece en la home. Revisar la configuración de enlaces del sitio.';
+  }
+
   return `El redireccionamiento ${que} no funciona como debería. Revisar la configuración de enlaces del sitio.`;
 }
 

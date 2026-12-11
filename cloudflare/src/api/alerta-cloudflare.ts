@@ -14,6 +14,7 @@
 
 import { consumirCupoAlerta } from '../datos/control.ts';
 import { ipConfiable } from './ip.ts';
+import { huellaSha256, igualdadTiempoConstante } from './seguro.ts';
 
 const MAXIMO_NOMBRE = 80;
 const MAXIMO_TEXTO = 700;
@@ -41,12 +42,14 @@ function texto(valor: unknown, max: number): string {
     .slice(0, max);
 }
 
-/** Comparación de longitud constante: no filtra cuántos caracteres acertaron. */
-function iguales(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diferencia = 0;
-  for (let i = 0; i < a.length; i += 1) diferencia |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diferencia === 0;
+/**
+ * Se comparan los hashes: así la comparación tiene siempre 32 bytes y no filtra
+ * ni la longitud del secreto, igual que `auth.ts`.
+ */
+async function iguales(a: string, b: string): Promise<boolean> {
+  if (!a || !b) return false;
+  const [ha, hb] = await Promise.all([huellaSha256(a), huellaSha256(b)]);
+  return igualdadTiempoConstante(ha, hb);
 }
 
 export async function manejarAlertaCloudflare(
@@ -55,7 +58,7 @@ export async function manejarAlertaCloudflare(
   try {
     if (!entorno.secreto) return respuesta({ ok: false, error: 'sin-configurar' }, 503);
     const recibido = request.headers.get('cf-webhook-auth') ?? '';
-    if (!iguales(recibido, entorno.secreto)) return respuesta({ ok: false }, 401);
+    if (!await iguales(recibido, entorno.secreto)) return respuesta({ ok: false }, 401);
 
     let cuerpo: unknown;
     try {
@@ -86,6 +89,7 @@ export async function manejarAlertaCloudflare(
     console.error('[alerta-cloudflare]', {
       code: error instanceof Error ? error.name : 'desconocido',
     });
-    return respuesta({ ok: false });
+    // 500 y no 200: con 200 Cloudflare da la alerta por entregada y no reintenta.
+    return respuesta({ ok: false }, 500);
   }
 }

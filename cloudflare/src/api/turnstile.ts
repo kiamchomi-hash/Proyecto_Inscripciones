@@ -42,7 +42,8 @@ export async function verificarTurnstile(
   if (!opciones.secreto) throw new Error('Turnstile no configurado');
 
   const cuerpo = new URLSearchParams({ secret: opciones.secreto, response: token });
-  if (ip) cuerpo.set('remoteip', ip);
+  // 'unknown' es el marcador de "el borde no la entregó", no una IP.
+  if (ip && ip !== 'unknown') cuerpo.set('remoteip', ip);
 
   let respuesta: Response;
   try {

@@ -107,3 +107,15 @@ test('la migración declara la tabla que usa el cron', () => {
   // El tope del protocolo está en el código; la tabla no guarda más que eso.
   assert.equal(MAXIMO_POR_PEDIDO, 10000);
 });
+
+test('se pueden olvidar más de 100 URLs en una sola corrida', async t => {
+  const db = await conCarrera(t);
+  // D1 acepta hasta 100 parámetros por consulta: el borrado va en tandas.
+  await db.batch(Array.from({ length: 120 }, (_, i) =>
+    db.prepare('INSERT INTO indexnow_avisadas(url, huella) VALUES (?1, ?2)')
+      .bind(`https://www.siglo21sur.com/vieja-${i}`, 'huella')));
+  const { avisar } = espia();
+  const corrida = await manejarIndexNow(db, { avisar });
+  assert.equal(corrida.quitadas, 120);
+  assert.equal((await filas(db)).filter(fila => fila.url.includes('/vieja-')).length, 0);
+});

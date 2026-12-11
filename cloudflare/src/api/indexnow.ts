@@ -52,8 +52,14 @@ async function anotarAvisadas(db: D1Database, entradas: Entrada[]): Promise<void
 }
 
 async function olvidarAvisadas(db: D1Database, urls: string[]): Promise<void> {
-  const marcas = urls.map((_, i) => `?${i + 1}`).join(',');
-  await db.prepare(`DELETE FROM indexnow_avisadas WHERE url IN (${marcas})`).bind(...urls).run();
+  // D1 admite hasta 100 parámetros por consulta: con más URLs, la sentencia
+  // fallaba entera y el cron quedaba en error para siempre.
+  const TANDA = 90;
+  for (let i = 0; i < urls.length; i += TANDA) {
+    const trozo = urls.slice(i, i + TANDA);
+    const marcas = trozo.map((_, j) => `?${j + 1}`).join(',');
+    await db.prepare(`DELETE FROM indexnow_avisadas WHERE url IN (${marcas})`).bind(...trozo).run();
+  }
 }
 
 export async function manejarIndexNow(
