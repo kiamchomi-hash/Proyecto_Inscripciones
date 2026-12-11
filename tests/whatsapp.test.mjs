@@ -46,8 +46,9 @@ test('navbar móvil y escritorio ofrecen el destino Teclab con la misma marca co
   const enlaces = enlacesWhatsApp(renderToStaticMarkup(React.createElement(Navbar)));
   const teclab = enlaces.filter(enlace => /class="[^"]*marca-teclab/.test(enlace[0]));
   const cau = enlaces.filter(enlace => /class="[^"]*marca-cau/.test(enlace[0]));
-  assert.equal(teclab.length, 2);
-  assert.equal(cau.length, 2);
+  // Menú hamburguesa, barra del celular y barra de escritorio.
+  assert.equal(teclab.length, 3);
+  assert.equal(cau.length, 3);
   for (const enlace of teclab) assert.equal(enlace[1], '5491132973801');
   for (const enlace of cau) assert.equal(enlace[1], '5491132973801');
   const css = readFileSync('estilos/navbar.css', 'utf8');
@@ -55,4 +56,6 @@ test('navbar móvil y escritorio ofrecen el destino Teclab con la misma marca co
   assert.match(css, /body:has\(\.teclab-page, \.ficha-teclab, \.tvt-page\) \.navbar-social-icon\.marca-teclab,\s*body:has\(\.teclab-page, \.ficha-teclab, \.tvt-page\) \.menu-footer-social a\.marca-teclab \{ display: flex; \}/);
   assert.match(css, /body:has\(\.teclab-page, \.ficha-teclab, \.tvt-page\) \.marca-cau \{ display: none; \}/);
   assert.match(css, /body:has\(\.teclab-page, \.ficha-teclab, \.tvt-page\) \.marca-teclab \{ display: block; \}/);
+  assert.match(css, /\.navbar-whatsapp-movil a\.marca-teclab \{ display: none; \}/);
+  assert.match(css, /body:has\(\.teclab-page, \.ficha-teclab, \.tvt-page\) \.navbar-whatsapp-movil a\.marca-teclab \{ display: flex; \}/);
 });

@@ -201,6 +201,17 @@ export default function Navbar() {
           </div>
         </div>
 
+        {/* WhatsApp en la barra del celular (11/12/2026): hasta ahora sólo estaba
+            dentro del menú hamburguesa. Una de las dos ventas de la semana entró
+            por el botón de la barra de escritorio; en el celular no se veía. */}
+        <div className="navbar-whatsapp-movil">
+          {redes.filter(({ label }) => label === 'WhatsApp').map(({ href, label, Icon, cssClass }) => (
+            <a key={`movil-${cssClass}`} href={href} target="_blank" rel="noopener nofollow" aria-label={label} className={cssClass}>
+              <Icon className="w-6 h-6" />
+            </a>
+          ))}
+        </div>
+
         {/* Desktop socials */}
         <div className="navbar-social hidden lg:flex items-center flex-shrink-0" style={{ marginLeft: 8, alignSelf: 'stretch' }}>
           {redes.map(({ href, label, Icon, cssClass }) => (

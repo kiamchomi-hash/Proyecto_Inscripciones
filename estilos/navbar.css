@@ -383,6 +383,37 @@ html {
   }
 }
 
+/* WhatsApp a la derecha de la barra del celular: el mismo bloque verde que en
+   escritorio, a todo el alto y pegado al borde (anula el padding del contenedor). */
+.navbar-whatsapp-movil {
+  display: none;
+  align-self: stretch;
+  margin-right: -1rem;
+}
+
+/* El mismo corte que la hamburguesa: arriba de 1024 px va el de escritorio. */
+@media (max-width: 1024px) {
+  .navbar-whatsapp-movil { display: flex; }
+}
+
+.navbar-whatsapp-movil a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.75rem;
+  background-color: #25d366;
+  color: #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+.navbar-whatsapp-movil a:hover {
+  background-color: #20bd5a;
+}
+
+.navbar-whatsapp-movil a.marca-teclab { display: none; }
+body:has(.teclab-page, .ficha-teclab, .tvt-page) .navbar-whatsapp-movil a.marca-cau { display: none; }
+body:has(.teclab-page, .ficha-teclab, .tvt-page) .navbar-whatsapp-movil a.marca-teclab { display: flex; }
+
 /* Hasta el 02/11/2026 acá había un `@media (max-width: 640px)` que alineaba los
    enlaces del menú a la izquierda en celular. Se retiró: el menú va centrado en
    todos los anchos, igual que en tablet. */
