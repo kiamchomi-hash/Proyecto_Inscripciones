@@ -58,8 +58,12 @@ export function construirDigestDirectas(fecha: string, filas: FilaClick[]): stri
   const apertura = total === 1 ? 'apertura directa' : 'aperturas directas';
   const carrera = filas.length === 1 ? 'carrera' : 'carreras';
   const encabezado = `📊 *Aperturas directas del ${largo(fecha)}*`;
-  const lista = filas.map((fila, i) => `${i + 1}. ${escapar(fila.carrera)} — *${fila.clicks}*`).join('\n');
-  return `${encabezado}\n\n🔗 *${total}* ${apertura} en *${filas.length}* ${carrera}\n\n${lista}`;
+  // Telegram corta en 4096 caracteres: sin tope, un día con muchas carreras
+  // distintas hacía fallar el mensaje entero (400, sin reintento).
+  const visibles = filas.slice(0, TOP_N);
+  const lista = visibles.map((fila, i) => `${i + 1}. ${escapar(fila.carrera)} — *${fila.clicks}*`).join('\n');
+  const resto = filas.length > TOP_N ? `\n\n_y ${filas.length - TOP_N} carreras más_` : '';
+  return `${encabezado}\n\n🔗 *${total}* ${apertura} en *${filas.length}* ${carrera}\n\n${lista}${resto}`;
 }
 
 export interface ResultadoDigest {

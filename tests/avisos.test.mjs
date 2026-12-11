@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import {
   buildConsultaMessage, buildFaqMessage, buildSolicitudClaseMessage, formatDate,
 } from '../cloudflare/src/operativa/mensajes.ts';
-import { buildAperturasDirectasDigest } from '../lib/apertura-directa.ts';
 
 const base = { created_at: '2026-08-23T22:00:00Z', nombre: 'Ana', apellido: 'Diaz', email: 'ana@x.com' };
 
@@ -183,23 +182,3 @@ test('sin precio visto el aviso sale idéntico al de siempre', () => {
   assert.ok(!deSiempre.includes('*Vio el precio:*'));
 });
 
-test('el aviso de aperturas directas agrupa y cuenta por carrera', () => {
-  const mensaje = buildAperturasDirectasDigest('2026-09-01', [
-    { carrera: 'Licenciatura en Administración', clicks: 3 },
-    { carrera: 'Abogacía', clicks: 1 },
-  ]);
-  assert.match(mensaje, /Aperturas directas del 01\/09\/2026/);
-  assert.match(mensaje, /Licenciatura en Administración/);
-  assert.match(mensaje, /\*3\*/);
-  assert.match(mensaje, /\*4\* aperturas directas en \*2\* carreras/);
-  assert.doesNotMatch(mensaje, /URL/);
-});
-
-test('los avisos usan singular cuando corresponde', () => {
-  const mensaje = buildAperturasDirectasDigest('2026-09-01', [
-    { carrera: 'Abogacía', clicks: 1 },
-  ]);
-  assert.match(mensaje, /\*1\* apertura directa en \*1\* carrera/);
-  assert.doesNotMatch(mensaje, /aperturas directas/);
-  assert.doesNotMatch(mensaje, /carreras/);
-});

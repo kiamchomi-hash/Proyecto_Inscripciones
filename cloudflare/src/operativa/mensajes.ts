@@ -207,12 +207,27 @@ export function buildConsultaMessage(cruda: Fila, { precioVisto = null, inscripc
   ].join('\n');
 }
 
+/**
+ * `dias` y `horarios` son columnas JSON: D1 las entrega como texto, no como
+ * array. Se parsea el valor crudo (antes de escapar) porque el escapado de
+ * `prepararFilaTelegram` rompe el JSON, y después se limpia cada elemento.
+ */
+function listaDeTelegram(valor: unknown): string {
+  let lista: unknown = valor;
+  if (typeof valor === 'string') {
+    try { lista = JSON.parse(valor); } catch { lista = null; }
+  }
+  if (!Array.isArray(lista) || lista.length === 0) return '—';
+  return lista
+    .map(item => (typeof item === 'string' ? limpiarValorTelegram(item) : String(item)))
+    .join(', ');
+}
+
 export function buildSolicitudClaseMessage(cruda: Fila): string {
   const fila = prepararFilaTelegram(cruda);
   const fecha = fila.created_at ? formatDate(fila.created_at as string) : '—';
-  const dias = Array.isArray(fila.dias) ? (fila.dias as string[]).join(', ') : '—';
-  const horarios = Array.isArray(fila.horarios) ? (fila.horarios as string[]).join(', ') : '—';
-
+  const dias = listaDeTelegram(cruda.dias);
+  const horarios = listaDeTelegram(cruda.horarios);
   return [
     `📖 *Nueva solicitud de clase de apoyo*`,
     ``,

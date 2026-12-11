@@ -16,12 +16,14 @@ export async function limpiarAnalitica(db: D1Database): Promise<ResumenLimpieza>
   const retencion = `-${RETENCION_ANALITICA_DIAS} days`;
   const cupos = `-${RETENCION_CUPOS_DIAS} day`;
 
+  // Las tablas guardan el día de Argentina; `date('now')` es el de UTC y entre
+  // las 21:00 y las 23:59 borraría un día de más.
   await db.batch([
-    db.prepare("DELETE FROM career_clicks WHERE fecha < date('now', ?1)").bind(retencion),
-    db.prepare("DELETE FROM whatsapp_clicks WHERE fecha < date('now', ?1)").bind(retencion),
-    db.prepare("DELETE FROM calendario_salidas WHERE fecha < date('now', ?1)").bind(retencion),
-    db.prepare("DELETE FROM vocacional_embudo WHERE fecha < date('now', ?1)").bind(retencion),
-    db.prepare("DELETE FROM teclab_embudo WHERE fecha < date('now', ?1)").bind(retencion),
+    db.prepare("DELETE FROM career_clicks WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
+    db.prepare("DELETE FROM whatsapp_clicks WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
+    db.prepare("DELETE FROM calendario_salidas WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
+    db.prepare("DELETE FROM vocacional_embudo WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
+    db.prepare("DELETE FROM teclab_embudo WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
     db.prepare("DELETE FROM form_rate_limits WHERE window_started_at < strftime('%Y-%m-%dT%H:%M:%fZ','now', ?1)").bind(cupos),
   ]);
 

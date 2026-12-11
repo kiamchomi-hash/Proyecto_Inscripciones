@@ -97,14 +97,16 @@ test('reclamo abandonado no se roba ni por antigüedad; otras intenciones siguen
   assert.equal((await db.prepare('SELECT estado FROM outbox WHERE id=?1').bind(segundo).first()).estado, 'enviado');
 });
 
-test('presupuesto del barrido actual: lote de 20 sin transporte usa 103 consultas D1', async t => {
+// 104 = 103 del barrido + 1 de la liberación de reclamos huérfanos (una sola
+// consulta, con el corte calculado por el reloj de la base en el mismo SQL).
+test('presupuesto del barrido actual: lote de 20 sin transporte usa 104 consultas D1', async t => {
   const { db } = await crearD1(t);
   await consulta(db);
   for (let i = 0; i < 20; i++) await aviso(db, `presupuesto:${i}`);
   let consultas = 0;
   const contado = { prepare(sql) { consultas++; return db.prepare(sql); } };
   await barridoDeEfectos(contado, {});
-  assert.equal(consultas, 103, 'Free permite 50: requiere reducir/batchear el lote o Paid antes del corte');
+  assert.equal(consultas, 104, 'Free permite 50: requiere reducir/batchear el lote o Paid antes del corte');
 });
 
 test('error conocido libera el reclamo pero sólo vuelve a enviar por reintento explícito', async t => {

@@ -207,20 +207,20 @@ export async function manejarProgramado(
       ['Teclab', 'recordatorio-planes-teclab', manejarRecordatorioPlanesTeclab],
       ['Siglo 21', 'recordatorio-planes-siglo21', manejarRecordatorioPlanesSiglo21],
     ] as const;
-    const resultados = await Promise.allSettled(recordatorios.map(async ([institucion, ruta, manejar]) => {
-      const respuesta = await manejar(pedido(ruta), {
-        secretoCron: contexto.secretoCron,
-        telegram,
-      });
-      return {
-        institucion,
-        status: respuesta.status,
-        cuerpo: await respuesta.json().catch(() => null),
-      };
-    }));
-    const avisos = resultados.map((resultado, indice) => resultado.status === 'fulfilled'
-      ? resultado.value
-      : { institucion: recordatorios[indice][0], status: 502, cuerpo: { aviso: 'error interno' } });
+    // En serie: los dos avisos van al mismo chat y Telegram limita el ritmo;
+    // en paralelo el segundo podía volver 429 y perderse sin reintento.
+    const avisos = [];
+    for (const [institucion, ruta, manejar] of recordatorios) {
+      try {
+        const respuesta = await manejar(pedido(ruta), {
+          secretoCron: contexto.secretoCron,
+          telegram,
+        });
+        avisos.push({ institucion, status: respuesta.status, cuerpo: await respuesta.json().catch(() => null) });
+      } catch {
+        avisos.push({ institucion, status: 502, cuerpo: { aviso: 'error interno' } });
+      }
+    }
     return {
       tarea,
       status: avisos.every(aviso => aviso.status === 200) ? 200 : 502,
