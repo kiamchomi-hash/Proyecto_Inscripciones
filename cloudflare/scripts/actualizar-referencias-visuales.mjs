@@ -35,9 +35,10 @@ const nombres = [
 ].sort();
 
 let bytes = 0;
+let faltantes = 0;
 for (const nombre of nombres) {
   const origen = join(nombre.startsWith('home-') ? carpetaHome : carpetaPaginas, `${nombre}-astro.png`);
-  if (!existsSync(origen)) { console.error(`Falta la captura ${origen}`); continue; }
+  if (!existsSync(origen)) { console.error(`Falta la captura ${origen}`); faltantes++; continue; }
   const { ancho, alto, bandas } = await codificarBandas(await readFile(origen));
   const lista = [];
   for (const banda of bandas) {
@@ -50,3 +51,8 @@ for (const nombre of nombres) {
   console.log(`✓ ${nombre} — ${ancho}x${alto}`);
 }
 console.log(`\n${nombres.length} referencias · ${(bytes / 1024 / 1024).toFixed(1)} MiB de bandas`);
+if (faltantes) {
+  // Una referencia incompleta no se publica como si estuviera completa.
+  console.error(`${faltantes} captura(s) faltante(s): las referencias quedaron incompletas.`);
+  process.exitCode = 1;
+}

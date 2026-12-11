@@ -21,7 +21,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { clasificarRiesgo } from '../../herramientas/riesgo.mjs';
 import { ejecutarCanary } from './canary.mjs';
 
@@ -303,7 +303,7 @@ async function main() {
   console.log('\nCanary promovido y verificado.');
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   main().catch(error => {
     console.error(`No se pudo publicar: ${error.message}`);
     process.exitCode = 1;
