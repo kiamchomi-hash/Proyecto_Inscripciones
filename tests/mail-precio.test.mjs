@@ -106,7 +106,7 @@ test('los enlaces son absolutos: la inscripción dedicada y WhatsApp de Teclab',
   assert.match(html, />Quiero inscribirme</);
 
   const wa = `https://wa.me/${whatsapp.numeroWhatsAppDe('teclab')}?text=${encodeURIComponent(`Hola, quiero consultar por la ${nombreCompleto}`)}`;
-  assert.equal(whatsapp.numeroWhatsAppDe('teclab'), '5491132973801');
+  assert.equal(whatsapp.numeroWhatsAppDe('teclab'), '5491166522722');
   assert.ok(texto.includes(wa), texto);
   assert.ok(html.includes(`href="${wa}"`));
   assert.match(html, />Consultar por WhatsApp</);
@@ -223,17 +223,18 @@ test('el id de la suscripción se valida como UUID', () => {
   }
 });
 
-// Restaurar Teclab no debe cambiar el destino de las otras casas.
-test('WhatsApp de Siglo 21 y Teclab apunta al número del CAU', () => {
-  for (const casa of ['siglo21', 'teclab', null, undefined]) {
+// Teclab tiene su propia línea; las otras casas siguen en el número del CAU.
+test('WhatsApp de Siglo 21 usa el CAU y Teclab el suyo', () => {
+  for (const casa of ['siglo21', null, undefined]) {
     assert.equal(whatsapp.numeroWhatsAppDe(casa), '5491132973801');
   }
+  assert.equal(whatsapp.numeroWhatsAppDe('teclab'), '5491166522722');
 });
 
-test('el mail de inicio de Teclab apunta al número oficial', () => {
+test('el mail de inicio de Teclab apunta al número de Teclab', () => {
   const html = readFileSync(new URL('../docs/mails/mail-inicio-teclab.html', import.meta.url), 'utf8');
-  assert.match(html, /https:\/\/wa\.me\/5491132973801\?/);
-  assert.doesNotMatch(html, /5491166522722/);
+  assert.match(html, /https:\/\/wa\.me\/5491166522722\?/);
+  assert.doesNotMatch(html, /wa\.me\/5491132973801/);
 });
 
 test('Siglo 21 muestra lista 2027 y enlaza la preinscripción sin mensajes de Teclab', () => {

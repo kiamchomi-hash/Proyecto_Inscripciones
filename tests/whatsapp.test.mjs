@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as whatsapp from '../lib/whatsapp.ts';
+import * as whatsappQr from '../lib/whatsapp-qr.ts';
 import { cargarTypescript } from './helpers/cargar-typescript.mjs';
 
 const enlace = props => React.createElement('a', props);
@@ -14,6 +15,7 @@ const { default: Footer } = cargarTypescript('components/footer.tsx', {
   'next/image': { default: imagen },
   '@/lib/sede': { MAPS_URL: 'https://example.test/mapa' },
   '@/lib/whatsapp': whatsapp,
+  '@/lib/whatsapp-qr': whatsappQr,
   './icons': { WhatsAppIcon: icono, FacebookIcon: icono, InstagramIcon: icono },
   './footer-teclab.css': {},
 });
@@ -31,15 +33,22 @@ function enlacesWhatsApp(html) {
 }
 
 test('todos los enlaces del footer Teclab llevan al número solicitado', () => {
-  const enlaces = enlacesWhatsApp(renderToStaticMarkup(React.createElement(Footer, { casa: 'teclab' })));
+  const html = renderToStaticMarkup(React.createElement(Footer, { casa: 'teclab' }));
+  const enlaces = enlacesWhatsApp(html);
   assert.equal(enlaces.length, 2);
-  for (const enlace of enlaces) assert.equal(enlace[1], '5491132973801');
+  for (const enlace of enlaces) assert.equal(enlace[1], '5491166522722');
+  // El teléfono visible del pie también es el de Teclab.
+  assert.match(html, /href="tel:\+5491166522722"/);
+  assert.match(html, />11 6652-2722</);
 });
 
 test('el footer de Siglo 21 conserva el número del CAU', () => {
-  for (const enlace of enlacesWhatsApp(renderToStaticMarkup(React.createElement(Footer)))) {
+  const html = renderToStaticMarkup(React.createElement(Footer));
+  for (const enlace of enlacesWhatsApp(html)) {
     assert.equal(enlace[1], '5491132973801');
   }
+  assert.match(html, /href="tel:\+5491132973801"/);
+  assert.match(html, />11 3297-3801</);
 });
 
 test('navbar móvil y escritorio ofrecen el destino Teclab con la misma marca contextual', () => {
@@ -49,7 +58,7 @@ test('navbar móvil y escritorio ofrecen el destino Teclab con la misma marca co
   // Menú hamburguesa, barra del celular y barra de escritorio.
   assert.equal(teclab.length, 3);
   assert.equal(cau.length, 3);
-  for (const enlace of teclab) assert.equal(enlace[1], '5491132973801');
+  for (const enlace of teclab) assert.equal(enlace[1], '5491166522722');
   for (const enlace of cau) assert.equal(enlace[1], '5491132973801');
   const css = readFileSync('estilos/navbar.css', 'utf8');
   assert.match(css, /\.navbar-social-icon\.marca-teclab,\s*\.menu-footer-social a\.marca-teclab \{ display: none; \}/);

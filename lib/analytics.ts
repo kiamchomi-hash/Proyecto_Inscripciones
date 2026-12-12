@@ -190,7 +190,7 @@ export function tipoFalloTecnicoFormulario(estadoRespuesta: number | null): 'red
 
 /**
  * Un clic en cualquiera de los botones de WhatsApp que llevan al numero del
- * CAU. Es la conversion mas transitada del sitio y hasta ahora no se media:
+ * CAU o al de Teclab. Es la conversion mas transitada del sitio y hasta ahora no se media:
  * como WhatsApp se abre en otra pestana, la visita terminaba contando como
  * rebote, sin forma de distinguir al que escribio del que se fue.
  *

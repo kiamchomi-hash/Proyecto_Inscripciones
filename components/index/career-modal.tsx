@@ -8,6 +8,7 @@ import { useCompartir, textoCompartir } from './use-compartir';
 import AvisoCompartir from './aviso-compartir';
 import IconoCompartir from './icono-compartir';
 import { pedirCarreraEnFormulario } from '@/components/formularios/elegir-carrera';
+import { numeroWhatsAppDe } from '@/lib/whatsapp';
 import {
   getCareerPrefix,
   mensajeWhatsAppInfo,
@@ -40,7 +41,7 @@ export default function CareerModal({ carrera, onClose, initiallyVisible = false
 
   // WhatsApp link
   const waMsg = mensajeWhatsAppInfo(carrera);
-  const waHref = `https://wa.me/5491132973801?text=${encodeURIComponent(waMsg)}`;
+  const waHref = `https://wa.me/${numeroWhatsAppDe(isTeclabCourse ? 'teclab' : 'siglo21')}?text=${encodeURIComponent(waMsg)}`;
 
   // Share URL
   const shareUrl = typeof window !== 'undefined'

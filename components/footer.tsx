@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { numeroWhatsAppDe } from '@/lib/whatsapp';
+import { NUMERO_CAU, numeroWhatsAppDe } from '@/lib/whatsapp';
+import { numeroLegible } from '@/lib/whatsapp-qr';
 import './footer-teclab.css';
 
 /**
@@ -56,7 +57,7 @@ const COLUMNA = 'py-7 border-t border-[rgba(0,199,177,0.12)] lg:py-0 lg:border-t
  * `casa` cambia la identidad del pie. En /teclab la oferta es 100% online y se
  * vende a cualquier punto del pais: ahi no va ni la marca del CAU ni la sede,
  * porque una direccion se lee como un requisito de asistencia y frena al lead
- * que vive lejos. WhatsApp usa el número de la casa; el teléfono conserva el de la sede.
+ * que vive lejos. WhatsApp y el teléfono usan el número de la casa.
  */
 export default function SiteFooter({ casa = 'cau', fuente = '' }: {
   casa?: 'cau' | 'teclab';
@@ -65,13 +66,16 @@ export default function SiteFooter({ casa = 'cau', fuente = '' }: {
 } = {}) {
   const teclab = casa === 'teclab';
   const enlaces = ENLACES;
+  const numeroContacto = teclab ? numeroWhatsAppDe('teclab') : NUMERO_CAU;
+  // La misma forma corta que el pie mostraba a mano: «11 3297-3801».
+  const numeroDisplay = numeroLegible(numeroContacto).replace(/^\+54 9 /, '');
   // La sede tiene cuenta propia de Teclab desde el 10/10/2026: en /teclab el
   // ícono de Instagram lleva ahí y no a la cuenta del CAU.
   const redes = teclab
     ? REDES.map(red => red.label === 'Instagram'
       ? { ...red, href: 'https://www.instagram.com/teclab.villalugano/' }
       : red.label === 'WhatsApp'
-        ? { ...red, href: red.href.replace('5491132973801', numeroWhatsAppDe('teclab')) }
+        ? { ...red, href: red.href.replace(/wa\.me\/\d+/, `wa.me/${numeroWhatsAppDe('teclab')}`) }
         : red)
     : REDES;
 
@@ -160,7 +164,7 @@ export default function SiteFooter({ casa = 'cau', fuente = '' }: {
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 lg:w-8 lg:h-8 lg:rounded-lg" style={{ background: 'rgba(0, 199, 177, 0.1)', border: '1px solid rgba(0, 199, 177, 0.2)' }}>
                   <svg className="w-3.5 h-3.5 text-[#00c7b1]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
                 </span>
-                <a href="tel:+5491132973801" className="flex min-h-9 items-center justify-center whitespace-nowrap text-[13px] text-[#c0d5d0] transition-colors hover:text-white focus-visible:outline-none focus-visible:text-white lg:min-h-0 lg:justify-start lg:text-sm">11 3297-3801</a>
+                <a href={`tel:+${numeroContacto}`} className="flex min-h-9 items-center justify-center whitespace-nowrap text-[13px] text-[#c0d5d0] transition-colors hover:text-white focus-visible:outline-none focus-visible:text-white lg:min-h-0 lg:justify-start lg:text-sm">{numeroDisplay}</a>
                 </div>
               </li>
             </ul>

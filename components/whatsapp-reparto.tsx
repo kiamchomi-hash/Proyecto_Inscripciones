@@ -2,11 +2,11 @@
 
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { esDispositivoMovil, trackWhatsapp } from '@/lib/analytics';
-import { ASESORES, NUMERO_CAU } from '@/lib/whatsapp';
+import { ASESORES, NUMERO_CAU, NUMERO_TECLAB } from '@/lib/whatsapp';
 
 /**
- * Escucha los clics a WhatsApp: los mide siempre y, si hay más de un asesor,
- * los reparte entre ellos.
+ * Escucha los clics a WhatsApp del CAU y de Teclab: los mide siempre y, si hay
+ * más de un asesor, los del CAU los reparte entre ellos.
  *
  * Las dos cosas se hacen desde un solo listener delegado en `document` porque
  * los botones se pintan en 21 lugares —varios adentro de modales que se montan
@@ -80,10 +80,11 @@ export default function WhatsappReparto() {
       const enlace = (evento.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
       if (!enlace) return;
 
-      // Sólo el número del CAU. El de "compartir por WhatsApp" de las novedades
-      // no lleva número, y el de clases de apoyo lleva el del profesor.
+      // Los números del CAU y de Teclab. El de "compartir por WhatsApp" de las
+      // novedades no lleva número, y el de clases de apoyo lleva el del profesor.
       const href = enlace.getAttribute('href') ?? '';
-      if (!href.includes(`wa.me/${NUMERO_CAU}`)) return;
+      const esCau = href.includes(`wa.me/${NUMERO_CAU}`);
+      if (!esCau && !href.includes(`wa.me/${NUMERO_TECLAB}`)) return;
 
       trackWhatsapp(window.location.pathname);
 
@@ -93,7 +94,9 @@ export default function WhatsappReparto() {
       if (evento.button !== 0 || evento.metaKey || evento.ctrlKey
         || evento.shiftKey || evento.altKey) return;
 
-      const destino = reparte ? href.replace(`wa.me/${NUMERO_CAU}`, `wa.me/${asesor.numero}`) : href;
+      const destino = esCau && reparte
+        ? href.replace(`wa.me/${NUMERO_CAU}`, `wa.me/${asesor.numero}`)
+        : href;
 
       // En la computadora, WhatsApp Web se abre en otra pestaña (para quien
       // tiene la sesión iniciada) y esta página muestra el QR del mismo chat
@@ -108,7 +111,7 @@ export default function WhatsappReparto() {
         return;
       }
 
-      if (!reparte) return;
+      if (!esCau || !reparte) return;
       evento.preventDefault();
       if (enlace.target === '_blank') {
         window.open(destino, '_blank', 'noopener,noreferrer');

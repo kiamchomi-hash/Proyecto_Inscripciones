@@ -2,9 +2,10 @@
  * Los WhatsApp del CAU y cómo se reparten los leads entre los asesores.
  *
  * `NUMERO_CAU` es el número institucional: es el que sale escrito en el HTML de
- * los 21 botones, en el `telephone` del JSON-LD y en la ficha de Google. No se
- * sortea nada de eso — el dato estructurado tiene que ser estable, y el número
- * de la ficha es el del centro, no el del asesor que esté de turno.
+ * la mayoría de los botones, en el `telephone` del JSON-LD y en la ficha de
+ * Google. No se sortea nada de eso — el dato estructurado tiene que ser estable,
+ * y el número de la ficha es el del centro, no el del asesor que esté de turno.
+ * Las superficies de Teclab son la excepción: usan `NUMERO_TECLAB`.
  *
  * El reparto ocurre recién al hacer clic, en el navegador (ver
  * `components/whatsapp-reparto.tsx`). Tiene que ser ahí: las páginas son
@@ -18,8 +19,17 @@ import type { CasaId } from '@/components/formularios/casas';
 /** Villa Lugano, el que va escrito en el HTML. Formato de `wa.me`, sin `+`. */
 export const NUMERO_CAU = '5491132973801';
 
-/** El número de WhatsApp de la casa; hoy todas usan el del CAU. */
-export const numeroWhatsAppDe = (_casa: CasaId | null | undefined): string => NUMERO_CAU;
+/**
+ * La línea de Teclab. Desde el 12/12/2026 las consultas de Teclab vuelven acá
+ * —igual que entre el 16/11 y el 18/11/2026— porque el CAU no tiene acceso a
+ * su número. Sólo la usan las superficies de Teclab; el resto del sitio sigue
+ * con `NUMERO_CAU`.
+ */
+export const NUMERO_TECLAB = '5491166522722';
+
+/** El número que corresponde a la casa; sin casa, el del CAU. */
+export const numeroWhatsAppDe = (casa: CasaId | null | undefined): string =>
+  casa === 'teclab' ? NUMERO_TECLAB : NUMERO_CAU;
 
 /**
  * Entre quiénes se reparten las consultas que entran por WhatsApp. El primero

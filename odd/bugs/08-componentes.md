@@ -90,6 +90,7 @@ Revisión de bugs reales en el sector de componentes y páginas del sitio. Cada 
 - Ubicación: components/navbar.tsx:23, components/footer.tsx:33, components/faq-page.tsx:131, components/faq-page.tsx:347, components/faq-page.tsx:1008, components/contacto/contacto-page.tsx:408, components/index/career-modal.tsx:43, components/index/carousel-modal.tsx:749, components/index/carousel-modal.tsx:1138, components/index/carousel-modal.tsx:1144, paginas/calendario-academico/index.tsx:286, paginas/sobre-nosotros/index.tsx:57, paginas/sobre-nosotros/index.tsx:159, paginas/sobre-nosotros/index.tsx:358
 - Qué pasa: todos usan `wa.me/5491132973801`, que hoy coincide con `NUMERO_CAU` de lib/whatsapp.ts. No hay inconsistencia actual. El único punto frágil es components/footer.tsx:74, que reemplaza el número por `numeroWhatsAppDe('teclab')` buscando el literal `'5491132973801'`: si cambia la constante del CAU, ese `replace` deja de encontrar el texto y el pie de Teclab se queda con el número viejo, sin ningún error visible.
 - Arreglo mínimo propuesto: no aplica por ahora; si se toca el número, cambiar el `replace` por la interpolación directa de `numeroWhatsAppDe('teclab')` en el `href`.
+- **Arreglado (12/12/2026).** El pie reemplaza el número con `red.href.replace(/wa\.me\/\d+/, …)`, así que ya no depende del literal del CAU. El teléfono visible también usa el número de la casa.
 
 ## Recuento por severidad
 
