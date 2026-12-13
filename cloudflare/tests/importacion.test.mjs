@@ -83,12 +83,14 @@ test('batch fallido no deja tablas públicas parcialmente importadas', async t =
   assert.equal(await db.prepare('SELECT count(*) AS n FROM carreras').first('n'),0);
 });
 
-test('las excepciones SEO de Cloud Administration, Gestión Hotelera y Administración de Empresas conservan su texto', () => {
+test('las excepciones SEO de Cloud Administration, Seguros, Gestión Hotelera y Administración de Empresas conservan su texto', () => {
   // Antes se comparaban contra el port de Next; ese sitio ya no existe, así que
   // se fijan los valores para que un cambio accidental siga fallando acá.
   const fuente = readFileSync(new URL('../src/entrega/carrera-seo.ts', import.meta.url), 'utf8');
   const esperados = [
-    "Técnico Superior en Cloud Administration online | Teclab",
+    // 13/12/2026: nombran AWS y la matrícula de PAS, que las distinguen.
+    "Técnico en Cloud Administration con AWS online | Teclab",
+    "Tecnicatura Superior en Seguros y matrícula PAS | Teclab",
     "Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21",
     // Sin «Siglo 21»: atraía búsquedas de la licenciatura de la universidad.
     "Tecnicatura Superior en Administración de Empresas | Teclab",

@@ -27,9 +27,19 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     title: 'Tecnicatura Superior en Marketing Digital | Teclab',
     description: 'Tecnicatura en marketing digital cocreada con Google: recibite de Técnico Superior en Marketing Digital en 2 años, 100% online. Publicidad, contenidos y e-commerce.',
   },
+  // 13/12/2026: posición 9 para «tecnico en cloud administration» sin clics
+  // (Search Console, 13/11 al 10/12). El título y la descripción nombran la
+  // alianza con AWS Academy, que es lo que la distingue y ya dice la ficha.
   'Tecnicatura Superior en Cloud Administration': {
-    title: 'Técnico Superior en Cloud Administration online | Teclab',
-    description: 'Aprendé a administrar servicios en la nube con AWS, Azure y Google Cloud. Título oficial de Teclab en 2 años, 100% online. Conocé el plan de estudios.',
+    title: 'Técnico en Cloud Administration con AWS online | Teclab',
+    description: 'Tecnicatura en Cloud Administration creada con AWS Academy: prepara para certificaciones de AWS, con Azure y Google Cloud. 2 años, 100% online, título oficial.',
+  },
+  // 13/12/2026: posición 4,3 para «tecnicatura superior en seguros» con 0 clics
+  // en 65 impresiones. Se suma la matrícula de PAS sin examen ante la SSN, que
+  // ya explican la intro y la FAQ de la ficha.
+  'Tecnicatura Superior en Seguros': {
+    title: 'Tecnicatura Superior en Seguros y matrícula PAS | Teclab',
+    description: 'Tecnicatura en Seguros 100% online en 2 años. Al recibirte podés pedir la matrícula de Productor Asesor de Seguros ante la SSN sin rendir el examen. Título oficial.',
   },
   // Sin «Siglo 21» en el título (06/12/2026): la ficha aparecía en posición 6-7
   // para «administración de empresas siglo 21» y sus variantes —gente que busca
