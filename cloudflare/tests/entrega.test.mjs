@@ -9,6 +9,7 @@ import {
 import { aplicarCabeceras, cabecerasAssets, robotsDeRuta } from '../src/entrega/cabeceras.ts';
 import { generarRobots, generarSitemap } from '../src/entrega/sitemap-xml.ts';
 import { construirSitemap } from '../src/entrega/sitemap.ts';
+import { CARRERAS_NO_INDEXADAS, robotsCarrera } from '../src/entrega/noindex.ts';
 import { datosSitemap } from '../src/datos/sitemap.ts';
 import {
   CABECERAS_ESPERADAS, HSTS_ESPERADO, NOINDEX,
@@ -17,6 +18,19 @@ import {
 const CONFIG = './dist/server/wrangler.json';
 
 // Unidad: serialización, redirects y política de cabeceras. No toca red ni D1.
+test('las tecnicaturas de Siglo 21 que comparten carrera con Teclab no se indexan', () => {
+  for (const ruta of [
+    '/carreras/siglo-21-video-juegos',
+    '/carreras/tecnicatura-en-higiene-y-seguridad-laboral',
+    '/carreras/tecnicatura-en-direccion-de-protocolo-organizacion-de-eventos-y-rrpp',
+  ]) {
+    assert.ok(CARRERAS_NO_INDEXADAS.has(ruta), ruta);
+    assert.equal(robotsCarrera(ruta), 'noindex, follow', ruta);
+  }
+  // Sus pares de Teclab siguen indexadas.
+  assert.equal(robotsCarrera('/carreras/tecnicatura-superior-en-desarrollo-de-videojuegos'), undefined);
+});
+
 test('robots.txt reproduce exactamente las reglas de app/robots.ts', () => {
   assert.equal(
     generarRobots(),
