@@ -385,6 +385,18 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
               <ArrowIcon />
               Ver todas las carreras
             </Link>
+            {/* La misma carrera en la otra casa (carrera-equivalente.ts): quien
+                duda entre las dos pasa de una ficha a la otra sin volver al
+                catalogo. */}
+            {equivalente && (
+              <Link
+                href={`/carreras/${carreraToSlug(equivalente.carrera)}`}
+                className="career-all-careers career-otra-casa"
+                prefetch={false}
+              >
+                Prefiero esta carrera en {equivalente.casa === 'Teclab' ? 'Teclab' : 'Siglo 21'}
+              </Link>
+            )}
             {/* Quien dicta el programa. Hasta el 01/08/2026 la unica marca de
                 Teclab o de la Academia estaba en la fila de datos y en la franja
                 del final: quien llegaba desde Google leia el titulo, el hero y
@@ -436,7 +448,12 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
               </h1>
             ) : (
               <>
-                <p className="career-kicker">{prefix || carrera.nivel}</p>
+                {/* En las fichas de Siglo 21 el kicker repetia el nivel («Grado»,
+                    «Pregrado») encima del titulo: se saco el 13/12/2026. El dato
+                    sigue en la fila de Nivel. */}
+                {conMaterialTeclab && (
+                  <p className="career-kicker">{prefix || carrera.nivel}</p>
+                )}
                 <h1>{cleanName}</h1>
               </>
             )}
@@ -445,7 +462,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 carrera.descripcion ||
                 (isTeclab
                   ? `Estudiá ${nombreCompleto} 100% online con Teclab.`
-                  : `Formate en ${nombreCompleto} con el acompañamiento del CAU Villa Lugano.`)}
+                  : `Estudiá ${nombreCompleto} a distancia con la Universidad Siglo 21.`)}
             </p>
             <div className="career-hero-actions">
               {/* En Teclab la inscripción va primero: es lo que se lee antes, y

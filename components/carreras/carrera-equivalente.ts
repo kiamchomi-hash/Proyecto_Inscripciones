@@ -14,8 +14,17 @@ import { carreraFullName, type Carrera } from '@/components/index/types';
 type CarreraEnlace = Pick<Carrera, 'id' | 'nombre' | 'prefix' | 'nivel'>;
 
 // Por nombre completo, igual que SEO_ESPECIFICO: el id no se lee en el codigo.
+// Desde el 13/12/2026 entran todas las tecnicaturas que dictan las dos casas:
+// la ficha ofrece la de la otra casa arriba del titulo, para que la persona
+// elija sin volver al catalogo.
 const PAREJAS: [teclab: string, siglo21: string][] = [
   ['Tecnicatura Superior en Marketing Digital', 'Tecnicatura en Marketing y Publicidad Digital'],
+  ['Tecnicatura Superior en Relaciones Laborales', 'Tecnicatura en Relaciones Laborales'],
+  ['Tecnicatura Superior en Gestión Contable', 'Tecnicatura en Gestión Contable e impositiva'],
+  ['Tecnicatura Superior en Redes Informáticas', 'Tecnicatura en Redes Informáticas y Telecomunicaciones'],
+  ['Tecnicatura Superior en Desarrollo de Videojuegos', 'Tecnicatura en Diseño y Desarrollo de Videojuegos'],
+  ['Tecnicatura Superior en Higiene y Seguridad en el Trabajo', 'Tecnicatura en Higiene y Seguridad Laboral'],
+  ['Tecnicatura Superior en Planificación y Organización de Eventos', 'Tecnicatura en Dirección de Protocolo, Organización de Eventos y RRPP'],
 ];
 
 export interface Equivalente {

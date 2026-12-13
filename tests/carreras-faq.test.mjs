@@ -128,6 +128,8 @@ test('con precio, se conservan el enlace a la pareja de la otra casa y la lista'
   }));
   assert.match(html, /career-equivalente/);
   assert.match(html, /Universidad Siglo 21<\/a>/);
+  // Arriba del titulo, al lado de «Ver todas las carreras».
+  assert.match(html, /career-otra-casa[^>]*>Prefiero esta carrera en <!-- -->Siglo 21<\/a>|career-otra-casa[^>]*>Prefiero esta carrera en Siglo 21<\/a>/);
   assert.match(html, /Data Science/);
 });
 

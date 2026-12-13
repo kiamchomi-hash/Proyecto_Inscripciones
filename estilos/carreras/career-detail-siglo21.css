@@ -61,6 +61,8 @@
   letter-spacing: -.035em;
   line-height: 1;
   color: var(--s21-lila);
+  /* Sombra en petroleo para que el titulo se lea sobre cualquier foto. */
+  text-shadow: 0 2px 4px rgba(0, 30, 30, .55), 0 4px 32px rgba(0, 30, 30, .65);
 }
 
 @media (max-width: 900px) {
@@ -121,7 +123,8 @@
 
 .career-page--siglo21 .career-hero-intro {
   font-family: var(--s21-fuente);
-  color: rgba(242, 240, 247, .86);
+  color: rgba(242, 240, 247, .92);
+  text-shadow: 0 1px 3px rgba(0, 30, 30, .8), 0 2px 18px rgba(0, 30, 30, .6);
 }
 
 /* Botones en pildora. La accion principal es la pildora «Inscribite» del

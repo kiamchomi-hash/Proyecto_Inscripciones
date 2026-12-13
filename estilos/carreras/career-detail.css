@@ -143,6 +143,39 @@
   transform: translateX(-3px);
 }
 
+/* «Prefiero esta carrera en…» va con el color de la casa a la que lleva:
+   en Siglo 21 blanco con el azul de Teclab en el texto (relleno azul chocaba
+   con el petroleo), en Teclab la pildora cian de Siglo 21 con
+   texto en petroleo (blanco sobre ese cian da 2:1). Los valores van fijos
+   porque las variables de cada casa solo existen en su propia ficha. */
+.career-page--siglo21 .career-all-careers.career-otra-casa {
+  border-color: #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: #0055f0;
+}
+
+.career-page--siglo21 .career-all-careers.career-otra-casa:hover {
+  border-color: #dfe8ff;
+  background: #dfe8ff;
+  color: #0047c9;
+  transform: none;
+}
+
+.career-page--teclab .career-all-careers.career-otra-casa {
+  border-color: #2fc1b0;
+  background: #2fc1b0;
+  color: #003838;
+  font-weight: 700;
+}
+
+.career-page--teclab .career-all-careers.career-otra-casa:hover {
+  border-color: #5fd6c8;
+  background: #4fd0c1;
+  color: #003838;
+  transform: none;
+}
+
 .career-breadcrumb a {
   padding: 0 .1rem;
   transition: color .2s ease;
@@ -1327,6 +1360,12 @@
     justify-content: center;
   }
 
+  /* El cambio de casa ocupa su propia linea, debajo del sello. */
+  .career-all-careers.career-otra-casa {
+    flex: 1 0 100%;
+    order: 1;
+  }
+
   .career-breadcrumb {
     flex: 3 1 0;
     min-width: 0;
@@ -1397,6 +1436,11 @@
      De 641px para arriba entran los dos en una linea y se quedan. */
   .career-all-careers {
     display: none;
+  }
+
+  /* El de la otra casa si queda: no repite ningun enlace de las migas. */
+  .career-all-careers.career-otra-casa {
+    display: inline-flex;
   }
 
   /* Solas en la fila, las migas vuelven a la izquierda. El centrado del bloque
