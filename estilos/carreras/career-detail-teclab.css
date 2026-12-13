@@ -61,6 +61,14 @@
   .career-page--teclab:not(.career-page--no-image) .career-hero-inner {
     padding-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
   }
+
+  /* Teclab tiene cuatro botones en el hero (Ver precio de mas): suman unos
+     835px y con el tope general de 780px «Ver info» caia a otra linea. El
+     titulo y la bajada tienen su propio ancho maximo, asi que esto solo
+     ensancha la fila de botones. */
+  .career-page--teclab .career-hero-copy {
+    max-width: 880px;
+  }
 }
 
 .career-page--teclab .career-hero-media::after {
