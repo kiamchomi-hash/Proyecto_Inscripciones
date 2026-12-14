@@ -1,0 +1,21 @@
+# SEO por casa, 14/12/2026
+
+- Informe local de Search Console del 13/12, `herramientas/vigilancia-logs/seo-20261213.md`: datos del 13/11 al 10/12 frente al 16/10 al 12/11. Archivo privado, no se versiona.
+- [Base académica de Teclab](../conocimiento/teclab.md): habilidades, materias, títulos y certificados intermedios de Data Science y Programación.
+- [Fichas de Teclab](../components/index/teclab.ts): relación de Data Science con AWS Academy y URL institucional.
+- [Relevamiento de las fichas oficiales](2026-10-07-faq-seo-teclab.md): alcance de las competencias de ambas carreras.
+- [Data Science en Teclab](https://teclab.edu.ar/carrera/carrera-de-data-science/): fuente identificada en el relevamiento, sin nueva consulta remota.
+- [Programación en Teclab](https://teclab.edu.ar/carrera/tecnico-superior-en-programacion/): fuente identificada en el relevamiento, sin nueva consulta remota.
+- [Data Science en el CAU](https://www.siglo21sur.com/carreras/tecnicatura-superior-en-data-science): destino de la comparación.
+- [Programación en el CAU](https://www.siglo21sur.com/carreras/tecnicatura-superior-en-programacion): destino de la comparación.
+- [Search Console del dominio](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Asiglo21sur.com): consultas de solo lectura por URL, búsqueda y país el 14/12/2026.
+- [Diseño de Producto Digital](../public/planes/teclab/diseno-de-producto-digital.pdf), [Gestión Ambiental](../public/planes/teclab/gestion-ambiental.pdf) y [Relaciones Laborales](../public/planes/teclab/relaciones-laborales.pdf): duración, modalidad y orientación de cada tecnicatura.
+- [Redes Informáticas](../public/planes/teclab/redes-informaticas.pdf) y [Seguridad Informática](../public/planes/teclab/seguridad-informatica.pdf): duración y modalidad; para las materias comunes también se usó la base académica.
+- [Programación](../public/planes/teclab/programacion.pdf), [Data Science](../public/planes/teclab/data-science.pdf) y [Gestión Contable](../public/planes/teclab/gestion-contable.pdf): duración y modalidad para la guía de dos años.
+- [Gestión de IA](../sql/2026-11-16-alta-teclab-gestion-ia.sql) y [Diseño y Desarrollo de IA](../sql/2026-11-20-altas-teclab-2027.sql): materias y perfiles en los archivos de alta, sin ejecutar SQL.
+- [Base académica de Siglo 21](../conocimiento/siglo21.md): perfiles de la tecnicatura de Hidrocarburos, Martillero, Procurador, Criminología y Terapia Ocupacional.
+- [Relevamiento de la licenciatura](2026-10-03-altas-cinco-carreras-home-siglo21.md) y [plan verificado](../tests/fixtures/altas-cinco-carreras-siglo21.json): duración, modalidad y materias de Hidrocarburos. No se infirieron equivalencias.
+- [Revisión de Procurador](2026-10-07_faq-seo-tres-carreras.md): distinción entre las tareas de procuración y el asesoramiento jurídico.
+- [Martillero](https://21.edu.ar/carreras-y-programas/martillero-corredor-publico-y-corredor-inmobiliario): la FAQ oficial indica dos años y medio, no los tres de la ficha local. Se omite la duración en el metadato sin modificar la ficha.
+- [Tecnicatura en Hidrocarburos](https://21.edu.ar/carreras-y-programas/tecnicatura-en-hidrocarburos-y-geociencia): la FAQ oficial y la ficha del CAU confirman dos años y medio. Se corrige el borrador preparado con la fuente interna anterior.
+- [Licenciatura en Hidrocarburos](https://21.edu.ar/carreras-y-programas/licenciatura-en-hidrocarburos-y-geociencias): la ficha oficial confirma cuatro años y modalidad a distancia.

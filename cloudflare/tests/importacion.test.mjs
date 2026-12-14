@@ -83,11 +83,27 @@ test('batch fallido no deja tablas públicas parcialmente importadas', async t =
   assert.equal(await db.prepare('SELECT count(*) AS n FROM carreras').first('n'),0);
 });
 
-test('las excepciones SEO de Cloud Administration, Seguros, Gestión Hotelera y Administración de Empresas conservan su texto', () => {
+test('las descripciones de Siglo 21 distinguen la duración y el perfil de cada carrera', () => {
+  const fuente = readFileSync(new URL('../src/entrega/carrera-seo.ts', import.meta.url), 'utf8');
+  const esperadas = [
+    "Estudiá Hidrocarburos y Geociencias en 2 años y medio. Conocé el plan, la cursada a distancia y cómo se monitorean las operaciones de petróleo y gas.",
+    "Estudiá geología, reservorios y evaluación de impacto ambiental en la industria del petróleo y el gas. Licenciatura de 4 años en modalidad Distribuida Home.",
+    "Estudiá Martillero y Corredor Público en Siglo 21. Conocé la formación en subastas y corretaje inmobiliario, el plan de estudios y la modalidad a distancia.",
+    "Estudiá Criminología y Seguridad en Siglo 21. Conocé el plan de 4 años y cómo se trabaja el análisis del delito y la investigación criminal desde el inicio.",
+    "Estudiá Terapia Ocupacional y Desarrollo Humano en Siglo 21. Son 4 años de formación con prácticas presenciales en instituciones de salud.",
+  ];
+  for (const texto of esperadas) assert.ok(fuente.includes(`description: '${texto}'`), texto);
+});
+
+test('las excepciones SEO de Teclab conservan sus títulos', () => {
   // Antes se comparaban contra el port de Next; ese sitio ya no existe, así que
   // se fijan los valores para que un cambio accidental siga fallando acá.
   const fuente = readFileSync(new URL('../src/entrega/carrera-seo.ts', import.meta.url), 'utf8');
   const esperados = [
+    "Tecnicatura en Data Science (Ciencia de Datos) | Teclab",
+    "Tecnicatura en Diseño de Producto Digital | Teclab",
+    "Tecnicatura en Gestión Ambiental a distancia | Teclab",
+    "Tecnicatura Superior en Relaciones Laborales | Teclab",
     // 13/12/2026: nombran AWS y la matrícula de PAS, que las distinguen.
     "Técnico en Cloud Administration con AWS online | Teclab",
     "Tecnicatura Superior en Seguros y matrícula PAS | Teclab",

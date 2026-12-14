@@ -16,6 +16,8 @@ El orden que manda sobre todo lo demás, fijado por el usuario:
 
 La prioridad de esta lista ordena el backlog; la cola ordena qué se propone hacer ahora. Se avanza de a un pendiente: si el usuario dice que no por ahora, no se marca como resuelto ni se cambia su prioridad; se lo baja al final de la cola activa y se propone el siguiente. Si no hay una cola activa explícita, se arma siguiendo el orden de prioridad de esta lista. Al retomar una tarea aplazada, vuelve a su lugar según la prioridad original.
 
+- [ ] **SEO por casa y artículos (14/12/2026).** Una oportunidad por vez, primero Teclab y después Siglo 21. [Orden, borradores y medición](odd/tasks/seo-por-casa.md).
+
 **Aplazados en la cola actual (20/11/2026):**
 
 - Cargar Diseño y Desarrollo de IA y Comunicación Digital (pendiente 1): **Diseño y Desarrollo de IA cargado el 20/11/2026** (id 251, con el alta de Administración de Negocios Digitales Financieros, id 252) tras confirmarlo el asesor; sigue pendiente Comunicación Digital, esperar a que Teclab la publique. Quedan sin precio y sin resolución las dos del 20/11.

@@ -27,6 +27,22 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     title: 'Tecnicatura Superior en Marketing Digital | Teclab',
     description: 'Tecnicatura en marketing digital cocreada con Google: recibite de Técnico Superior en Marketing Digital en 2 años, 100% online. Publicidad, contenidos y e-commerce.',
   },
+  'Tecnicatura Superior en Diseño de Producto Digital': {
+    title: 'Tecnicatura en Diseño de Producto Digital | Teclab',
+    description: 'Aprendé a diseñar productos digitales, priorizar necesidades de usuarios y planificar mejoras. Tecnicatura 100% online de 2 años en Teclab.',
+  },
+  'Tecnicatura Superior en Gestión Ambiental': {
+    title: 'Tecnicatura en Gestión Ambiental a distancia | Teclab',
+    description: 'Estudiá gestión de residuos, economía circular y evaluación de impacto ambiental. Tecnicatura de 2 años, 100% online, con certificado intermedio.',
+  },
+  'Tecnicatura Superior en Relaciones Laborales': {
+    title: 'Tecnicatura Superior en Relaciones Laborales | Teclab',
+    description: 'Estudiá normativa laboral y gestión de personal en Teclab. En 2 años obtenés el título de Técnico Superior en Relaciones Laborales, con cursada online.',
+  },
+  'Tecnicatura Superior en Data Science': {
+    title: 'Tecnicatura en Data Science (Ciencia de Datos) | Teclab',
+    description: 'Aprendé a programar en Python, analizar datos y evaluar modelos de machine learning. Tecnicatura online de 2 años de Teclab en alianza con AWS Academy.',
+  },
   // 13/12/2026: posición 9 para «tecnico en cloud administration» sin clics
   // (Search Console, 13/11 al 10/12). El título y la descripción nombran la
   // alianza con AWS Academy, que es lo que la distingue y ya dice la ficha.
@@ -59,6 +75,23 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
   'Tecnicatura en Marketing y Publicidad Digital': {
     title: 'Tecnicatura en Marketing y Publicidad Digital | Siglo 21',
     description: 'Marketing digital en Universidad Siglo 21: SEO/SEM, redes sociales y email marketing. Tecnicatura a distancia de 2 años. Consultá el plan de estudios.',
+  },
+  'Tecnicatura en Hidrocarburos y Geociencias': {
+    title: 'Tecnicatura en Hidrocarburos y Geociencias | Siglo 21',
+    description: 'Estudiá Hidrocarburos y Geociencias en 2 años y medio. Conocé el plan, la cursada a distancia y cómo se monitorean las operaciones de petróleo y gas.',
+  },
+  'Licenciatura en Hidrocarburos y Geociencias': {
+    title: 'Licenciatura en Hidrocarburos y Geociencias | Siglo 21',
+    description: 'Estudiá geología, reservorios y evaluación de impacto ambiental en la industria del petróleo y el gas. Licenciatura de 4 años en modalidad Distribuida Home.',
+  },
+  'Martillero, Corredor Público y Corredor Inmobiliario': {
+    description: 'Estudiá Martillero y Corredor Público en Siglo 21. Conocé la formación en subastas y corretaje inmobiliario, el plan de estudios y la modalidad a distancia.',
+  },
+  'Licenciatura en Criminología y Seguridad': {
+    description: 'Estudiá Criminología y Seguridad en Siglo 21. Conocé el plan de 4 años y cómo se trabaja el análisis del delito y la investigación criminal desde el inicio.',
+  },
+  'Licenciatura en Terapia Ocupacional y Desarrollo Humano': {
+    description: 'Estudiá Terapia Ocupacional y Desarrollo Humano en Siglo 21. Son 4 años de formación con prácticas presenciales en instituciones de salud.',
   },
   Procurador: {
     title: 'Procurador a Distancia | Universidad Siglo 21',
