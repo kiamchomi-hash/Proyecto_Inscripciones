@@ -82,8 +82,8 @@ export function eventoValido(superficie: SuperficieTeclab, valor: unknown): valo
 }
 
 /**
- * Qué CTA es un enlace. Los `wa.me` de estas superficies llevan el número de
- * Teclab; inscribirse es la página dedicada o cualquiera de los dos formularios;
+ * Qué CTA es un enlace. Los `wa.me` de estas superficies llevan el número del
+ * CAU; inscribirse es la página dedicada o cualquiera de los dos formularios;
  * otra ficha es una relacionada. `actual` es la ruta de la ficha, para no
  * contar como relacionada un enlace a sí misma.
  */

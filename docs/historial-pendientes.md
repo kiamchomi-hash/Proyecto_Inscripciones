@@ -36,6 +36,10 @@ Reorganizado y depurado el 30/09/2026. Los cierres y reformulaciones indican su 
 
 - [x] **Completar la revisión del checklist para Proyectos Mineros, Higiene y Seguridad y Gestión Ambiental.** Se contrastaron las fichas oficiales, el catálogo y sitemap publicados, los planes visibles, los materiales locales, los perfiles del test y las pruebas relacionadas; pasaron 35 pruebas locales. Quedaron expresamente sin confirmar D1 y precios vigentes, la carga manual a HubSpot y la indexación real en Google. La discrepancia del folleto (24 frente a 25 tecnicaturas) se abrió como pendiente separado; los seguimientos que no podían darse por aprobados no se presentaron como verificados. [Fuentes y alcance](../referencias/2026-11-19-checklist-teclab-tres-carreras.md).
 
+## WhatsApp de Teclab — vuelta al número de la sede, 14/12/2026
+
+- [x] **Volver el WhatsApp de Teclab al número de la sede.** Recuperado el acceso a la línea de la sede, se revierte 920d2dc: `numeroWhatsAppDe('teclab')` vuelve a 5491132973801, desaparece `NUMERO_TECLAB` y `WhatsappReparto` vuelve a medir sólo el número del CAU. Se revirtieron también las pruebas, el ejemplo de mail y las referencias de paridad.
+
 ## WhatsApp de Teclab — desvío al 11 6652-2722, 12/12/2026
 
 - [x] **Atender las consultas de Teclab en el 11 6652-2722.** El CAU no tiene acceso a su línea (5491132973801), así que las superficies de Teclab vuelven al número que ya se usó entre el 16/11 y el 18/11: `numeroWhatsAppDe('teclab')` devuelve `NUMERO_TECLAB` (5491166522722). Cambian navbar, modales, fichas, test vocacional, formularios, el pie (WhatsApp y teléfono visible) y el mail de precio de Teclab; el resto del sitio conserva `NUMERO_CAU`. `WhatsappReparto` vuelve a medir los dos números. Se actualizaron `tests/whatsapp.test.mjs`, `tests/mail-precio.test.mjs`, el ejemplo `docs/mails/mail-inicio-teclab.html` y las referencias de paridad. En verde: `npm run check`. `npm run test:paridad` conserva una diferencia previa en `/imagenes` (la referencia guarda 12 imágenes y el sitio lista 331), ajena a este cambio.
