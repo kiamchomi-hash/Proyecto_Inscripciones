@@ -69,9 +69,14 @@ export default {
       });
     }
     const claveBase = cacheDeBorde ? claveDeCache(request, url) : null;
-    const urlCache = new URL(url);
-    if (version) urlCache.searchParams.append('__worker_version', version);
-    const clave = claveBase && version ? new Request(urlCache, { method: 'GET' }) : claveBase;
+    // La versión se suma sobre la clave ya normalizada, no sobre la URL pedida:
+    // si no, los parámetros de campaña volverían a separar las copias.
+    let clave = claveBase;
+    if (claveBase && version) {
+      const urlCache = new URL(claveBase.url);
+      urlCache.searchParams.append('__worker_version', version);
+      clave = new Request(urlCache, { method: 'GET' });
+    }
     if (clave) {
       const copia = await cacheDeBorde!.match(clave);
       if (copia) return servirDesdeCopia(copia);

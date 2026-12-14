@@ -74,6 +74,26 @@ test('la clave de caché es sólo GET del dominio canónico y nunca rutas privad
   assert.equal(clave.url, url('/carreras/x?utm=1').toString());
 });
 
+test('los parámetros de campaña no separan las copias del borde', () => {
+  // Cada clic de un anuncio trae un gclid distinto: si entrara a la clave, todo
+  // el tráfico pago pagaría el render completo en vez de leer la copia.
+  const clave = (ruta) => claveDeCache(new Request(url(ruta).toString()), url(ruta)).url;
+  const limpia = url('/carreras/x').toString();
+  for (const ruta of [
+    '/carreras/x?utm_source=google&utm_medium=cpc&gclid=abc',
+    '/carreras/x?fbclid=1',
+    '/carreras/x?gad_source=1&gbraid=2&wbraid=3&msclkid=4&_gl=5&srsltid=6',
+    '/carreras/x?UTM_Campaign=Mayus',
+  ]) assert.equal(clave(ruta), limpia, ruta);
+  // Lo que no es seguimiento se conserva, en su orden.
+  assert.equal(clave('/carreras/x?b=2&utm_source=g&a=1'), url('/carreras/x?b=2&a=1').toString());
+});
+
+test('el entry suma la versión sobre la clave normalizada', () => {
+  assert.match(worker, /new URL\(claveBase\.url\)/);
+  assert.doesNotMatch(worker, /const urlCache = new URL\(url\)/);
+});
+
 test('la copia se guarda con frescura de borde y se sirve con la del navegador', () => {
   const { respuesta } = normalizarParaCache(html(), new Request(url('/').toString()), url('/'));
 

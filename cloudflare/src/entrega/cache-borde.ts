@@ -64,12 +64,24 @@ export function normalizarParaCache(
   return { respuesta: salida, publica: true };
 }
 
+/**
+ * Parámetros de seguimiento de campañas. Ninguna página arma su HTML con ellos
+ * (sólo los redirects copian la query, y un redirect nunca se guarda), pero
+ * cada clic de un anuncio trae un `gclid` distinto: si entraran a la clave,
+ * todo el tráfico pago sería un cache miss y pagaría el render completo.
+ */
+const SEGUIMIENTO = /^(?:utm_.+|gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|fbclid|msclkid|ttclid|mc_cid|mc_eid|_gl|srsltid)$/i;
+
 /** Sólo GET, sólo el dominio publicado, y nunca las rutas privadas o de API. */
 export function claveDeCache(request: Request, url: URL): Request | null {
   if (request.method !== 'GET') return null;
   if (url.hostname !== CANONICO) return null;
   if (!HTML_PUBLICO.test(url.pathname)) return null;
-  return new Request(url.toString(), { method: 'GET' });
+  const clave = new URL(url);
+  for (const nombre of [...clave.searchParams.keys()]) {
+    if (SEGUIMIENTO.test(nombre)) clave.searchParams.delete(nombre);
+  }
+  return new Request(clave.toString(), { method: 'GET' });
 }
 
 /**
