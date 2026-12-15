@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import type { APIRoute } from 'astro';
 import { carreraToSlug } from '@/components/index/types';
-import { carrerasPublicas, carreraPorSlug } from '../../datos/carreras';
+import { fichaPublica } from '../../datos/carreras';
 import { construirMarkdownCarrera } from '../../entrega/markdown-carrera';
 import { destinoRetirada, esCarreraRetirada, esFichaRetirada, esNivelRetirado } from '../../entrega/retiradas';
 
@@ -12,8 +12,7 @@ import { destinoRetirada, esCarreraRetirada, esFichaRetirada, esNivelRetirado } 
 // deploy. Las fichas retiradas siguen la misma regla que su HTML: 301 a topykly.
 export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug ?? '';
-  const carreras = await carrerasPublicas(env.DB);
-  const carrera = carreraPorSlug(carreras, slug);
+  const carrera = (await fichaPublica(env.DB, slug))?.carrera;
 
   if (!carrera) {
     if (esCarreraRetirada(slug) || await esFichaRetirada(env.DB, slug)) {

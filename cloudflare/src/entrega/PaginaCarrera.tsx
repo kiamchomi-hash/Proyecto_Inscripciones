@@ -13,11 +13,13 @@ import { duracionISO } from '@/lib/duracion-iso';
 import { ContextoTurnstile, type ConfigTurnstile } from './turnstile-contexto';
 
 /** Mismo reparto determinista de seis hermanas y dos cruzadas que la ficha Next. */
-export function relacionadasCarrera(carrera: Carrera, carreras: Carrera[]) {
+type CarreraHermana = Pick<Carrera, 'id' | 'nombre' | 'nivel' | 'prefix'>;
+
+export function relacionadasCarrera(carrera: CarreraHermana, carreras: CarreraHermana[]) {
   const hermanas = esCursoTeclab(carrera) ? carreras.filter(esTeclab)
     : carreras.filter(c => c.nivel === carrera.nivel && c.id !== carrera.id);
   const area = getAreaForCarrera(carrera);
-  const rotar = (lista: Carrera[], paso: number, cuantas: number) => lista.length
+  const rotar = (lista: CarreraHermana[], paso: number, cuantas: number) => lista.length
     ? Array.from({ length: Math.min(cuantas, lista.length) }, (_, i) => lista[((carrera.id * paso) % lista.length + i) % lista.length]) : [];
   const porArea = rotar(area ? hermanas.filter(c => getAreaForCarrera(c) === area) : [], 3, 3);
   const porNivel = rotar(hermanas, 6, hermanas.length).filter(c => !porArea.some(a => a.id === c.id));

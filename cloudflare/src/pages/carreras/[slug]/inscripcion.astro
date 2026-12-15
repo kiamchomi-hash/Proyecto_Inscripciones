@@ -2,7 +2,7 @@
 import { env } from 'cloudflare:workers';
 import Sitio from '../../../layouts/Sitio.astro';
 import PaginaInscripcionCarrera from '../../../entrega/PaginaInscripcionCarrera';
-import { carrerasPublicas, carreraPorSlug } from '../../../datos/carreras';
+import { fichaPublica } from '../../../datos/carreras';
 import { configTurnstile } from '../../../entrega/entorno-publico';
 import { casaDeCarrera } from '@/components/formularios/casas';
 import { SITIO, tieneInscripcionPropia, rutaInscripcion, tituloInscripcion, descripcionInscripcion, ogInscripcion } from '@/components/carreras/inscripcion-carrera';
@@ -12,10 +12,10 @@ import '@/components/index/modales.css';
 import '@/components/formularios/formulario-lead.css';
 import '@/estilos/carreras/[slug]/inscripcion/inscripcion.css';
 
-const carreras = await carrerasPublicas(env.DB);
 const slug = Astro.params.slug!;
-const carrera = carreraPorSlug(carreras, slug);
-if (!carrera || !tieneInscripcionPropia(carrera)) return new Response(null, { status: 404 });
+const ficha = await fichaPublica(env.DB, slug);
+if (!ficha || !tieneInscripcionPropia(ficha.carrera)) return new Response(null, { status: 404 });
+const { carrera, carreras } = ficha;
 const ruta = rutaInscripcion(carrera);
 if (`/carreras/${slug}/inscripcion` !== ruta) return Astro.redirect(ruta, 308);
 const casa = casaDeCarrera(carrera) === 'siglo21' ? 'siglo21' : 'teclab';

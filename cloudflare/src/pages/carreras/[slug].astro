@@ -7,7 +7,7 @@ import { imagenHeroCarrera } from '@/components/carreras/career-content';
 import { robotsCarrera } from '../../entrega/noindex';
 import { encodeImagePath } from '@/lib/imagenes/rutas';
 import { srcSetDe } from '@/lib/imagenes/responsivas';
-import { carrerasPublicas, carreraPorSlug } from '../../datos/carreras';
+import { fichaPublica } from '../../datos/carreras';
 import { seoCarrera } from '../../entrega/carrera-seo';
 import { configTurnstile } from '../../entrega/entorno-publico';
 import { redirectCarrera } from '../../entrega/redirects-carreras';
@@ -30,10 +30,9 @@ if (redirect) {
   const query = Astro.url.search;
   return Astro.redirect(`${redirect.destino}${query}`, redirect.status);
 }
-const carreras = await carrerasPublicas(env.DB);
 const slug = Astro.params.slug!;
-const carrera = carreraPorSlug(carreras, slug);
-if (!carrera) {
+const ficha = await fichaPublica(env.DB, slug);
+if (!ficha) {
   // Una ficha de la Academia se mudó a topykly: va derecho a su ficha nueva,
   // con el mismo slug. El nivel ya no es visible, así que se busca en la base.
   if (esCarreraRetirada(slug) || await esFichaRetirada(env.DB, slug)) {
@@ -41,6 +40,7 @@ if (!carrera) {
   }
   return new Response(null, { status: 404 });
 }
+const { carrera, carreras } = ficha;
 const ruta = `/carreras/${carreraToSlug(carrera)}`;
 // Por si alguna vuelve a quedar visible en la base: también va a topykly.
 if (esNivelRetirado(carrera.nivel)) return Astro.redirect(destinoRetirada(ruta), 301);

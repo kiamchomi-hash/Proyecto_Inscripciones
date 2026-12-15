@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { crearD1, insertarCarrera } from './helpers/d1.mjs';
-import { carrerasPublicas, carreraPorSlug } from '../src/datos/carreras.ts';
+import { carrerasPublicas, carreraPorSlug, catalogoLiviano, fichaPublica } from '../src/datos/carreras.ts';
 import { redirectCarrera } from '../src/entrega/redirects-carreras.ts';
 
 test('redirects de fichas conservan destinos y códigos, sin ampliar a otras familias', () => {
@@ -50,6 +50,27 @@ test('fichas: proyección explícita, taxonomía, slug viejo y validación de sl
   assert.doesNotMatch(JSON.stringify(filas), /PRIVADO|descuento_especial/);
   await db.prepare('UPDATE carreras SET slides=?1 WHERE id=1').bind('[{"type":"desconocido"}]').run();
   await assert.rejects(carrerasPublicas(db), /Detalle inválido/);
+});
+
+test('la ficha procesa sólo su carrera y lista las demás en versión liviana', async t => {
+  const { db } = await crearD1(t);
+  await insertarCarrera(db, 1, { nombre: 'Administración', prefix: 'Licenciatura en', descuento_especial: '"PRIVADO"' });
+  await insertarCarrera(db, 2, { nombre: 'Contador Público', prefix: null });
+  await insertarCarrera(db, 3, { nombre: 'Oculta', activa: 0 });
+
+  const completa = (await carrerasPublicas(db)).find(c => c.id === 1);
+  const ficha = await fichaPublica(db, 'LICENCIATURA_EN_ADMINISTRACION');
+  assert.deepEqual(ficha.carrera, completa, 'la ficha es idéntica a la del catálogo completo');
+  assert.deepEqual(ficha.carreras.map(c => c.id), [1, 2]);
+  assert.deepEqual(Object.keys(ficha.carreras[0]).sort(), ['duracion', 'id', 'nivel', 'nombre', 'prefix', 'proximamente']);
+  assert.doesNotMatch(JSON.stringify(ficha), /PRIVADO|descuento_especial/);
+  assert.equal(await fichaPublica(db, 'no-existe'), null);
+  assert.deepEqual(await catalogoLiviano(db), ficha.carreras);
+
+  // Slides inválidos en otra carrera ya no tiran abajo esta ficha; la suya sí falla.
+  await db.prepare('UPDATE carreras SET slides=?1 WHERE id=2').bind('[{"type":"desconocido"}]').run();
+  assert.equal((await fichaPublica(db, 'licenciatura-en-administracion')).carrera.id, 1);
+  await assert.rejects(fichaPublica(db, 'contador-publico'), /Detalle inválido/);
 });
 
 test('licencias conservan copyright original y el build no contiene legajos', () => {

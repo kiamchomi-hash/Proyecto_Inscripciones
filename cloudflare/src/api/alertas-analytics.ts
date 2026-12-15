@@ -3,7 +3,7 @@ import { registrarSalidaCalendario } from '../datos/calendario.ts';
 import { registrarEventoVocacional } from '../datos/vocacional-embudo.ts';
 import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
-import { carrerasPublicas, carreraPorSlug } from '../datos/carreras.ts';
+import { catalogoLiviano, carreraPorSlug } from '../datos/carreras.ts';
 import { esCursoTeclab, esTeclab } from '../../../components/index/teclab.ts';
 import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
 import { ipConfiable } from './ip.ts';
@@ -62,7 +62,7 @@ export async function esPaginaTeclab(db: D1Database, origen: string): Promise<bo
   const ficha = /^\/carreras\/([^/?#]+)\/?$/.exec(origen);
   if (!ficha) return false;
   try {
-    const carrera = carreraPorSlug(await carrerasPublicas(db), decodeURIComponent(ficha[1]));
+    const carrera = carreraPorSlug(await catalogoLiviano(db), decodeURIComponent(ficha[1]));
     return Boolean(carrera && (esTeclab(carrera) || esCursoTeclab(carrera)));
   } catch {
     return false;
