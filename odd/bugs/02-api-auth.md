@@ -40,7 +40,7 @@ Sector revisado: `cloudflare/src/api/{auth,seguro,runtime,revalidar,indexnow,cor
 
 ## Hallazgo 5 — baja — `/api/correo-prueba` dice que no toca D1 pero escribe en `suscripciones_newsletter`, y no tiene límite de tasa
 
-- **Parcial.** El comentario ya dice que escribe la fila de baja. El límite de tasa queda pendiente: hay que pasarle la base al handler.
+- **Arreglado (17/12/2026).** El comentario ya dice que escribe la fila de baja. Se agregó límite de tasa por `comprobarCupo` (5 por hora, clave `correo-prueba`): la página pasa `db` al handler, que devuelve 429 «Demasiadas solicitudes» al superarlo y no consume cupo con bearer inválido. Prueba nueva en `tests/envios.test.mjs`.
 
 - Ubicación: `cloudflare/src/api/correo-prueba.ts:10-13` (el comentario «no toca D1 ni el outbox») y `cloudflare/src/pages/api/correo-prueba.ts:25` (`idBaja: db ? email => idParaBaja(db, email) : undefined`); `idParaBaja` está en `cloudflare/src/datos/newsletter.ts:62-73`.
 - Qué está mal: `idParaBaja` hace un `INSERT ... ON CONFLICT ... RETURNING id` sobre `suscripciones_newsletter` con `activo = 0`. Cada ejecución de la prueba escribe (o reutiliza) una fila real de la lista de correo, así que el contrato documentado es falso y la prueba tiene un efecto lateral sobre datos de producción. Además el handler no tiene ningún tope de tasa propio: el secreto es la única barrera, y con el secreto filtrado se pueden mandar correos ilimitados al destino fijo y crear consultas sin techo.

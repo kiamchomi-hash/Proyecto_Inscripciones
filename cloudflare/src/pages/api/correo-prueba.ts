@@ -14,6 +14,7 @@ export const POST: APIRoute = ({ request }) => {
   return manejarCorreoPrueba(request, {
     secreto: secretoCorreoPrueba(),
     destino: destinoCorreoPrueba(),
+    db,
     idBaja: db ? email => idParaBaja(db, email) : undefined,
     mail: binding ? (para, bajaUrl) => enviarCorreoDePrueba(binding, para, bajaUrl) : undefined,
   });

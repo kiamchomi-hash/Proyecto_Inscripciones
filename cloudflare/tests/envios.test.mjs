@@ -583,6 +583,24 @@ test('correo-prueba: rechazo con código 502 y ambiguo 504, sin mensaje del prov
   assert.deepEqual(await ambiguo.json(), { error: 'TypeError' });
 });
 
+test('correo-prueba: el cupo corta tras 5 envíos por hora y el bearer inválido no consume', async t => {
+  const { db } = await crearD1(t);
+  let enviados = 0;
+  const base = {
+    secreto: 's', destino: 'x@example.invalid', db, idBaja: async () => ID_PRUEBA,
+    mail: async () => { enviados += 1; return 'enviado'; },
+  };
+  const otro = await pedirPrueba('otro', base);
+  assert.equal(otro.status, 401);
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal((await pedirPrueba('s', base)).status, 200);
+  }
+  const cortado = await pedirPrueba('s', base);
+  assert.equal(cortado.status, 429);
+  assert.deepEqual(await cortado.json(), { error: 'Demasiadas solicitudes' });
+  assert.equal(enviados, 5);
+});
+
 test('mail: un transporte sin configurar no consume la reserva de 168 h', async t => {
   const { db } = await crearD1(t);
   await prepararPrecio(db);

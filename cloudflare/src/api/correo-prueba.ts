@@ -1,4 +1,5 @@
 import { BASE_PROD } from '../../../lib/vigilancia-esperado.ts';
+import { comprobarCupo } from '../datos/control.ts';
 import { rechazoBearer } from './auth.ts';
 import {
   ErrorAmbiguo, ErrorRechazo, type ResultadoTransporte,
@@ -25,10 +26,15 @@ import {
 export interface EntornoCorreoPrueba {
   secreto?: string;
   destino?: string;
+  /** Base para el límite de tasa; sin ella (pruebas) no se limita. */
+  db?: D1Database | null;
   /** Id de baja válido para el destinatario fijo; ningún correo sale sin él. */
   idBaja?: (email: string) => Promise<string>;
   mail?: (para: string, bajaUrl: string) => Promise<ResultadoTransporte>;
 }
+
+const MAXIMO_CORREO_PRUEBA = 5;
+const VENTANA_CORREO_PRUEBA_SEGUNDOS = 3600;
 
 const respuesta = (cuerpo: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(cuerpo), {
@@ -44,6 +50,18 @@ export async function manejarCorreoPrueba(
 
   if (!entorno.destino) return respuesta({ error: 'CORREO_PRUEBA_DESTINO sin configurar' }, 503);
   if (!entorno.mail) return respuesta({ error: 'transporte de correo sin configurar' }, 503);
+
+  if (entorno.db) {
+    let permitido: boolean;
+    try {
+      permitido = await comprobarCupo(
+        entorno.db, 'correo-prueba', MAXIMO_CORREO_PRUEBA, VENTANA_CORREO_PRUEBA_SEGUNDOS,
+      );
+    } catch {
+      return respuesta({ error: 'Servicio temporalmente no disponible' }, 503);
+    }
+    if (!permitido) return respuesta({ error: 'Demasiadas solicitudes' }, 429);
+  }
 
   let bajaUrl: string;
   try {
