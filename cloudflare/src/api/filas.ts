@@ -19,7 +19,48 @@ export const nullableText = (valor: unknown, max: number) => text(valor, max) ||
 
 export const EMAIL = EMAIL_VALIDO;
 export const PHONE = TELEFONO_VALIDO;
-const SLOT = /^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/;
+const SLOT = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/;
+const DIAS_SEMANA = new Set([
+  'lunes', 'martes', 'miércoles', 'miercoles', 'jueves', 'viernes', 'sábado', 'sabado', 'domingo',
+]);
+
+function tramoHorarioValido(valor: string): boolean {
+  const partes = SLOT.exec(valor);
+  if (!partes) return false;
+  const horas = [Number(partes[1]), Number(partes[2]), Number(partes[3]), Number(partes[4])];
+  const [h1, m1, h2, m2] = horas;
+  if (h1 > 23 || h2 > 23 || m1 > 59 || m2 > 59) return false;
+  return h2 * 60 + m2 > h1 * 60 + m1;
+}
+
+function diaValido(valor: string): boolean {
+  if (DIAS_SEMANA.has(valor.toLowerCase())) return true;
+  // El calendario de reservas manda el día del mes con dos dígitos ("05".."31").
+  return /^(0?[1-9]|[12]\d|3[01])$/.test(valor);
+}
+
+function fechaNacimientoValida(valor: unknown, max: number): string | null {
+  const fecha = nullableText(valor, max);
+  if (!fecha || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  if (anio < 1900) return null;
+  const fechaUtc = new Date(Date.UTC(anio, mes - 1, dia));
+  if (fechaUtc.getUTCFullYear() !== anio || fechaUtc.getUTCMonth() !== mes - 1 || fechaUtc.getUTCDate() !== dia) {
+    return null;
+  }
+  const hoy = new Date();
+  if (fechaUtc.getTime() > Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate())) return null;
+  return fecha;
+}
+
+function anioEgresoValido(valor: unknown, max: number): string | null {
+  const anio = nullableText(valor, max);
+  if (!anio || !/^\d{4}$/.test(anio)) return null;
+  const numero = Number(anio);
+  const actual = new Date().getFullYear();
+  if (numero < 1950 || numero > actual + 5) return null;
+  return anio;
+}
 
 /** Error de validación del cliente: el handler lo responde como 400. */
 export class ErrorValidacion extends Error {}
@@ -65,7 +106,10 @@ function asignarCampo(fila: FilaConsulta, campo: CampoId, payload: JsonRecord) {
   } else {
     const valor = definicion.opciones
       ? unaOpcionDe(payload[campo], definicion.opciones)
-      : campo === 'dni' ? soloDni(payload[campo]) : nullableText(payload[campo], definicion.max);
+      : campo === 'dni' ? soloDni(payload[campo])
+        : campo === 'fechaNacimiento' ? fechaNacimientoValida(payload[campo], definicion.max)
+          : campo === 'anioEgreso' ? anioEgresoValido(payload[campo], definicion.max)
+            : nullableText(payload[campo], definicion.max);
     // `provincia` y `provinciaTeclab` escriben la misma columna: con el sobre
     // plano se aceptan las dos y gana la primera con valor, que es la de
     // Teclab, validada contra su lista.
@@ -148,10 +192,10 @@ export function filasClase(payload: JsonRecord) {
     const materiaId = text(raw.materia_id, 36);
     const telefono = text(raw.telefono, 30);
     const dias = Array.isArray(raw.dias)
-      ? raw.dias.map(dia => text(dia, 30)).filter(Boolean).slice(0, 7)
+      ? raw.dias.map(dia => text(dia, 30)).filter(dia => diaValido(dia)).slice(0, 7)
       : [];
     const horarios = Array.isArray(raw.horarios)
-      ? raw.horarios.map(hora => text(hora, 20)).filter(hora => SLOT.test(hora)).slice(0, 14)
+      ? raw.horarios.map(hora => text(hora, 20)).filter(hora => tramoHorarioValido(hora)).slice(0, 14)
       : [];
     // Forma exacta de UUID: `[0-9a-f-]{36}` aceptaba 36 guiones y terminaba en
     // un error de base (500) en vez de una validación (400).

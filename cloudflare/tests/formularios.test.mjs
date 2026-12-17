@@ -438,6 +438,44 @@ test('clase: una fila por materia y hora, con su aviso y arrays JSON', async t =
   assert.deepEqual(avisos.map(f => f.clase_id).sort(), guardadas.map(f => f.id).sort());
 });
 
+test('clase: días y horarios se validan contra valores reales', async t => {
+  const { db } = await crearD1(t);
+  await insertarMateria(db, { id: MATERIA_ID });
+  const base = { materia_id: MATERIA_ID, telefono: '11 1234-5678' };
+  for (const row of [
+    { ...base, dias: ['no-existe'], horarios: ['18:00-20:00'] },
+    { ...base, dias: ['lunes'], horarios: ['99:99-99:99'] },
+    { ...base, dias: ['lunes'], horarios: ['00:60-01:00'] },
+    { ...base, dias: ['lunes'], horarios: ['20:00-18:00'] },
+  ]) {
+    const respuesta = await pedir(sobre('clase', { rows: [row] }), { db });
+    assert.equal(respuesta.status, 400);
+    assert.equal((await respuesta.json()).error, 'Solicitud inválida');
+  }
+  // El calendario manda el día del mes con dos dígitos: sigue siendo válido.
+  const ok = await pedir(sobre('clase', { rows: [{ ...base, dias: ['05'], horarios: ['9:00-11:00'] }] }), { db });
+  assert.equal(ok.status, 201);
+  const fila = await db.prepare('SELECT dias FROM solicitudes_clase').first();
+  assert.deepEqual(JSON.parse(fila.dias), ['05']);
+});
+
+test('consulta: fecha de nacimiento y año de egreso inválidos se guardan en null', async t => {
+  const { db } = await crearD1(t);
+  const base = {
+    casa: 'teclab', tipoFormulario: 'usuario', nombre: 'Ana',
+    email: 'lead@example.invalid', telefono: '11 1234-5678',
+  };
+  const invalida = await pedir(sobre('consulta', { ...base, fechaNacimiento: '9999-99-99', anioEgreso: 'abcd' }), { db });
+  assert.equal(invalida.status, 201);
+  const valida = await pedir(sobre('consulta', { ...base, fechaNacimiento: '1990-01-01', anioEgreso: '2010' }), { db });
+  assert.equal(valida.status, 201);
+  const guardadas = await db.prepare('SELECT fecha_nacimiento, anio_egreso FROM consultas ORDER BY id').all();
+  assert.deepEqual(guardadas.results, [
+    { fecha_nacimiento: null, anio_egreso: null },
+    { fecha_nacimiento: '1990-01-01', anio_egreso: '2010' },
+  ]);
+});
+
 test('clase: si una fila no entra, no entra ninguna ni se encola nada', async t => {
   const { db } = await crearD1(t);
   await insertarMateria(db, { id: MATERIA_ID });

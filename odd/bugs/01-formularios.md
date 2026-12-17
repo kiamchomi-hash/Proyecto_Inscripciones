@@ -29,7 +29,7 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 4 — baja — Días, horarios, fecha de nacimiento y año de egreso se guardan sin validar contenido
 
-- **No aplicado.** Validar el contenido exige acordar los formatos aceptados (nombres de días, rangos de año) con quien carga los datos; las longitudes ya están acotadas.
+- **Arreglado (17/12/2026).** `filasClase` valida horarios con horas 0-23, minutos 0-59 y fin posterior al inicio, y días contra nombres de la semana o día del mes `01`..`31` (el calendario manda el día del mes con dos dígitos). En consultas, `fechaNacimiento` exige `YYYY-MM-DD` real y no futura, y `anioEgreso` cuatro dígitos en rango; si no, se guardan en null. Pruebas nuevas en `tests/formularios.test.mjs`.
 
 - Ubicación: cloudflare/src/api/filas.ts:~28 (`SLOT`), ~205 (`dias`/`horarios`); components/formularios/casas.ts:~165 (`fechaNacimiento`), ~196 (`anioEgreso`)
 - Qué está mal: `SLOT = /^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/` sólo comprueba la forma, así que `99:99-99:99` o `00:60-00:60` pasan. `dias` sólo se recorta y filtra por no vacío: `"no-existe"` entra tal cual al JSON. `fechaNacimiento` es `tipo: 'fecha'` y `max: 20`, pero el endpoint guarda el texto sin comprobar que sea una fecha real, y `anioEgreso` (`max: 4`, `numerico`) acepta `"abcd"`. La base sólo valida que `dias`/`horarios` sean JSON array, no su contenido.
