@@ -49,7 +49,7 @@ Sector revisado: `cloudflare/src/worker.ts`, `cloudflare/src/middleware.ts`, `cl
 
 ## Hallazgo 5 — baja — `destinoRetirada` pierde el `.md` en el caso Oratoria
 
-- **No aplicado.** Habría que verificar que topykly sirva `index.md`; hoy el 301 a la portada es válido.
+- **Refutado (17/12/2026).** Verificado afuera: `https://topykly.com/index.md` responde `301` a `https://topykly.com/`, así que mandar la Oratoria `.md` a la portada es correcto. Se aclaró el comentario en `lib/vigilancia-esperado.ts`.
 - Ubicación: lib/vigilancia-esperado.ts:75-80
 - Qué está mal: el archivo declara «conservando el `.md` si lo pidieron», pero el caso especial de Oratoria devuelve `https://topykly.com/` sin mirar la extensión; el resto de los slugs sí la conserva. El contrato interno queda inconsistente y el vigilante prueba `<ruta>.md` esperando el mismo destino.
 - Cómo se dispara: `/carreras/diplomatura-en-oratoria.md` (vía el 301 del entry de producción o del endpoint).

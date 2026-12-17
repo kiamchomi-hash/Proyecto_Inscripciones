@@ -71,7 +71,11 @@ export const RETIRADAS = [
   '/carreras/diplomatura-en-oratoria',
 ];
 
-/** Destino de una ficha retirada, conservando el `.md` si lo pidieron. */
+/**
+ * Destino de una ficha retirada, conservando el `.md` si lo pidieron.
+ * Excepción: Oratoria va a la portada de topykly porque su `index.md` también
+ * resuelve con 301 a `/`.
+ */
 export function destinoRetirada(ruta: string): string {
   const slug = /^\/carreras\/([^/]+?)(?:\.md)?$/.exec(ruta)?.[1] ?? '';
   // La Academia también retiró Oratoria: su URL vieja va a la portada.
