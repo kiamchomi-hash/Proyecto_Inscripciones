@@ -59,7 +59,7 @@ Sólo lectura: no se ejecutó código, no se tocó la red, D1 ni producción.
 
 ## Hallazgo 7 — baja — Un error de D1 aborta el barrido entero y deja frenadas a las demás filas
 
-- **Arreglado (07/12/2026).** Cada fila se consume con su `try/catch`; el fallo cuenta como error y el barrido sigue.
+- **Arreglado (completado 17/12/2026).** Cada fila se consume con su `try/catch`; el fallo cuenta como error y el barrido sigue. `listarParaBarrido` ya no desestructura `first()` sin null: si falta la fila de `outbox_barrido` usa cursor 0 y la recrea con upsert al avanzar. Prueba nueva en `tests/programados.test.mjs`.
 
 - Ubicación: `cloudflare/src/operativa/consumidores.ts` (`consumirPendientes`: `const filas = await listarParaBarrido(...)` y el `for` sin `try/catch` por fila, ≈ 249-270) · `cloudflare/src/operativa/outbox.ts:148-159` (`listarParaBarrido` desestructura `(await … .first())!`)
 - Qué está mal: a diferencia de `manejarLote`, que aísla cada mensaje, `consumirPendientes` no atrapa el error de una fila: la excepción corta el lote, las restantes esperan 5 minutos y el cron queda en error sin aviso. Y si falta la fila única de `outbox_barrido`, el `!` desestructura `null` y el barrido falla entero, cada 5 minutos, para siempre.

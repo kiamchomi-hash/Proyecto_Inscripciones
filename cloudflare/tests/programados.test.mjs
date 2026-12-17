@@ -97,6 +97,19 @@ test('un reclamo abandonado con la fila pendiente se libera y se reintenta', asy
   assert.equal((await db.prepare('SELECT estado FROM outbox WHERE id=?1').bind(segundo).first()).estado, 'enviado');
 });
 
+test('si falta la fila del cursor, el barrido la recrea y despacha los pendientes', async t => {
+  const { db } = await crearD1(t);
+  await consulta(db);
+  const id = await aviso(db);
+  await db.prepare('DELETE FROM outbox_barrido WHERE id=1').run();
+  let llamadas = 0;
+  const transportes = { telegram: async () => { llamadas++; return 'enviado'; } };
+  await barridoDeEfectos(db, transportes);
+  assert.equal(llamadas, 1);
+  assert.equal((await db.prepare('SELECT estado FROM outbox WHERE id=?1').bind(id).first()).estado, 'enviado');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM outbox_barrido WHERE id=1').first('n'), 1);
+});
+
 // 104 = 103 del barrido + 1 de la liberación de reclamos huérfanos (una sola
 // consulta, con el corte calculado por el reloj de la base en el mismo SQL).
 test('presupuesto del barrido actual: lote de 20 sin transporte usa 104 consultas D1', async t => {

@@ -150,11 +150,13 @@ export async function listarPendientes(db: D1Database, limite = TOPE_LOTE_OUTBOX
 /** Rotación durable y acotada: los pendientes sin transporte no monopolizan el cron. */
 export async function listarParaBarrido(db: D1Database, limite = TOPE_LOTE_OUTBOX) {
   if (!Number.isInteger(limite) || limite < 1 || limite > 100) throw new TypeError('Límite inválido.');
-  const { cursor } = (await db.prepare('SELECT cursor FROM outbox_barrido WHERE id=1')
-    .first<{ cursor: number }>())!;
+  const fila = await db.prepare('SELECT cursor FROM outbox_barrido WHERE id=1')
+    .first<{ cursor: number }>();
+  const cursor = fila?.cursor ?? 0;
   const siguientes = await listarPendientes(db, limite, cursor);
   const filas = siguientes.length ? siguientes : await listarPendientes(db, limite);
-  if (filas.length) await db.prepare('UPDATE outbox_barrido SET cursor=?1 WHERE id=1')
+  if (filas.length) await db.prepare(`INSERT INTO outbox_barrido(id, cursor) VALUES (1, ?1)
+    ON CONFLICT(id) DO UPDATE SET cursor = excluded.cursor`)
     .bind(filas.at(-1)!.id).run();
   return filas;
 }
