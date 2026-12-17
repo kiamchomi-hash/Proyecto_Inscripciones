@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  argsDistribucion, ejecutarCanary, versionIdDeUpload,
+  argsDistribucion, ejecutarCanary, versionIdDeLista, versionIdDeUpload,
 } from '../scripts/canary.mjs';
 
 const ESTABLE = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
@@ -27,7 +27,21 @@ test('Wrangler recibe porcentajes explícitos para cero, cinco y promoción', ()
 
 test('el ID del upload debe venir explícito y ser UUID', () => {
   assert.equal(versionIdDeUpload(upload.stdout), NUEVA);
+  // Formato alternativo de texto como respaldo.
+  assert.equal(versionIdDeUpload(`Uploaded worker version ${NUEVA}\n`), NUEVA);
   assert.throws(() => versionIdDeUpload('upload complete'), /Version ID válido/);
+});
+
+test('si el texto no se reconoce, el ID sale de versions list --json por el mensaje', () => {
+  const mensaje = `sha=${SHA} riesgo=alto`;
+  const lista = JSON.stringify([
+    { id: ESTABLE, number: 10, annotations: { 'workers/message': `sha=${SHA} riesgo=alto` } },
+    { id: NUEVA, number: 11, annotations: { 'workers/message': mensaje } },
+    { id: 'dddddddd-dddd-dddd-dddd-dddddddddddd', number: 12, annotations: { 'workers/message': 'otro' } },
+  ]);
+  assert.equal(versionIdDeLista(lista, mensaje), NUEVA);
+  assert.throws(() => versionIdDeLista('no-json', mensaje), /Version ID válido/);
+  assert.throws(() => versionIdDeLista(JSON.stringify([]), mensaje), /Version ID válido/);
 });
 
 test('ejecuta upload, sincronización R2, 0%, smoke, 5%, smoke y 100% en orden', async () => {
@@ -57,6 +71,7 @@ test('ejecuta upload, sincronización R2, 0%, smoke, 5%, smoke y 100% en orden',
   }));
   assert.equal(resultado.resultado, 'promovida');
   assert.equal(resultado.versionNueva, NUEVA);
+  assert.ok(!llamadas.some(llamada => llamada.texto.includes('versions upload --json')));
   assert.ok(llamadas.findIndex(llamada => llamada.texto.includes('sincronizar-assets-r2'))
     < llamadas.findIndex(llamada => llamada.texto.includes('versions deploy')));
   assert.deepEqual(
@@ -133,4 +148,36 @@ test('falla cerrado si el estado actual es ambiguo o falta la credencial R2', as
     comando: async () => estado([{ version_id: ESTABLE, percentage: 95 }, { version_id: NUEVA, percentage: 5 }]),
   })), /única versión estable al 100%/);
   await assert.rejects(ejecutarCanary(opciones({ tokenR2: '' })), /CLOUDFLARE_R2_API_TOKEN/);
+});
+
+test('si el texto del upload no se reconoce, pide versions list --json y sigue', async () => {
+  const llamadas = [];
+  let estadoActual = [{ version_id: ESTABLE, percentage: 100 }];
+  const resultado = await ejecutarCanary(opciones({
+    comando: async (_binario, args) => {
+      const texto = args.join(' ');
+      llamadas.push(texto);
+      if (texto.includes('deployments status')) return estado(estadoActual);
+      if (texto.includes('versions upload')) return { stdout: 'upload terminado\n', stderr: '' };
+      if (texto.includes('versions list')) {
+        return {
+          stdout: JSON.stringify([{ id: NUEVA, number: 5, annotations: { 'workers/message': `sha=${SHA} riesgo=alto` } }]),
+          stderr: '',
+        };
+      }
+      if (texto.includes('sincronizar-assets-r2')) return { stdout: '', stderr: '' };
+      if (texto.includes('versions deploy')) {
+        const candidata = /bbbbbbbb-.*?@(\d+)/.exec(texto)?.[1];
+        estadoActual = candidata === '100'
+          ? [{ version_id: NUEVA, percentage: 100 }]
+          : [{ version_id: NUEVA, percentage: Number(candidata) }, { version_id: ESTABLE, percentage: 100 - Number(candidata) }];
+        return { stdout: '', stderr: '' };
+      }
+      if (texto.includes('smoke.mjs')) return { stdout: '', stderr: '' };
+      assert.fail(`comando inesperado: ${texto}`);
+    },
+  }));
+  assert.equal(resultado.resultado, 'promovida');
+  assert.equal(resultado.versionNueva, NUEVA);
+  assert.ok(llamadas.some(texto => texto.includes('versions list --json')));
 });

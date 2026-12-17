@@ -33,9 +33,32 @@ function confirmarDistribucion(deployment, versionEsperada) {
 }
 
 export function versionIdDeUpload(salida) {
-  const id = /Worker Version ID:\s*([0-9a-f-]{36})/i.exec(salida)?.[1];
+  const texto = String(salida ?? '');
+  const id = /Worker Version ID:\s*([0-9a-f-]{36})/i.exec(texto)?.[1]
+    ?? /Uploaded\s+[^\n]*?\bversion\b[^\n]*?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i.exec(texto)?.[1];
   if (!id || !VERSION_ID.test(id)) throw new Error('Wrangler no devolvió un Worker Version ID válido.');
   return id;
+}
+
+/**
+ * Respaldo si el texto de `versions upload` no se reconoce: `versions list
+ * --json` devuelve el ID junto al mensaje con el SHA. Si hay más de una subida
+ * con el mismo mensaje, se elige la de número más alto (la última).
+ */
+export function versionIdDeLista(salida, mensaje) {
+  let lista;
+  try {
+    lista = JSON.parse(String(salida ?? ''));
+  } catch {
+    throw new Error('Wrangler no devolvió un Worker Version ID válido.');
+  }
+  const candidatas = Array.isArray(lista)
+    ? lista.filter(version => VERSION_ID.test(version?.id ?? '')
+      && version?.annotations?.['workers/message'] === mensaje)
+    : [];
+  if (!candidatas.length) throw new Error('Wrangler no devolvió un Worker Version ID válido.');
+  return candidatas.reduce((mejor, version) =>
+    (version.number ?? 0) > (mejor.number ?? 0) ? version : mejor).id;
 }
 
 export function argsDistribucion(versionNueva, versionEstable, porcentajeNueva) {
@@ -116,12 +139,24 @@ export async function ejecutarCanary({
   );
   const versionEstable = validarEstado(JSON.parse(estadoActual.stdout));
 
+  const mensaje = `sha=${sha} riesgo=${riesgo}`;
   const subida = await correr(
     'subir-candidata', process.execPath,
     [...wrangler, 'versions', 'upload', '--name', WORKER, '--config', 'produccion/wrangler.json',
-      '--message', `sha=${sha} riesgo=${riesgo}`],
+      '--message', mensaje],
   );
-  const versionNueva = versionIdDeUpload(salidaComando(subida));
+  let versionNueva;
+  try {
+    versionNueva = versionIdDeUpload(salidaComando(subida));
+  } catch {
+    // El texto de wrangler cambió de formato: se lee el ID de la API en JSON,
+    // buscando la versión con el mensaje de este deploy.
+    const lista = await correr(
+      'listar-versiones', process.execPath,
+      [...wrangler, 'versions', 'list', '--json', '--name', WORKER, '--config', 'produccion/wrangler.json'],
+    );
+    versionNueva = versionIdDeLista(lista.stdout, mensaje);
+  }
   registrar({ etapa: 'identificar-version', estado: 'ok', version: versionNueva });
 
   // El ID lo asigna Cloudflare al upload. Los assets quedan en R2 antes de que
