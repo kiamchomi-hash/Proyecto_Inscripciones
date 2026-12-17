@@ -242,34 +242,14 @@ function SlidePortada({
 
   return (
     // En desktop es una grilla: el texto a la izquierda y la foto a la derecha,
-    // arrancando a la altura del titulo y estirandose hasta los cuadros de
+    // arrancando a la altura de los chips y estirandose hasta los cuadros de
     // datos, asi no queda un hueco muerto abajo cuando la pantalla es alta.
     // En mobile es una columna y la foto entra despues de los chips: ahi toma
     // el alto que sobra (ver modales.css), asi no queda hueco al pie con textos
     // cortos ni empuja el resto fuera de la pantalla con textos largos.
     <div data-scroll-lectura className="teclab-slide teclab-portada h-full flex flex-col gap-2.5 sm:gap-3 p-4 sm:p-7 overflow-y-auto custom-scrollbar">
-      {/* Mas grande desde el 22/11/2026, y centrado en el telefono. */}
-      <div className="teclab-portada-titulo flex-shrink-0 text-center md:text-left">
-        <div className="min-w-0">
-          {carrera.prefix && (
-            <p
-              className="teclab-portada-prefijo text-xs sm:text-sm font-black uppercase tracking-etiqueta-ancha mb-1"
-              style={{ color: acento }}
-            >
-              {carrera.prefix}
-            </p>
-          )}
-          <h2
-            className={`teclab-portada-nombre font-black text-white uppercase leading-[1.03] tracking-tight ${
-              nombre.length > 38 ? 'is-largo text-xl sm:text-4xl' : 'text-[1.75rem] sm:text-5xl'
-            }`}
-          >
-            {nombre}
-          </h2>
-        </div>
-      </div>
-
       <div className="teclab-portada-chips flex-shrink-0 flex flex-wrap justify-center md:justify-start gap-1.5">
+        <h2 className="sr-only">{carrera.prefix} {nombre}</h2>
         {tipo && <span className="teclab-chip teclab-chip-tipo">{tipo}</span>}
         <span className="teclab-chip">{modalidad}</span>
         {/* Una anunciada no tiene duracion: el chip vacio se leia como error. */}
