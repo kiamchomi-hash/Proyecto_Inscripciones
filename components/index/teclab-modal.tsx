@@ -261,14 +261,14 @@ function SlidePortada({
 
       <div className="teclab-portada-chips flex-shrink-0 flex flex-wrap justify-center md:justify-start gap-1.5">
         {tipo && <span className="teclab-chip teclab-chip-tipo">{tipo}</span>}
-        <span className="teclab-chip">
+        <span className="teclab-chip teclab-chip-modalidad">
           {/^100%\s+online$/i.test(modalidad) ? (
             <><span className="hidden md:inline">100% </span>Online</>
           ) : modalidad}
         </span>
         {/* Una anunciada no tiene duracion: el chip vacio se leia como error. */}
-        {carrera.duracion && <span className="teclab-chip">{carrera.duracion}</span>}
-        <span className="teclab-chip">{credencialTeclab(carrera)}</span>
+        {carrera.duracion && <span className="teclab-chip teclab-chip-duracion">{carrera.duracion}</span>}
+        <span className="teclab-chip teclab-chip-credencial">{credencialTeclab(carrera)}</span>
       </div>
 
       {portada && (

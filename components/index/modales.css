@@ -160,11 +160,25 @@
   max-width: 100%;
 }
 
-/* El tipo es el dato principal: bloque lleno con el acento */
+/* En la portada cada dato conserva su color aunque falte otra píldora. */
 .teclab-chip-tipo {
-  color: var(--teclab-on-accent);
-  background: var(--teclab-accent);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  color: var(--teclab-ink);
+  background: var(--teclab-cyan);
+}
+
+.teclab-chip-modalidad {
+  color: #fff;
+  background: var(--teclab-purple);
+}
+
+.teclab-chip-duracion {
+  color: #fff;
+  background: #0055f0;
+}
+
+.teclab-chip-credencial {
+  color: var(--teclab-ink);
+  background: #fff;
 }
 
 /* Aviso de inicio de clases en la portada: misma anatomia que el cuadro de
@@ -669,10 +683,6 @@
   .teclab-portada .teclab-portada-perfil {
     align-self: center;
   }
-}
-
-.teclab-portada .teclab-chip:not(.teclab-chip-tipo) {
-  background: color-mix(in srgb, #fff 8%, var(--teclab-ink));
 }
 
 /* ── Ver precio (modal de Teclab) ──
