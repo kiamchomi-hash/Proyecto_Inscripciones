@@ -20,10 +20,13 @@ function MonthlyCalendar({ selectedDays, onToggleDay, locked, diasBloqueados, ma
     }));
   }, [diasBloqueados]);
   const now = new Date();
-  const [viewYear, setViewYear] = useState(now.getFullYear());
-  const [viewMonth, setViewMonth] = useState(now.getMonth());
+  const anioHoy = now.getFullYear();
+  const mesHoy = now.getMonth();
+  const diaHoy = now.getDate();
+  const [viewYear, setViewYear] = useState(anioHoy);
+  const [viewMonth, setViewMonth] = useState(mesHoy);
 
-  const todayStr = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  const todayStr = `${anioHoy}-${mesHoy}-${diaHoy}`;
 
   const monthName = new Date(viewYear, viewMonth).toLocaleString('es-ES', { month: 'long' });
 
@@ -49,7 +52,7 @@ function MonthlyCalendar({ selectedDays, onToggleDay, locked, diasBloqueados, ma
       const dow = date.getDay();
       if (dow === 0 || dow === 6) continue; // Skip weekends
 
-      const isPast = date < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const isPast = date < new Date(anioHoy, mesHoy, diaHoy);
       const key = `${viewYear}-${viewMonth}-${d}`;
       currentWeek.push({ num: d, key, past: isPast, empty: false });
 
@@ -65,9 +68,9 @@ function MonthlyCalendar({ selectedDays, onToggleDay, locked, diasBloqueados, ma
       result.push(currentWeek);
     }
     return result;
-  }, [viewYear, viewMonth, now.getFullYear(), now.getMonth(), now.getDate()]);
+  }, [viewYear, viewMonth, anioHoy, mesHoy, diaHoy]);
 
-  const canGoPrev = viewYear > now.getFullYear() || (viewYear === now.getFullYear() && viewMonth > now.getMonth());
+  const canGoPrev = viewYear > anioHoy || (viewYear === anioHoy && viewMonth > mesHoy);
 
   // El Worker renderiza en UTC y el navegador en hora argentina: entre las 21 y
   // las 24 el día difiere y React reporta error de hidratación. Hasta montar se
