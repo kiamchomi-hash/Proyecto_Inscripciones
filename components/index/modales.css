@@ -299,15 +299,16 @@
   }
 }
 
-/* Portada en desktop: dos columnas. La foto empieza a la altura de los chips y
+/* Portada en desktop: dos columnas. La foto empieza a la altura del titulo y
    se estira hasta los cuadros de datos, que van abajo a todo el ancho. Asi el
    alto sobrante lo toma la foto en vez de quedar como un hueco al pie. */
 @media (min-width: 768px) {
   .teclab-portada {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 19rem;
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-rows: auto auto 1fr auto auto;
     grid-template-areas:
+      "titulo foto"
       "chips  foto"
       "perfil foto"
       "coc    foto"
@@ -316,6 +317,7 @@
     gap: 0.75rem 1.5rem;
   }
 
+  .teclab-portada-titulo { grid-area: titulo; }
   .teclab-portada-chips { grid-area: chips; }
   .teclab-portada-perfil { grid-area: perfil; }
   .teclab-portada-coc { grid-area: coc; }
@@ -351,7 +353,7 @@
    Va al final para ganarle por orden a los dos bloques de arriba. */
 @media (max-height: 470px) {
   .teclab-portada {
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
   }
 
   .teclab-portada-foto {
@@ -376,7 +378,7 @@
   container: portada / size;
 }
 
-/* Escritorio: parrafo, margen y separacion se miden con --u, un «rem»
+/* Escritorio: titulo, parrafo, margen y separacion se miden con --u, un «rem»
    que nunca supera al real y que baja con el alto del slide (3cqh) y con su
    ancho (1.5cqi: en una ventana angosta el parrafo ocupa mas renglones). Los
    coeficientes salen de 1366x650, donde la portada entraba justa, ajustados
@@ -395,7 +397,7 @@
     margin-inline: calc(1.75 * var(--u));
   }
 
-  /* La foto arranca a la altura de los chips y baja hasta la fila de los cuadros,
+  /* La foto arranca a la altura del titulo y baja hasta la fila de los cuadros,
      que ponen la separacion con su margen de arriba. */
   .teclab-portada > .teclab-portada-foto {
     margin: calc(1.75 * var(--u)) calc(1.75 * var(--u)) 0 0;
@@ -405,12 +407,24 @@
     margin-top: calc(0.75 * var(--u));
   }
 
-  .teclab-portada > .teclab-portada-chips {
+  .teclab-portada > .teclab-portada-titulo {
     margin-top: calc(1.75 * var(--u));
   }
 
   .teclab-portada > .teclab-portada-datos {
     margin-bottom: calc(1.75 * var(--u));
+  }
+
+  .teclab-portada .teclab-portada-prefijo {
+    font-size: calc(0.875 * var(--u));
+  }
+
+  .teclab-portada .teclab-portada-nombre {
+    font-size: calc(3 * var(--u));
+  }
+
+  .teclab-portada .teclab-portada-nombre.is-largo {
+    font-size: calc(2.25 * var(--u));
   }
 
   .teclab-portada .teclab-portada-descripcion {
@@ -455,7 +469,8 @@
     row-gap: 0;
   }
 
-  .teclab-portada > * + * {
+  /* En celular el título sólo se lee con lector de pantalla. */
+  .teclab-portada > .teclab-portada-chips ~ * {
     margin-top: min(0.625rem, 1.6cqh);
   }
 
@@ -471,7 +486,7 @@
      foto todavia faltaban hasta 20 px. Se ajustan el interlineado del parrafo
      y el aire de arriba y abajo. */
   @container portada (max-height: 30rem) or ((max-width: 26rem) and (max-height: 33rem)) {
-    .teclab-portada > :first-child {
+    .teclab-portada > .teclab-portada-chips {
       margin-top: -0.4rem;
     }
 
@@ -483,7 +498,7 @@
       line-height: 1.42;
     }
 
-    .teclab-portada > * + * {
+    .teclab-portada > .teclab-portada-chips ~ * {
       margin-top: 1.3cqh;
     }
 
