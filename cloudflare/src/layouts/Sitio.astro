@@ -5,6 +5,7 @@ import { MARCA_MODAL } from '@/components/index/types';
 import { EMAIL_CONTACTO, GEO, MAPS_URL, ORGANIZACION_ID, POSTAL_ADDRESS, TELEFONO_E164 } from '@/lib/sede';
 import NavbarIsla from '../entrega/NavbarIsla';
 import { configTurnstile } from '../entrega/entorno-publico.ts';
+import { ACCION_FORMULARIOS } from '../entrega/turnstile.ts';
 import AnalyticsInteractions from '@/components/analytics-interactions';
 import WhatsappReparto from '@/components/whatsapp-reparto';
 import '@/estilos/globals.css';
@@ -166,8 +167,10 @@ const jsonLd = jsonLdScript([
 // escribe un valor literal acá y la secret key no existe en este paquete.
 // El modo demo sigue el mismo gate que la API (`APP_STAGE=local` +
 // `FORMULARIOS_DEMO=1`); en producción el meta no aparece.
-const { sitio: sitekeyTurnstile, demo: demoFormularios } =
-  configTurnstile(env as unknown as Record<string, unknown>);
+const entornoPublico = env as unknown as Record<string, unknown>;
+const { sitio: sitekeyTurnstile, demo: demoFormularios } = configTurnstile(entornoPublico);
+// El ensayo de staging agrega su propia acción (`staging_contacto`).
+const esStaging = entornoPublico.APP_STAGE === 'staging';
 
 // Beacon de Cloudflare Web Analytics. La instalación automática de la zona
 // inyecta su propio beacon al final del HTML, pero no es el que manda: el
@@ -234,6 +237,7 @@ const beaconAnalytics = /(^|\.)siglo21sur\.com$/.test(Astro.url.hostname) ? BEAC
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
     {sitekeyTurnstile && <meta name="turnstile-site-key" content={sitekeyTurnstile} />}
+    {sitekeyTurnstile && !esStaging && <meta name="turnstile-action" content={ACCION_FORMULARIOS} />}
     {demoFormularios && <meta name="formularios-demo" content="1" />}
 
     <script type="application/ld+json" set:html={jsonLd} />

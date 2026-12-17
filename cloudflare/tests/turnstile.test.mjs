@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { normalizarHost, hostsPermitidos, verificarTurnstile, TIMEOUT_TURNSTILE_MS } from '../src/api/turnstile.ts';
+import { ACCION_FORMULARIOS } from '../src/entrega/turnstile.ts';
 
 const SECRETO = 'secreto-sintetico-de-prueba';
 
@@ -67,6 +69,26 @@ test('rechaza success falso, respuesta no-ok, hostname ajeno y red caída', asyn
 test('sin secreto lanza, como el módulo vigente: el handler decide el 503', async () => {
   const { buscar } = buscarFalso(json({ success: true }));
   await assert.rejects(() => verificarTurnstile('t', '1.2.3.4', { secreto: '', buscar }), /Turnstile no configurado/);
+});
+
+test('la acción esperada rechaza tokens de otra acción o sin acción', async () => {
+  const opciones = accion => ({
+    secreto: SECRETO, hostnamesPermitidos: 'siglo21sur.com',
+    accionEsperada: ACCION_FORMULARIOS, buscar: accion.buscar,
+  });
+  const correcta = buscarFalso(json({ success: true, hostname: 'www.siglo21sur.com', action: ACCION_FORMULARIOS }));
+  assert.equal(await verificarTurnstile('t', '1.2.3.4', opciones(correcta)), true);
+  const otra = buscarFalso(json({ success: true, hostname: 'www.siglo21sur.com', action: 'otra' }));
+  assert.equal(await verificarTurnstile('t', '1.2.3.4', opciones(otra)), false);
+  const sinAccion = buscarFalso(json({ success: true, hostname: 'www.siglo21sur.com' }));
+  assert.equal(await verificarTurnstile('t', '1.2.3.4', opciones(sinAccion)), false);
+});
+
+test('producción pide la misma acción en el widget y en la verificación', () => {
+  const sitio = readFileSync(new URL('../src/layouts/Sitio.astro', import.meta.url), 'utf8');
+  const runtime = readFileSync(new URL('../src/api/runtime.ts', import.meta.url), 'utf8');
+  assert.match(sitio, /name="turnstile-action" content=\{ACCION_FORMULARIOS\}/);
+  assert.match(runtime, /accionEsperada: ACCION_FORMULARIOS/);
 });
 
 test('el hostname se compara sin protocolo, puerto, path ni www', () => {

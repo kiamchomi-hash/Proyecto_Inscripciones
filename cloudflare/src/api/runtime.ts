@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { resolverDb } from '../datos/binding.ts';
 import type { EntornoFormularios } from './formularios.ts';
 import { verificarTurnstile } from './turnstile.ts';
+import { ACCION_FORMULARIOS } from '../entrega/turnstile.ts';
 import type { ProductorCola } from '../operativa/colas.ts';
 import { crearTransporteMail, type Buscar, type CorreoBinding } from '../operativa/transportes.ts';
 import {
@@ -109,6 +110,7 @@ export const entornoFormularios = (): EntornoFormularios => {
       ? verificarTurnstile(token, ip, {
         secreto,
         hostnamesPermitidos: runtime.TURNSTILE_EXPECTED_HOSTNAME,
+        accionEsperada: ACCION_FORMULARIOS,
         buscar: (url, init) => fetch(url, init),
       })
       : Promise.resolve(false),

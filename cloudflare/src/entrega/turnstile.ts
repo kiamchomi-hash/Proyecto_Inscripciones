@@ -14,6 +14,8 @@ export const SCRIPT_SRC =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 export const META_SITEKEY = 'turnstile-site-key';
 export const META_DEMO = 'formularios-demo';
+/** Acción fija que se pide al widget y se exige en siteverify en producción. */
+export const ACCION_FORMULARIOS = 'formularios';
 
 /** Token que entrega el modo demo. El endpoint no lo verifica, igual que en el sitio. */
 export const TOKEN_DEMO = 'demo';

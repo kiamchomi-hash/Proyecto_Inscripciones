@@ -65,7 +65,7 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 8 — baja — Turnstile: sin `remoteip` válido y sin validar `action`
 
-- **Parcial.** `remoteip` ya no se manda como `'unknown'`. No se valida `action` porque el widget no la envía: exigirla rechazaría todos los envíos.
+- **Arreglado (17/12/2026).** `remoteip` ya no se manda como `'unknown'`. En producción/local el layout emite `<meta name="turnstile-action" content="formularios">` (constante `ACCION_FORMULARIOS`), el widget la envía y `entornoFormularios` pasa `accionEsperada: ACCION_FORMULARIOS` a `verificarTurnstile`; staging conserva su acción propia (`staging_contacto`). Pruebas en `tests/turnstile.test.mjs`.
 
 - Ubicación: cloudflare/src/api/turnstile.ts:~50 (cuerpo de `siteverify`) y ~85 (chequeo de `hostname`/`action`); cloudflare/src/api/runtime.ts:~135 (`entornoFormularios`)
 - Qué está mal: `if (ip) cuerpo.set('remoteip', ip)` envía `remoteip=unknown` cuando falta `cf-connecting-ip` (`ipConfiable` devuelve `'unknown'`), y Cloudflare rechaza ese valor, con lo que un entorno sin el borde (harness, proxy propio, acceso directo) falla cerrado con 403 en vez de 503. Además, `verificarTurnstile` acepta `accionEsperada`, pero `entornoFormularios` no se lo pasa nunca y el widget tampoco fija `action` de forma obligatoria: un token obtenido en cualquier otro widget/acción del mismo sitio y sitekey sirve para este endpoint.
