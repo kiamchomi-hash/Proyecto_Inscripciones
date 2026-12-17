@@ -352,7 +352,7 @@ test('teclab: el legajo sólo guarda nivel de estudios secundario', async t => {
   const guardadas = await db.prepare('SELECT nivel_estudios FROM consultas ORDER BY id').all();
   assert.deepEqual(guardadas.results, [
     { nivel_estudios: null },
-    { nivel_estudios: 'Homologación' },
+    { nivel_estudios: null },
     { nivel_estudios: 'Secundario' },
   ]);
 });

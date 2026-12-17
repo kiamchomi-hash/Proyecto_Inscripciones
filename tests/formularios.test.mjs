@@ -48,11 +48,10 @@ test('la preinscripcion de Teclab es corta y el legajo pasa a «usuario»', () =
 });
 
 test('el legajo de Teclab pide sólo datos del secundario', () => {
-  // El portal de Teclab pide el secundario y su desplegable sólo ofrece
-  // Secundario u Homologacion (relevado el 03/10/2026): nada de terciario ni
-  // universitario.
+  // El legajo de Teclab es sobre el nivel secundario: el desplegable sólo
+  // ofrece Secundario, sin Homologación ni estudios terciarios o universitarios.
   assert.equal(CAMPOS.nivelEstudios.tipo, 'select');
-  assert.deepEqual(CAMPOS.nivelEstudios.opciones, ['Secundario', 'Homologación']);
+  assert.deepEqual(CAMPOS.nivelEstudios.opciones, ['Secundario']);
   for (const campo of ['nivelEstudios', 'colegio', 'colegioLocalidad', 'anioEgreso']) {
     assert.ok(camposDe('teclab', 'usuario').includes(campo), `falta ${campo}`);
     assert.match(CAMPOS[campo].label, /secundari/i);

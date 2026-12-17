@@ -160,10 +160,9 @@ const CAMPOS_DECLARADOS = {
   provinciaTeclab: { columna: 'provincia', grupo: 'personales', label: 'Provincia', max: 80, tipo: 'select', opciones: PROVINCIAS_HUBSPOT, etiquetasOpciones: ETIQUETAS_PROVINCIA },
   localidad:    { columna: 'localidad', grupo: 'domicilio', ancho: 'completo',     label: 'Localidad',     placeholder: 'Ciudad o localidad', max: 120, autocompletar: 'address-level2' },
 
-  // El legajo de Teclab es sobre el nivel secundario: el portal pide el
-  // secundario y su desplegable sólo ofrece Secundario u Homologacion
-  // (relevado el 03/10/2026). No se piden estudios terciarios ni universitarios.
-  nivelEstudios:    { columna: 'nivel_estudios', grupo: 'estudios',    label: 'Nivel de estudios secundarios',    max: 80, tipo: 'select', opciones: ['Secundario', 'Homologación'] },
+  // El legajo de Teclab es sobre el nivel secundario: sólo se pide Secundario
+  // (decidido el 17/12/2026: sin Homologación, terciario ni universitario).
+  nivelEstudios:    { columna: 'nivel_estudios', grupo: 'estudios',    label: 'Nivel de estudios secundarios',    max: 80, tipo: 'select', opciones: ['Secundario'] },
   colegio:          { columna: 'colegio', grupo: 'estudios',           label: 'Colegio secundario',               placeholder: 'Nombre del colegio secundario', max: 160 },
   colegioLocalidad: { columna: 'colegio_localidad', grupo: 'estudios', label: 'Localidad del colegio secundario', placeholder: 'Ciudad o localidad', max: 120 },
   anioEgreso:       { columna: 'anio_egreso', grupo: 'estudios',       label: 'Año de egreso del secundario',     placeholder: 'AAAA', max: 4, numerico: true },
