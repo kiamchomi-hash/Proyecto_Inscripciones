@@ -6,6 +6,7 @@ import PaginaProvincia from '../../../entrega/PaginaProvincia';
 import SiteFooter from '@/components/footer';
 import { leerArticulo } from '../../../datos/novedades';
 import { sanitizeContent } from '@/lib/sanitize-content';
+import { configTurnstile } from '../../../entrega/entorno-publico';
 import { jsonLdScript } from '@/lib/json-ld';
 import '@/estilos/novedades/articulo.css';
 import '@/estilos/provincias/provincia.css';
@@ -40,6 +41,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   { '@type': 'ListItem', position: 3, name: novedad.titulo, item: shareUrl },
 ] };
 const contenido = novedad.contenido ? sanitizeContent(novedad.contenido) : null;
+const turnstile = configTurnstile(env as unknown as Record<string, unknown>);
 const PROVINCIAS: Record<string, string> = {
   'siglo21-cordoba': 'Córdoba', 'siglo21-santa-fe': 'Santa Fe', 'siglo21-tucuman': 'Tucumán',
   'siglo21-salta': 'Salta', 'siglo21-formosa': 'Formosa',
@@ -71,7 +73,7 @@ const publica = { titulo: novedad.titulo, slug: novedad.slug, fecha: novedad.fec
   <script type="application/ld+json" set:html={jsonLdScript(articuloSchema)} />
   <script type="application/ld+json" set:html={jsonLdScript(breadcrumbSchema)} />
   {esProvincia
-    ? <PaginaProvincia novedad={publica} provincia={provincia!} intro={introProvincia} secciones={seccionesProvincia} />
+    ? <PaginaProvincia client:load novedad={publica} provincia={provincia!} intro={introProvincia} secciones={seccionesProvincia} turnstile={turnstile} />
     : <PaginaArticulo novedad={publica} contenido={contenido} client:load />}
   <SiteFooter sinUbicacion />
 </Sitio>

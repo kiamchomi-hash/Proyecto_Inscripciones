@@ -49,9 +49,9 @@
 .prov-header-main {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 1.5rem 2.5rem;
+  gap: 1.25rem 2.5rem;
 }
 
 .prov-header-copy { min-width: 0; flex: 1 1 560px; }
@@ -448,3 +448,157 @@
 }
 
 
+
+/* Formulario corto del hero: mismo lenguaje de teclas y el oro como acción. */
+.prov-btn--gold {
+  border-color: #a66f00;
+  background-image: linear-gradient(180deg, #f3b84a 0%, #e69b05 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 1px 0 #8a5c00, 0 2px 4px rgb(7 28 29 / 35%);
+  color: #1a1403;
+}
+
+.prov-form {
+  display: grid;
+  gap: 0.55rem;
+  width: min(100%, 350px);
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(230, 155, 5, 0.38);
+  border-radius: var(--prov-round);
+  background:
+    radial-gradient(120% 95% at 100% 0%, rgba(230, 155, 5, 0.17), transparent 58%),
+    linear-gradient(160deg, #123632 0%, #0b2828 70%, #171b12 100%);
+  align-self: flex-end;
+}
+
+.prov-form-title {
+  margin: 0 0 0.15rem;
+  color: var(--prov-cream);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.prov-form-field {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.prov-form-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+.prov-form-field label {
+  color: var(--prov-soft);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.prov-form-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(0, 199, 177, 0.26);
+  border-radius: 0.55rem;
+  background: rgba(7, 28, 29, 0.65);
+  color: var(--prov-cream);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.prov-form-field input::placeholder {
+  color: rgba(200, 222, 221, 0.45);
+}
+
+.prov-form-field input:focus-visible {
+  outline: none;
+  border-color: var(--color-highlight);
+  box-shadow: 0 0 0 3px rgba(0, 199, 177, 0.2);
+}
+
+.prov-form-field input[aria-invalid="true"] {
+  border-color: rgba(255, 140, 120, 0.8);
+}
+
+.prov-form-error {
+  margin: 0;
+  color: #ffb4a8;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.prov-form-submit {
+  width: 100%;
+  margin-top: 0.1rem;
+}
+
+.prov-form-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.prov-form-wa {
+  color: var(--prov-soft);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-color: rgba(200, 222, 221, 0.35);
+  text-underline-offset: 2px;
+}
+
+.prov-form-wa:hover { color: var(--prov-cream); }
+
+.prov-form--ok {
+  align-content: center;
+  min-height: 150px;
+}
+
+.prov-form-ok-title {
+  margin: 0;
+  color: var(--prov-cream);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.prov-form-ok-text {
+  margin: 0.2rem 0 0;
+  color: var(--prov-soft);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 960px) {
+  .prov-form {
+    width: 100%;
+    max-width: none;
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 560px) {
+  .prov-form {
+    gap: 0.5rem;
+    padding: 0.85rem;
+  }
+
+  .prov-form-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .prov-form-field input {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.84rem;
+  }
+
+  .prov-form .prov-btn {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}

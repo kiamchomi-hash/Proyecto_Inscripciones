@@ -1,4 +1,8 @@
+'use client';
+
 import type { Articulo } from '../datos/novedades';
+import FormularioProvincia from './FormularioProvincia';
+import type { ConfigTurnstile } from './turnstile-contexto';
 
 export interface SeccionProvincia {
   titulo: string;
@@ -29,11 +33,12 @@ function ArrowIcon() {
   );
 }
 
-export default function PaginaProvincia({ novedad, provincia, intro, secciones }: {
+export default function PaginaProvincia({ novedad, provincia, intro, secciones, turnstile }: {
   novedad: Pick<Articulo, 'titulo' | 'extracto' | 'slug'>;
   provincia: string;
   intro: string;
   secciones: SeccionProvincia[];
+  turnstile: ConfigTurnstile;
 }) {
   return (
     <main className="prov-page">
@@ -52,10 +57,7 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones }
               <h1>{novedad.titulo}</h1>
               {novedad.extracto && <p className="prov-lede">{novedad.extracto}</p>}
             </div>
-            <div className="prov-header-actions">
-              <a className="prov-btn prov-btn--wa" href={WHATSAPP} target="_blank" rel="noopener nofollow"><WaIcon />Consultanos por WhatsApp</a>
-              <a className="prov-btn prov-btn--line" href="/contacto">Dejar una consulta<ArrowIcon /></a>
-            </div>
+            <FormularioProvincia provincia={provincia} turnstile={turnstile} />
           </div>
           <ul className="prov-pills" aria-label="Datos de la guía">
             <li><span className="prov-pill-dot" aria-hidden="true" />Cursada a distancia</li>
