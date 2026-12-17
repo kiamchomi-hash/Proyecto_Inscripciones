@@ -349,31 +349,51 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   width: 100%;
-  min-height: 54px;
-  margin-top: 20px;
-  padding: 0 20px;
-  border: 1px solid rgba(0, 199, 177, 0.45);
-  border-radius: 4px;
-  background: linear-gradient(90deg, rgba(0, 199, 177, 0.16), rgba(79, 184, 255, 0.11));
-  color: var(--prov-cream);
-  font-size: 0.94rem;
+  min-height: 56px;
+  margin-top: 22px;
+  padding: 0 18px 0 22px;
+  border: 1px solid #008f7f;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #7cf7ea 0%, #19dcc7 48%, #00bda9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 #00756a, 0 10px 24px rgba(0, 199, 177, 0.18);
+  color: #03211f;
+  font-family: 'Manrope Prov', var(--font-inter), Inter, sans-serif;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   text-decoration: none;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .prov-carreras-btn span:last-child {
-  color: #5de8d6;
-  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(3, 33, 31, 0.14);
+  color: #03211f;
+  font-size: 1.15rem;
   line-height: 1;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .prov-carreras-btn:hover {
-  border-color: #00c7b1;
-  background: linear-gradient(90deg, rgba(0, 199, 177, 0.25), rgba(79, 184, 255, 0.17));
-  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #00756a, 0 14px 30px rgba(0, 199, 177, 0.26);
+}
+
+.prov-carreras-btn:hover span:last-child {
+  transform: translateX(3px);
+  background: rgba(3, 33, 31, 0.2);
+}
+
+.prov-carreras-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(3, 33, 31, 0.18);
 }
 
 .prov-carreras-btn:focus-visible {
@@ -408,7 +428,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prov-carreras-btn { transition: none; }
-  .prov-carreras-btn:hover { transform: none; }
+  .prov-carreras-btn,
+  .prov-carreras-btn span:last-child { transition: none; }
+  .prov-carreras-btn:active,
+  .prov-carreras-btn:hover span:last-child { transform: none; }
 }
 
