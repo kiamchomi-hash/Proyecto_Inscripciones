@@ -307,15 +307,24 @@ test('revalidar: contrato de autenticación, JSON y tabla sin mapear', async t =
   assert.deepEqual(await jsonInvalido.json(), { error: 'body invalido' });
 
   const nulo = await manejarRevalidar(pedirRevalidar(null, auth), 'secreto-sintetico');
-  assert.equal(nulo.status, 500);
+  assert.equal(nulo.status, 400);
+  assert.deepEqual(await nulo.json(), { error: 'body invalido' });
 
   // Un JSON válido que no es un objeto con `tabla` no mapea ninguna ruta.
-  for (const cuerpo of [{ tabla: 'otra' }, {}, [], 5, 'texto']) {
+  for (const cuerpo of [{ tabla: 'otra' }, {}, []]) {
     const respuesta = await manejarRevalidar(
       pedirRevalidar(JSON.stringify(cuerpo), auth), 'secreto-sintetico',
     );
     assert.equal(respuesta.status, 400, JSON.stringify(cuerpo));
     assert.match((await respuesta.json()).error, /tabla sin rutas asociadas/);
+  }
+  // Los escalares tampoco son un objeto válido.
+  for (const cuerpo of [5, 'texto']) {
+    const respuesta = await manejarRevalidar(
+      pedirRevalidar(JSON.stringify(cuerpo), auth), 'secreto-sintetico',
+    );
+    assert.equal(respuesta.status, 400, JSON.stringify(cuerpo));
+    assert.deepEqual(await respuesta.json(), { error: 'body invalido' });
   }
 });
 
