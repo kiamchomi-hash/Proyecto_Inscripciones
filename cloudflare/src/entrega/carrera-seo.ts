@@ -54,7 +54,9 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
   // en 65 impresiones. Se suma la matrícula de PAS sin examen ante la SSN, que
   // ya explican la intro y la FAQ de la ficha.
   'Tecnicatura Superior en Seguros': {
-    title: 'Tecnicatura Superior en Seguros y matrícula PAS | Teclab',
+    // 17/12/2026: vuelve «Siglo 21» al título. «siglo 21 productor de seguros»
+    // es la segunda búsqueda que más trae (Search Console, noviembre de 2026).
+    title: 'Tecnicatura en Seguros y matrícula PAS | Teclab · Siglo 21',
     description: 'Tecnicatura en Seguros 100% online en 2 años. Al recibirte podés pedir la matrícula de Productor Asesor de Seguros ante la SSN sin rendir el examen. Título oficial.',
   },
   // Sin «Siglo 21» en el título (06/12/2026): la ficha aparecía en posición 6-7
@@ -104,6 +106,53 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
   },
   'Tecnicatura Superior en Comercio Electrónico (e-commerce)': {
     description: 'Estudiá Comercio Electrónico en Teclab y aprendé marketing y medios de pago para gestionar negocios digitales y canales de venta online.',
+  },
+};
+
+// Por slug y no por nombre: el slug sale del sitemap publicado, así que se puede
+// verificar sin leer la base. 17/12/2026, comparando las fichas con lo que se
+// busca en Google (Search Console y OpenSEO, noviembre y diciembre de 2026):
+// - descripciones de las cinco fichas de Siglo 21 con más impresiones, que
+//   abrían con la lista de materias en vez de con la carrera;
+// - títulos que la plantilla cortaba al nombre corto y perdían «Licenciatura»,
+//   «Tecnicatura» o, en el Profesorado, la marca.
+// Martillero y Terapia Ocupacional quedan como se decidió el 14/12.
+const POR_SLUG: Record<string, { title?: string; description?: string }> = {
+  escribania: {
+    description: 'Estudiá Escribanía a distancia en Universidad Siglo 21. Si ya sos abogado/a, te recibís de Escribano/a Público/a en 1 año. Conocé la carrera y cómo inscribirte.',
+  },
+  'contador-publico': {
+    description: 'Estudiá Contador Público a distancia en Universidad Siglo 21: 4 años y medio de contabilidad, impuestos, auditoría y finanzas. Conocé la carrera y cómo inscribirte.',
+  },
+  abogacia: {
+    description: 'Estudiá Abogacía a distancia en Universidad Siglo 21: en 5 años te recibís de Abogado/a, con derecho civil, penal y comercial. Conocé la carrera y cómo inscribirte.',
+  },
+  'licenciatura-en-administracion': {
+    description: 'Estudiá la Licenciatura en Administración a distancia en Universidad Siglo 21: 4 años de estrategia, liderazgo y planificación. Conocé la carrera y cómo inscribirte.',
+  },
+  'tecnicatura-en-estadistica-aplicada-y-analisis-avanzado': {
+    description: 'Estudiá la Tecnicatura en Estadística Aplicada y Análisis Avanzado a distancia en Universidad Siglo 21, en 2 años y medio. Conocé la carrera y cómo inscribirte.',
+  },
+  'profesorado-universitario-para-nivel-secundario-y-superior-ccc': {
+    title: 'Profesorado Universitario Nivel Secundario y Superior | Siglo 21',
+  },
+  'licenciatura-en-higiene-seguridad-y-medio-ambiente-del-trabajo': {
+    title: 'Lic. en Higiene, Seguridad y Medio Ambiente del Trabajo | Siglo 21',
+  },
+  'tecnicatura-en-investigacion-de-la-escena-del-crimen': {
+    title: 'Tecnicatura en Investigación de la Escena del Crimen | Siglo 21',
+  },
+  'licenciatura-en-relaciones-publicas-e-institucionales': {
+    title: 'Licenciatura en Relaciones Públicas e Institucionales | Siglo 21',
+  },
+  'licenciatura-en-administracion-de-servicios-de-salud-ccc': {
+    title: 'Lic. en Administración de Servicios de Salud | Siglo 21',
+  },
+  'licenciatura-en-desarrollo-de-negocios-inmobiliarios-ccc': {
+    title: 'Lic. en Desarrollo de Negocios Inmobiliarios | Siglo 21',
+  },
+  'licenciatura-en-administracion-de-infraestructura-tecnologica': {
+    title: 'Lic. en Administración de Infraestructura Tecnológica | Siglo 21',
   },
 };
 
@@ -169,9 +218,9 @@ export function descripcionCarrera(c: Carrera): string {
 
 export function seoCarrera(c: Carrera) {
   const nombre = carreraFullName(c);
-  const titulo = ESPECIFICOS[nombre]?.title ?? tituloCarrera(c);
-  const descripcion = ESPECIFICOS[nombre]?.description ?? descripcionCarrera(c);
   const slug = carreraToSlug(c);
+  const titulo = ESPECIFICOS[nombre]?.title ?? POR_SLUG[slug]?.title ?? tituloCarrera(c);
+  const descripcion = ESPECIFICOS[nombre]?.description ?? POR_SLUG[slug]?.description ?? descripcionCarrera(c);
   const familia = getFamiliaTeclab(c);
   const imagen = ogTeclab.slugs.includes(slug) ? `/imagenes/og/teclab/${slug}.jpg`
     : familia ? `/imagenes/og/default-teclab-${familia}.jpg` : '/imagenes/og/default.jpg';

@@ -106,12 +106,27 @@ test('las excepciones SEO de Teclab conservan sus títulos', () => {
     "Tecnicatura Superior en Relaciones Laborales | Teclab",
     // 13/12/2026: nombran AWS y la matrícula de PAS, que las distinguen.
     "Técnico en Cloud Administration con AWS online | Teclab",
-    "Tecnicatura Superior en Seguros y matrícula PAS | Teclab",
+    // 17/12/2026: Seguros recupera «Siglo 21», que es como se la busca.
+    "Tecnicatura en Seguros y matrícula PAS | Teclab · Siglo 21",
     "Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21",
     // Sin «Siglo 21»: atraía búsquedas de la licenciatura de la universidad.
     "Tecnicatura Superior en Administración de Empresas | Teclab",
   ];
   for (const titulo of esperados) assert.ok(fuente.includes(`title: '${titulo}'`), titulo);
+});
+
+test('los títulos y descripciones por slug de Siglo 21 entran en Google', () => {
+  // 17/12/2026: Google corta el título cerca de 66 caracteres y la descripción
+  // cerca de 165. Cada texto propio tiene que entrar entero.
+  const fuente = readFileSync(new URL('../src/entrega/carrera-seo.ts', import.meta.url), 'utf8');
+  const bloque = fuente.slice(fuente.indexOf('const POR_SLUG'), fuente.indexOf('export function tituloCarrera'));
+  const titulos = [...bloque.matchAll(/title: '([^']+)'/g)].map(m => m[1]);
+  const descripciones = [...bloque.matchAll(/description: '([^']+)'/g)].map(m => m[1]);
+  assert.equal(titulos.length, 7);
+  assert.equal(descripciones.length, 5);
+  for (const t of titulos) { assert.ok(t.length <= 66, t); assert.ok(t.endsWith(' | Siglo 21'), t); }
+  for (const d of descripciones) { assert.ok(d.length <= 165, d); assert.ok(d.includes('Universidad Siglo 21'), d); }
+  assert.ok(!/martillero|terapia-ocupacional/.test(bloque), 'Martillero y Terapia Ocupacional quedan como el 14/12');
 });
 
 test('GET público no sigue redirects, no pasa claves al sitio y rechaza rutas/credenciales privadas', async () => {
