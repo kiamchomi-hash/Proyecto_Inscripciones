@@ -41,7 +41,7 @@ Sólo lectura: no se ejecutó código, no se tocó la red, D1 ni producción.
 
 ## Hallazgo 5 — media — El digest diario no registra que ya salió: un segundo disparo repite el mensaje
 
-- **No aplicado.** Pide una tabla de «digest enviado» (migración) y decidir la idempotencia por bloque.
+- **Arreglado (17/12/2026).** Migración `0019_digest_envios.sql` (tabla `digest_envios(fecha,bloque)`), aplicada en D1 producción con `npm run db:d1 -- --archivo … --escribir`. `enviarDigest` marca cada bloque (`modales`, `directas`, `teclab`, `usuarios`) sólo cuando Telegram confirma `enviado`, saltea los ya enviados y devuelve `completo`; `produccion.ts` responde 200 sólo si `completo` (503 si faltó algún bloque). Pruebas nuevas en `tests/produccion-operativa.test.mjs`.
 
 - Ubicación: `cloudflare/src/operativa/digest.ts:71-98` (`enviarDigest`) · `cloudflare/src/operativa/produccion.ts` (rama `digest`, status `enviados > 0 ? 200 : 503`)
 - Qué está mal: no hay marca durable de «digest de <fecha> enviado». La fecha por defecto es ayer (`fechaArgentina(-1)`), así que cualquier reejecución del cron (operador que lo dispara a mano, redeploy o reintento tras un 503 parcial) reenvía el resumen completo del mismo día al grupo. Tampoco distingue parcial: si el mensaje de modales falló y el de Teclab salió, `enviados` cuenta 1 y responde 200, tapando el fallo.

@@ -150,7 +150,7 @@ test('el cron de vigilancia lee los precios de la base en vez de darlos por ause
   assert.ok(!fallos.includes('sin lector'), `la corrida no puede informar un lector ausente: ${fallos}`);
 });
 
-const { construirDigest, construirDigestDirectas, fechaArgentina } = await import('../src/operativa/digest.ts');
+const { construirDigest, construirDigestDirectas, enviarDigest, fechaArgentina } = await import('../src/operativa/digest.ts');
 
 test('el digest reproduce el texto del contrato, incluidos los bordes', () => {
   assert.equal(construirDigest('2026-10-25', []),
@@ -198,6 +198,47 @@ test('el digest pide Markdown al canal y el resto sigue en texto plano', async t
   assert.equal(resultado.status, 200);
   assert.ok(llamadas.length > 0);
   assert.equal(llamadas[0][3], 'Markdown');
+});
+
+test('el digest no repite bloques ya enviados y reintenta sólo el faltante', async t => {
+  const { db } = await crearD1(t);
+  const fecha = '2026-10-25';
+  await db.prepare(`INSERT INTO career_clicks(fecha, carrera, clicks, origen)
+    VALUES (?1, 'Carrera A', 2, 'modal'), (?1, 'Carrera B', 1, 'directa')`).bind(fecha).run();
+  const textos = [];
+  let fallarDirecta = true;
+  const telegram = async texto => {
+    if (texto.includes('Aperturas directas') && fallarDirecta) return 'error';
+    textos.push(texto);
+    return 'enviado';
+  };
+  const primero = await enviarDigest({ db, telegram, fecha });
+  assert.equal(primero.completo, false);
+  assert.equal(primero.enviados, 1);
+  assert.ok(textos.some(texto => texto.includes('Resumen del 25/10/2026')));
+
+  fallarDirecta = false;
+  const segundo = await enviarDigest({ db, telegram, fecha });
+  assert.equal(segundo.completo, true);
+  assert.equal(segundo.enviados, 1);
+  assert.equal(textos.filter(texto => texto.includes('Resumen del 25/10/2026')).length, 1,
+    'el resumen ya enviado no se repite');
+  assert.equal(textos.filter(texto => texto.includes('Aperturas directas')).length, 1);
+
+  const tercero = await enviarDigest({ db, telegram, fecha });
+  assert.equal(tercero.completo, true);
+  assert.equal(tercero.enviados, 0);
+  assert.equal(textos.length, 2);
+});
+
+test('el cron del digest devuelve 503 si un bloque no salió', async t => {
+  const { db } = await crearD1(t);
+  const resultado = await manejarProgramado(CRONES.digest, {
+    db, secretoCron: 's', origen: 'https://ensayo.invalid',
+    buscar: async () => new Response('{}'),
+    telegram: async () => 'error',
+  });
+  assert.equal(resultado.status, 503);
 });
 
 test('el cron del digest sin base o sin canal falla en vez de avisar vacío', async () => {

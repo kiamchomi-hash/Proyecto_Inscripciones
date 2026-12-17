@@ -199,7 +199,7 @@ export async function manejarProgramado(
       telegram: (texto) => telegram!(texto, undefined, 'Markdown'),
       usuariosActivos: contexto.usuariosActivos,
     });
-    return { tarea, status: resultado.enviados > 0 ? 200 : 503, cuerpo: resultado };
+    return { tarea, status: resultado.completo ? 200 : 503, cuerpo: resultado };
   }
 
   if (tarea.startsWith('recordatorioPlanes')) {

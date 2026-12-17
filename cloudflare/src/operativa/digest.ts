@@ -74,6 +74,8 @@ export interface ResultadoDigest {
   usuariosActivos: number | null;
   /** Si salió el mensaje del recorrido de Teclab. */
   teclab: boolean;
+  /** Todos los bloques aplicables quedaron enviados (ahora o antes). */
+  completo: boolean;
 }
 
 export interface DependenciasDigest {
@@ -100,15 +102,31 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
   ]);
 
   let enviados = 0;
-  if (await telegram(construirDigest(dia, modales)) === 'enviado') enviados += 1;
-  if (directas.length > 0 && await telegram(construirDigestDirectas(dia, directas)) === 'enviado') enviados += 1;
+  let completo = true;
+  const enviarBloque = async (bloque: string, texto: string | null | undefined): Promise<boolean> => {
+    if (!texto) return true;
+    const ya = await db.prepare('SELECT 1 AS enviado FROM digest_envios WHERE fecha = ?1 AND bloque = ?2')
+      .bind(dia, bloque).first();
+    if (ya) return true;
+    if (await telegram(texto) !== 'enviado') {
+      completo = false;
+      return false;
+    }
+    await db.prepare('INSERT OR IGNORE INTO digest_envios(fecha, bloque) VALUES (?1, ?2)')
+      .bind(dia, bloque).run();
+    enviados += 1;
+    return true;
+  };
+
+  await enviarBloque('modales', construirDigest(dia, modales));
+  await enviarBloque('directas', directas.length > 0 ? construirDigestDirectas(dia, directas) : null);
 
   // El recorrido de Teclab va en su propio mensaje. Si la tabla falla, el resto
   // del resumen sale igual: es un agregado, no la razón del cron.
   let teclab = false;
   try {
     const texto = construirDigestTeclab(dia, await leerEmbudoTeclabDia(db, dia));
-    if (texto && await telegram(texto) === 'enviado') { enviados += 1; teclab = true; }
+    if (texto) teclab = await enviarBloque('teclab', texto);
   } catch (error) {
     console.error('[digest] Recorrido de Teclab', { code: error instanceof Error ? error.name : 'desconocido' });
   }
@@ -116,8 +134,13 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
   let activos: number | null = null;
   if (usuariosActivos) {
     try { activos = await usuariosActivos(dia); } catch { activos = null; }
-    if (activos !== null && await telegram(`Usuarios activos del ${largo(dia)}: ${activos}.`) === 'enviado') enviados += 1;
+    if (activos !== null) {
+      await enviarBloque('usuarios', `Usuarios activos del ${largo(dia)}: ${activos}.`);
+    }
   }
 
-  return { fecha: dia, carreras: modales.length, directas: directas.length, enviados, usuariosActivos: activos, teclab };
+  return {
+    fecha: dia, carreras: modales.length, directas: directas.length,
+    enviados, usuariosActivos: activos, teclab, completo,
+  };
 }
