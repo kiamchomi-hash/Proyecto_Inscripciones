@@ -44,13 +44,6 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
     <main className="prov-page">
       <header className="prov-header">
         <div className="prov-header-inner">
-          <nav className="prov-migas" aria-label="Migas de pan">
-            <a href="/">Inicio</a>
-            <span aria-hidden="true">/</span>
-            <span>Estudiar online</span>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{provincia}</span>
-          </nav>
           <div className="prov-header-main">
             <div className="prov-header-copy">
               <p className="prov-kicker">Universidad Siglo 21 · Cursada a distancia</p>
@@ -59,11 +52,6 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
             </div>
             <FormularioProvincia provincia={provincia} turnstile={turnstile} />
           </div>
-          <ul className="prov-pills" aria-label="Datos de la guía">
-            <li><span className="prov-pill-dot" aria-hidden="true" />Cursada a distancia</li>
-            <li><span className="prov-pill-dot" aria-hidden="true" />Título oficial de validez nacional</li>
-            <li><span className="prov-pill-dot" aria-hidden="true" />Guía de {provincia}</li>
-          </ul>
         </div>
       </header>
 
@@ -86,7 +74,6 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
         <aside className="prov-aside" aria-label="Secciones y consultas">
           <div className="prov-aside-inner">
             <nav className="prov-toc" aria-label="Secciones de la guía">
-              <p className="prov-aside-title">En esta guía</p>
               {secciones.map((s, i) => (
                 <a key={i} href={'#' + slugSeccion(i)}>
                   <span className="prov-toc-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
