@@ -1,9 +1,9 @@
 # Fichas según lo que se busca en Google (17/12/2026)
 
-Cambios en `cloudflare/src/entrega/carrera-seo.ts`: título de Seguros con «Siglo 21»,
-descripciones propias de cinco fichas de Siglo 21 (Escribanía, Contador Público,
+Cambios en `cloudflare/src/entrega/carrera-seo.ts`: descripciones propias de cinco fichas de Siglo 21 (Escribanía, Contador Público,
 Abogacía, Licenciatura en Administración, Tecnicatura en Estadística Aplicada) y
-siete títulos que la plantilla cortaba al nombre corto. Medir a los 28 días
+siete títulos que la plantilla cortaba al nombre corto. El título de Seguros se volvió a dejar sin «Siglo 21»
+el mismo día: es una carrera de Teclab, no de la universidad. Medir a los 28 días
 (14/01/2027) contra noviembre de 2026.
 
 ## Datos de búsqueda

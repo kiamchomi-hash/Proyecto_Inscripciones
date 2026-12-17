@@ -54,9 +54,8 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
   // en 65 impresiones. Se suma la matrícula de PAS sin examen ante la SSN, que
   // ya explican la intro y la FAQ de la ficha.
   'Tecnicatura Superior en Seguros': {
-    // 17/12/2026: vuelve «Siglo 21» al título. «siglo 21 productor de seguros»
-    // es la segunda búsqueda que más trae (Search Console, noviembre de 2026).
-    title: 'Tecnicatura en Seguros y matrícula PAS | Teclab · Siglo 21',
+    // Sin «Siglo 21»: es una carrera de Teclab (corrección del usuario, 17/12/2026).
+    title: 'Tecnicatura Superior en Seguros y matrícula PAS | Teclab',
     description: 'Tecnicatura en Seguros 100% online en 2 años. Al recibirte podés pedir la matrícula de Productor Asesor de Seguros ante la SSN sin rendir el examen. Título oficial.',
   },
   // Sin «Siglo 21» en el título (06/12/2026): la ficha aparecía en posición 6-7
