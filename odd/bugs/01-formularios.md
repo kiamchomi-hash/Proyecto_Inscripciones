@@ -38,7 +38,7 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 5 — baja — Un teléfono mal escrito rebota el envío aunque el mail sea válido
 
-- **No aplicado.** El servidor exige teléfono válido en contacto: aceptar el lead sin teléfono es un cambio de regla de negocio.
+- **No aplicado (decisión del usuario, 17/12/2026).** En el contacto de Siglo 21 el celular es obligatorio (válido) y el mail opcional; el teléfono mal escrito sigue rebotando el envío, también en ese formulario. No se relaja la validación.
 
 - Ubicación: cloudflare/src/api/filas.ts:~120 (`filaConsulta`)
 - Qué está mal: la condición es `(!email && !telefono) || (email && !EMAIL.test(email)) || (telefono && !PHONE.test(telefono))`. La tercera rama rechaza el lead entero cuando llega un teléfono con cualquier carácter fuera de `[\d\s()+-]` (por ejemplo «int. 2», «#», letras) aunque el email sea correcto. El propio módulo declara el criterio tolerante («un DNI corto o una opción rara se guardan en null… rechazar el envío entero sería perder el lead»), pero el contacto no lo aplica.
@@ -56,7 +56,7 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 7 — baja (a confirmar) — `conBase` deja escapar `TypeError` de la base como 400 con el mensaje interno
 
-- **No aplicado.** Arreglarlo bien exige separar los errores de validación (clase propia) de los del driver; hoy las validaciones no están marcadas.
+- **Arreglado (17/12/2026).** Se agregó `ErrorValidacion` en `filas.ts`; las validaciones la lanzan y `conBase` envuelve cualquier error de base (incluido `TypeError`) en `ErrorBaseDatos` → 500 «No se pudo guardar la solicitud». Prueba nueva en `tests/formularios.test.mjs` simula un `TypeError` de `db.batch`.
 
 - Ubicación: cloudflare/src/api/formularios.ts:~90 (`conBase`); ~318 (catch de `manejarFormulario`)
 - Qué está mal: `conBase` relanza `TypeError` sin envolverlo y el catch general responde `400 { error: error.message }` para cualquier `TypeError`. Si D1 llegara a lanzar un `TypeError` (por ejemplo por un valor no soportado en `bind` o un error de uso de la API), una falla de servidor se devolvería como 400 con texto interno, en vez de 500. No se pudo confirmar que D1 produzca `TypeError` en algún camino alcanzable desde estos payloads; los errores de SQL observados en las pruebas llegan como `Error` y sí dan 500.

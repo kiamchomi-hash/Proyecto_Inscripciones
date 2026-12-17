@@ -2,7 +2,7 @@ import {
   EMAIL_VALIDO, CASAS_CON_PRECIO, carreraIdDe, fechaArgentina,
   validarPayloadPrecio, type ResultadoPrecio,
 } from '../../../components/formularios/casas.ts';
-import { filaConsulta, filaFaq, filasClase, esCasa, text, type JsonRecord } from './filas.ts';
+import { ErrorValidacion, filaConsulta, filaFaq, filasClase, esCasa, text, type JsonRecord } from './filas.ts';
 
 /**
  * Modo demo, sólo local. Recorre el frontend de la preinscripción sin captcha y
@@ -57,7 +57,7 @@ export function respuestaDemo(kind: string, payload: JsonRecord): Record<string,
       filasClase(payload);
       return { ok: true };
     default:
-      if (!validarPayloadPrecio(payload)) throw new TypeError('Datos inválidos');
+      if (!validarPayloadPrecio(payload)) throw new ErrorValidacion('Datos inválidos');
       return { ok: true, ...precioDemo() };
   }
 }

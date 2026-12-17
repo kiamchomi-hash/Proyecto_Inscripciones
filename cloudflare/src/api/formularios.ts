@@ -10,7 +10,7 @@ import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
 import { leerPrecioPrivado } from '../datos/repositorio.ts';
 import {
-  EMAIL, completarBooleanos, diaArgentino, esRegistro, filaConsulta,
+  EMAIL, ErrorValidacion, completarBooleanos, diaArgentino, esRegistro, filaConsulta,
   filaFaq, filasClase, sentenciaInsertClases, sentenciaInsertConsulta, sentenciaInsertFaq, text,
   type FilaConsulta, type JsonRecord,
 } from './filas.ts';
@@ -71,7 +71,6 @@ async function conBase<T>(operacion: () => Promise<T>): Promise<T> {
   try {
     return await operacion();
   } catch (error) {
-    if (error instanceof TypeError) throw error;
     console.error('[formularios] Error de base de datos', {
       code: error instanceof Error ? error.name : 'desconocido',
     });
@@ -201,14 +200,14 @@ async function registrarConsulta(db: D1Database, payload: JsonRecord, entorno: E
  */
 async function registrarPrecio(db: D1Database, payload: JsonRecord) {
   const datos = validarPayloadPrecio(payload);
-  if (!datos) throw new TypeError('Datos inválidos');
+  if (!datos) throw new ErrorValidacion('Datos inválidos');
 
   const carrera = await conBase(() => leerCarrera(db, datos.carreraId));
-  if (!carrera || !carreraConPrecio(carrera)) throw new TypeError('Carrera inválida');
+  if (!carrera || !carreraConPrecio(carrera)) throw new ErrorValidacion('Carrera inválida');
 
   // La casa sale de la base, no del navegador: el celular se exige según ella.
   const casa = casaDeCarrera(carrera);
-  if (telefonoObligatorioEnPrecio(casa) && !datos.telefono) throw new TypeError('Datos inválidos');
+  if (telefonoObligatorioEnPrecio(casa) && !datos.telefono) throw new ErrorValidacion('Datos inválidos');
 
   const fila: FilaConsulta = {
     carrera: carrera.nombre,
@@ -318,7 +317,7 @@ export async function manejarFormulario(
     await publicarEfectos(entorno.cola, resultado.efectos);
     return respuesta({ ok: true, ...(resultado.resultado ?? {}) }, 201);
   } catch (error) {
-    if (error instanceof TypeError) return respuesta({ error: error.message }, 400);
+    if (error instanceof ErrorValidacion) return respuesta({ error: error.message }, 400);
     if (error instanceof ErrorBaseDatos) return respuesta({ error: 'No se pudo guardar la solicitud' }, 500);
     console.error('[formularios] Error interno', { code: error instanceof Error ? error.name : 'desconocido' });
     return respuesta({ error: 'Servicio temporalmente no disponible' }, 503);

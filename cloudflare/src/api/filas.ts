@@ -21,6 +21,9 @@ export const EMAIL = EMAIL_VALIDO;
 export const PHONE = TELEFONO_VALIDO;
 const SLOT = /^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/;
 
+/** Error de validación del cliente: el handler lo responde como 400. */
+export class ErrorValidacion extends Error {}
+
 // Tolerantes a propósito: un DNI corto o una opción rara se guardan en null y la
 // consulta entra igual. Rechazar el envío entero sería perder el lead.
 const unaOpcionDe = (valor: unknown, opciones: readonly string[]) => {
@@ -84,7 +87,7 @@ export function completarBooleanos(fila: FilaConsulta, aceptados: readonly Campo
 const sinControl = (valor: string | null) =>
   valor === null ? null : valor.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').trim() || null;
 
-/** La consulta validada. Un contacto inválido lanza `TypeError` (400). */
+/** La consulta validada. Un contacto inválido lanza `ErrorValidacion` (400). */
 export function filaConsulta(payload: JsonRecord): FilaConsulta {
   const email = text(payload.email, 254);
   const telefono = text(payload.telefono, 30);
@@ -96,17 +99,17 @@ export function filaConsulta(payload: JsonRecord): FilaConsulta {
     && (payload.tipoFormulario !== 'usuario' || (casa !== null && camposDe(casa, 'usuario').length > 0))
     ? payload.tipoFormulario : null;
   if ((!email && !telefono) || (email && !EMAIL.test(email)) || (telefono && !PHONE.test(telefono))) {
-    throw new TypeError('Datos de contacto inválidos');
+    throw new ErrorValidacion('Datos de contacto inválidos');
   }
   // La inscripción rápida de la ficha pide los dos datos desde el 05/12/2026.
   if (payload.origen === 'inscripcion-rapida' && (!email || !telefono)) {
-    throw new TypeError('Datos de contacto inválidos');
+    throw new ErrorValidacion('Datos de contacto inválidos');
   }
   // El contacto de Siglo 21 exige el celular desde el 10/12/2026: su asesora
   // necesita un número para llamar. El de Teclab sigue aceptando mail o
   // teléfono. Sin casa en el sobre no se puede deducir, y ahí manda el cliente.
   if (modo === 'contacto' && casa === 'siglo21' && !telefono) {
-    throw new TypeError('Datos de contacto inválidos');
+    throw new ErrorValidacion('Datos de contacto inválidos');
   }
   const fila: FilaConsulta = {
     carrera: sinControl(nullableText(payload.carrera, 160)),
@@ -120,12 +123,12 @@ export function filaConsulta(payload: JsonRecord): FilaConsulta {
   return fila;
 }
 
-/** La pregunta validada; inválida lanza `TypeError`. */
+/** La pregunta validada; inválida lanza `ErrorValidacion`. */
 export function filaFaq(payload: JsonRecord) {
   const titulo = text(payload.titulo, 120);
   const contacto = text(payload.contacto, 200);
   const modo = payload.modo === 'privada' ? 'privada' : 'publica';
-  if (titulo.length < 5 || !contacto) throw new TypeError('Pregunta inválida');
+  if (titulo.length < 5 || !contacto) throw new ErrorValidacion('Pregunta inválida');
   return {
     titulo,
     descripcion: nullableText(payload.descripcion, 500),
@@ -135,13 +138,13 @@ export function filaFaq(payload: JsonRecord) {
   };
 }
 
-/** Las filas de la solicitud de clase, validadas; inválidas lanzan `TypeError`. */
+/** Las filas de la solicitud de clase, validadas; inválidas lanzan `ErrorValidacion`. */
 export function filasClase(payload: JsonRecord) {
   if (!Array.isArray(payload.rows) || payload.rows.length < 1 || payload.rows.length > 7) {
-    throw new TypeError('Solicitud inválida');
+    throw new ErrorValidacion('Solicitud inválida');
   }
   return payload.rows.map(raw => {
-    if (!esRegistro(raw)) throw new TypeError('Solicitud inválida');
+    if (!esRegistro(raw)) throw new ErrorValidacion('Solicitud inválida');
     const materiaId = text(raw.materia_id, 36);
     const telefono = text(raw.telefono, 30);
     const dias = Array.isArray(raw.dias)
@@ -154,7 +157,7 @@ export function filasClase(payload: JsonRecord) {
     // un error de base (500) en vez de una validación (400).
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!UUID.test(materiaId) || !PHONE.test(telefono) || !dias.length || !horarios.length) {
-      throw new TypeError('Solicitud inválida');
+      throw new ErrorValidacion('Solicitud inválida');
     }
     return {
       materia_id: materiaId,
@@ -180,7 +183,7 @@ export function payloadCompletoDesdeConsulta(consulta: JsonRecord): JsonRecord {
 /** INSERT parametrizado de `consultas`, con las columnas tomadas de la fila. */
 export function sentenciaInsertConsulta(db: D1Database, fila: FilaConsulta, devolverId = true) {
   const columnas = Object.keys(fila);
-  if (columnas.length === 0) throw new TypeError('Fila vacía.');
+  if (columnas.length === 0) throw new ErrorValidacion('Fila vacía.');
   return db.prepare(`INSERT INTO consultas(${columnas.join(',')})
     VALUES (${columnas.map((_, i) => `?${i + 1}`).join(',')})${devolverId ? ' RETURNING id' : ''}`)
     .bind(...columnas.map(columna => fila[columna] ?? null));
@@ -189,7 +192,7 @@ export function sentenciaInsertConsulta(db: D1Database, fila: FilaConsulta, devo
 /** La pregunta, con las columnas de la tabla; `estado` y `destacada` quedan en su default. */
 export function sentenciaInsertFaq(db: D1Database, fila: Record<string, string | null>) {
   const columnas = Object.keys(fila);
-  if (columnas.length === 0) throw new TypeError('Fila vacía.');
+  if (columnas.length === 0) throw new ErrorValidacion('Fila vacía.');
   return db.prepare(`INSERT INTO faq_preguntas(${columnas.join(',')})
     VALUES (${columnas.map((_, i) => `?${i + 1}`).join(',')}) RETURNING id`)
     .bind(...columnas.map(columna => fila[columna]));
@@ -206,8 +209,8 @@ export function sentenciaInsertClases(
   filas: readonly Record<string, string | boolean | string[] | null>[],
   ids: readonly string[],
 ) {
-  if (filas.length === 0) throw new TypeError('Solicitud vacía.');
-  if (filas.length !== ids.length) throw new TypeError('Ids desalineados.');
+  if (filas.length === 0) throw new ErrorValidacion('Solicitud vacía.');
+  if (filas.length !== ids.length) throw new ErrorValidacion('Ids desalineados.');
   const columnas = ['id', ...Object.keys(filas[0]!)];
   const grupos: string[] = [];
   const valores: unknown[] = [];

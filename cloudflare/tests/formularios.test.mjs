@@ -215,6 +215,18 @@ test('el contacto de Siglo 21 exige el celular', async t => {
   ]);
 });
 
+test('un TypeError de la base es 500 y no un 400 con su mensaje interno', async t => {
+  const { db } = await crearD1(t);
+  const dbRota = {
+    prepare: (...args) => db.prepare(...args),
+    batch: async () => { throw new TypeError('bind inválido'); },
+  };
+  const base = { casa: 'teclab', tipoFormulario: 'contacto', email: 'lead@example.invalid', telefono: '11 1234-5678' };
+  const respuesta = await pedir(sobre('consulta', base), { db: dbRota });
+  assert.equal(respuesta.status, 500);
+  assert.deepEqual(await respuesta.json(), { error: 'No se pudo guardar la solicitud' });
+});
+
 test('consulta con preinscripción: precio vigente, mail encolado y efectos atómicos', async t => {
   const { db } = await crearD1(t);
   await insertarCarrera(db, 1, { nivel: 'Teclab - Tecnología' });
