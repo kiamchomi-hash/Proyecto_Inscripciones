@@ -261,7 +261,11 @@ function SlidePortada({
 
       <div className="teclab-portada-chips flex-shrink-0 flex flex-wrap justify-center md:justify-start gap-1.5">
         {tipo && <span className="teclab-chip teclab-chip-tipo">{tipo}</span>}
-        <span className="teclab-chip">{modalidad}</span>
+        <span className="teclab-chip">
+          {/^100%\s+online$/i.test(modalidad) ? (
+            <><span className="hidden md:inline">100% </span>Online</>
+          ) : modalidad}
+        </span>
         {/* Una anunciada no tiene duracion: el chip vacio se leia como error. */}
         {carrera.duracion && <span className="teclab-chip">{carrera.duracion}</span>}
         <span className="teclab-chip">{credencialTeclab(carrera)}</span>
@@ -290,7 +294,7 @@ function SlidePortada({
 
       {/* En escritorio los dos cuadros van del mismo ancho y del mismo alto
           (22/11/2026); en el telefono, apilados, cada uno con el suyo. */}
-      <div className="teclab-portada-datos flex-shrink-0 grid grid-cols-1 md:grid-cols-2 gap-2 items-start md:items-stretch">
+      <div className="teclab-portada-datos flex-shrink-0 grid grid-cols-1 md:grid-cols-2 gap-2 items-start md:items-stretch text-center">
         <BloqueDato label={curso ? 'Certificado' : 'Título'} valor={datoTeclab(carrera.titulo)} acento={acento} principal />
         {certificado && <BloqueDato label="Certificado intermedio" valor={certificado} acento={acento} />}
       </div>

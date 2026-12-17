@@ -321,10 +321,7 @@
   .teclab-portada-chips { grid-area: chips; }
   .teclab-portada-perfil { grid-area: perfil; }
   .teclab-portada-coc { grid-area: coc; }
-  .teclab-portada-datos {
-    grid-area: datos;
-    text-align: center;
-  }
+  .teclab-portada-datos { grid-area: datos; }
 
   .teclab-portada-foto {
     grid-area: foto;
