@@ -71,7 +71,7 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones }
             <div className="prov-intro prov-prose" dangerouslySetInnerHTML={{ __html: intro }} />
           )}
           {secciones.map((s, i) => (
-            <section key={i} id={slugSeccion(i)} className={'prov-section prov-tono-' + (i % 5)}>
+            <section key={i} id={slugSeccion(i)} className="prov-section">
               <div className="prov-section-head">
                 <span className="prov-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <h2>{s.titulo}</h2>
@@ -86,7 +86,7 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones }
             <nav className="prov-toc" aria-label="Secciones de la guía">
               <p className="prov-aside-title">En esta guía</p>
               {secciones.map((s, i) => (
-                <a key={i} href={'#' + slugSeccion(i)} className={'prov-tono-' + (i % 5)}>
+                <a key={i} href={'#' + slugSeccion(i)}>
                   <span className="prov-toc-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   <span>{s.titulo}</span>
                 </a>
