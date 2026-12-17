@@ -675,3 +675,35 @@ test('bajas y renombres de fichas con .md responden un solo salto', async t => {
     assert.equal(respuesta.headers.get('location'), destino, ruta);
   }
 });
+
+test('las rutas públicas sólo GET responden 405 con Allow a otros métodos', async t => {
+  assert.ok(existsSync(CONFIG), 'Falta el build de Astro.');
+  const astro = createTestHarness({ workers: [{ configPath: CONFIG }] });
+  t.after(() => astro.close());
+  await astro.listen();
+  await astro.getWorker().applyD1Migrations('DB');
+  await insertarCatalogo((await astro.getWorker().getEnv()).DB);
+
+  // Muestra de todos los tipos de ruta pública que sólo exportan GET.
+  const rutas = [
+    '/robots.txt',
+    '/sitemap.xml',
+    '/llms.txt',
+    '/index.md',
+    '/faq.md',
+    '/contacto.md',
+    '/carreras/licenciatura-en-administracion.md',
+    '/clases-apoyo.md',
+    '/novedades/1.md',
+    '/licencias/dm-sans.txt',
+  ];
+  for (const ruta of rutas) {
+    const get = await astro.fetch(ruta, { redirect: 'manual' });
+    assert.equal(get.status, 200, `GET ${ruta}`);
+    for (const metodo of ['POST', 'PUT']) {
+      const respuesta = await astro.fetch(ruta, { method: metodo, redirect: 'manual' });
+      assert.equal(respuesta.status, 405, `${metodo} ${ruta}`);
+      assert.equal(respuesta.headers.get('allow'), 'GET, HEAD', `Allow ${metodo} ${ruta}`);
+    }
+  }
+});

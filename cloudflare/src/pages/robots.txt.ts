@@ -1,3 +1,4 @@
+import type { APIRoute } from 'astro';
 import { BASE, generarRobots } from '../entrega/sitemap-xml.ts';
 
 // Mismas reglas y misma referencia al sitemap que `app/robots.ts`. Next lo
@@ -12,3 +13,5 @@ export function GET() {
     },
   });
 }
+export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+

@@ -23,3 +23,5 @@ export const GET: APIRoute = async () => {
     },
   });
 };
+export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+

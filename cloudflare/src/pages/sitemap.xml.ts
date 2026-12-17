@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import type { APIRoute } from 'astro';
 import { datosSitemap } from '../datos/sitemap.ts';
 import { construirSitemap } from '../entrega/sitemap.ts';
 import { generarSitemap } from '../entrega/sitemap-xml.ts';
@@ -15,3 +16,5 @@ export async function GET() {
     },
   });
 }
+export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+

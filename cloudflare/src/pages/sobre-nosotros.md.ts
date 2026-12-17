@@ -10,3 +10,5 @@ export const GET: APIRoute = () => new Response(construirMarkdownSobreNosotros(`
     'Cache-Control': 'no-store',
   },
 });
+export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+

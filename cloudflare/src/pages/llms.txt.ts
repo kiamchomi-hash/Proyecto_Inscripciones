@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import type { APIRoute } from 'astro';
 import { datosLlmsTxt } from '../datos/llms-txt.ts';
 import { construirLlmsTxt } from '../entrega/llms-txt.ts';
 
@@ -15,3 +16,5 @@ export async function GET() {
     },
   });
 }
+export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+
