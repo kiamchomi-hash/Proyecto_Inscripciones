@@ -1,16 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ] as const;
 
-const ANIOS = Array.from(
-  { length: 76 },
-  (_, indice) => String(new Date().getFullYear() - 15 - indice),
-);
+function aniosHasta(anioActual: number): string[] {
+  return Array.from(
+    { length: 76 },
+    (_, indice) => String(anioActual - 15 - indice),
+  );
+}
 
 function diasDelMes(anio: number, mes: number) {
   if (mes === 2) {
@@ -31,10 +33,25 @@ export function CalendarioFecha({ valor, onChange }: {
   const [abierto, setAbierto] = useState(false);
   const cajaRef = useRef<HTMLDivElement>(null);
   const [anioValor = '', mesValor = '', diaValor = ''] = valor ? valor.split('-') : [];
+  // El año actual se toma al montar en el cliente: calcularlo al importar
+  // dejaba la lista fija al año de compilación y podía diferir entre servidor y navegador.
+  const [anioActual, setAnioActual] = useState<number | null>(null);
+  useEffect(() => {
+    setAnioActual(new Date().getFullYear());
+  }, []);
+  const anios = useMemo(
+    () => anioActual === null ? [] : aniosHasta(anioActual),
+    [anioActual],
+  );
   const [vista, setVista] = useState(() => ({
-    anio: Number(anioValor) || Number(ANIOS[3]),
+    anio: Number(anioValor) || 0,
     mes: Number(mesValor) || 1,
   }));
+
+  useEffect(() => {
+    if (anioActual === null) return;
+    setVista(actual => actual.anio === 0 ? { ...actual, anio: anioActual - 18 } : actual);
+  }, [anioActual]);
 
   useEffect(() => {
     if (!abierto) return;
@@ -105,7 +122,7 @@ export function CalendarioFecha({ valor, onChange }: {
               onChange={evento => setVista(actual => ({ ...actual, anio: Number(evento.target.value) }))}
               className="rounded-md bg-[var(--catalogo-form-campo)] px-2 py-1 text-sm text-white"
             >
-              {ANIOS.map(anio => <option key={anio} value={anio}>{anio}</option>)}
+              {anios.map(anio => <option key={anio} value={anio}>{anio}</option>)}
             </select>
           </div>
 
