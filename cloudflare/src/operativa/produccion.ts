@@ -165,7 +165,7 @@ export async function manejarProgramado(
   if (tarea === 'efectos') {
     if (!contexto.db) throw new Error('Barrido sin base');
     const canales: ConfigEnvios = {
-      ...(contexto.telegram ? { telegram: contexto.telegramConfig! } : {}),
+      ...(contexto.telegramConfig ? { telegram: contexto.telegramConfig } : {}),
       ...(contexto.mail && contexto.correo ? { email: contexto.correo } : {}),
     };
     const resumen = await barridoDeEfectos(
