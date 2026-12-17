@@ -46,7 +46,7 @@
 
 .prov-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 350px;
   gap: 64px;
   align-items: end;
   padding: 52px 0 48px;
@@ -84,41 +84,52 @@
   line-height: 1.55;
 }
 
-/* Formulario del hero — líneas finas, sin tarjeta. */
+/* Formulario del hero — tarjeta destacada de marketing. */
 .prov-form {
+  position: relative;
   display: grid;
-  gap: 0;
-  width: auto;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid rgba(254, 248, 244, 0.28);
-  border-radius: 0;
-  background: none;
+  gap: 12px;
+  width: 100%;
+  padding: 22px 20px 20px;
+  border: 1px solid rgba(0, 199, 177, 0.62);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(79, 184, 255, 0.22), transparent 55%),
+    radial-gradient(110% 90% at 0% 100%, rgba(0, 199, 177, 0.2), transparent 60%),
+    linear-gradient(160deg, #0f3e3c 0%, #08292c 55%, #061e22 100%);
+  box-shadow: 0 0 0 1px rgba(0, 255, 225, 0.08), 0 22px 46px rgba(0, 0, 0, 0.45), 0 0 36px rgba(0, 199, 177, 0.18);
   align-self: stretch;
+  overflow: hidden;
+}
+
+.prov-form::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #00c7b1, #4fd8ff);
 }
 
 .prov-form-title {
-  margin: 16px 0 8px;
+  margin: 2px 0 2px;
   color: var(--prov-cream);
   font-family: 'Manrope Prov', var(--font-inter), Inter, sans-serif;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .prov-form-field {
   display: grid;
-  gap: 0;
+  gap: 6px;
   min-width: 0;
-  padding: 10px 0 8px;
-  border-bottom: 1px solid rgba(0, 199, 177, 0.22);
+  padding: 0;
+  border: 0;
 }
 
-.prov-form-field:focus-within { border-bottom-color: var(--color-highlight); }
-
 .prov-form-field label {
-  color: #77a8a3;
+  color: #a8d7d1;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.62rem;
   font-weight: 600;
@@ -129,56 +140,78 @@
 .prov-form-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 10px;
 }
 
 .prov-form-field input {
   width: 100%;
-  height: 32px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(0, 199, 177, 0.36);
+  border-radius: 8px;
+  background: rgba(3, 22, 24, 0.72);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
   color: var(--prov-cream);
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   line-height: 1.25;
   outline: none;
 }
 
-.prov-form-field input::placeholder { color: rgba(188, 211, 209, 0.38); }
-.prov-form-field input:focus-visible { outline: none; box-shadow: none; }
+.prov-form-field input::placeholder { color: rgba(188, 211, 209, 0.55); }
+
+.prov-form-field input:focus-visible {
+  outline: none;
+  border-color: #5de8d6;
+  box-shadow: 0 0 0 3px rgba(0, 199, 177, 0.22), inset 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+.prov-form-field input[aria-invalid="true"] {
+  border-color: rgba(255, 140, 120, 0.8);
+}
 
 .prov-form-submit {
   width: 100%;
-  height: 42px;
-  min-height: 42px;
-  margin-top: 16px;
+  height: 50px;
+  min-height: 50px;
+  margin-top: 4px;
   padding: 0 1rem;
   border: 1px solid #008f7f;
-  border-radius: 3px;
-  background: #00c7b1;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #8bf9ec 0%, #19dcc7 45%, #00bda9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #00756a, 0 12px 26px rgba(0, 199, 177, 0.28);
   color: #03211f;
-  font: inherit;
-  font-size: 0.82rem;
+  font-family: 'Manrope Prov', var(--font-inter), Inter, sans-serif;
+  font-size: 1rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.prov-form-submit:hover:not(:disabled) { filter: brightness(1.08); }
+.prov-form-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 0 #00756a, 0 16px 32px rgba(0, 199, 177, 0.34);
+}
+
+.prov-form-submit:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(3, 33, 31, 0.18);
+}
+
 .prov-form-submit:disabled { opacity: 0.7; cursor: wait; }
 
 .prov-form-submit:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #041617, 0 0 0 4px var(--color-highlight);
+  box-shadow: 0 0 0 2px #061e22, 0 0 0 4px var(--color-highlight);
 }
 
 .prov-form-wa {
-  margin-top: 10px;
-  color: #8fb5b0;
-  font-size: 0.75rem;
-  font-weight: 500;
+  margin-top: 0;
+  color: #9cc8c2;
+  font-size: 0.78rem;
+  font-weight: 600;
   text-align: center;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -187,30 +220,30 @@
 .prov-form-wa:hover { color: var(--prov-cream); }
 
 .prov-form-error {
-  margin: 4px 0 0;
+  margin: 0;
   color: #ffb4a8;
   font-size: 0.75rem;
   line-height: 1.35;
 }
 
 .prov-form--ok {
-  align-content: start;
-  padding: 18px 0 0;
-  border-top: 1px solid rgba(254, 248, 244, 0.28);
+  align-content: center;
+  min-height: 160px;
+  padding: 24px 20px;
 }
 
 .prov-form-ok-title {
   margin: 0;
   color: var(--prov-cream);
   font-family: 'Manrope Prov', var(--font-inter), Inter, sans-serif;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   font-weight: 700;
 }
 
 .prov-form-ok-text {
   margin: 6px 0 0;
   color: #9dbfbb;
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
