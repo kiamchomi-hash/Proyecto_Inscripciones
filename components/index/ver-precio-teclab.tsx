@@ -16,6 +16,7 @@ import TurnstileWidget from '@/components/turnstile-widget';
 import { CAMPOS, EMAIL_VALIDO, TELEFONO_VALIDO, validarPayloadPrecio, avisoActualizacionPrecio, type CasaId, type LineaPrecio } from '@/components/formularios/casas';
 import { COBERTURA_PAGO, coberturaDelPago } from '@/components/formularios/cobertura-pago';
 import { rangoSeisCuotas } from '@/components/formularios/financiacion-teclab';
+import { NOMBRE_ZONA_TECLAB, zonasAmbiguasTeclab, type ZonaTeclab } from '@/lib/zonas-telefonicas-teclab';
 
 /** Desde cuándo «Verificando…» pasa a pedir unos segundos más. */
 const DEMORA_TOKEN_MS = 5000;
@@ -343,6 +344,7 @@ export function PanelVerPrecio({
   // que leer el storage al iniciar no desarma la hidratación.
   const [email, setEmail] = useState(mailGuardado);
   const [telefono, setTelefono] = useState(telefonoGuardado);
+  const [zona, setZona] = useState<ZonaTeclab | ''>('');
   const [newsletter, setNewsletter] = useState(true);
   const [token, setToken] = useState('');
   // Cambiar la key remonta el widget y pide un token nuevo (son de un solo uso).
@@ -366,13 +368,15 @@ export function PanelVerPrecio({
   // vez de un texto al lado de la etiqueta: no corre nada de lugar, se ve aun
   // con el campo vacío y, pintado de rojo, se lee como error. El borde rojo lo
   // pone `aria-invalid` mientras el dato siga mal.
-  const [aviso, setAviso] = useState<'email' | 'telefono' | null>(null);
+  const [aviso, setAviso] = useState<'email' | 'telefono' | 'zona' | null>(null);
   const avisoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const resultadoRef = useRef<HTMLDivElement>(null);
   const tituloId = useId();
   const emailId = useId();
   const telefonoId = useId();
+  const zonaId = useId();
+  const zonaNombre = useId();
   const errorId = useId();
 
   useEffect(() => () => {
@@ -380,7 +384,7 @@ export function PanelVerPrecio({
   }, []);
 
   /** El aviso del campo que falta, seis segundos y se va. */
-  const avisarCampo = (campo: 'email' | 'telefono') => {
+  const avisarCampo = (campo: 'email' | 'telefono' | 'zona') => {
     setAviso(campo);
     if (avisoRef.current) clearTimeout(avisoRef.current);
     avisoRef.current = setTimeout(() => setAviso(null), AVISO_CAMPO_MS);
@@ -398,6 +402,12 @@ export function PanelVerPrecio({
   const pideCelular = casa === 'teclab';
   const emailValido = EMAIL_VALIDO.test(email.trim());
   const telefonoValido = !pideCelular || TELEFONO_VALIDO.test(telefono.trim());
+  // El 11 abarca CABA y el conurbano, que tienen precios distintos: se elige.
+  const zonasAmbiguas = pideCelular ? zonasAmbiguasTeclab(telefono) : null;
+  const zonaElegida: ZonaTeclab | undefined = zonasAmbiguas && zona !== '' && zonasAmbiguas.includes(zona)
+    ? zona
+    : undefined;
+  const zonaValida = !zonasAmbiguas || zonaElegida !== undefined;
 
   /**
    * `conNewsletter` es falso en el pedido automático: la casilla ya se
@@ -407,10 +417,14 @@ export function PanelVerPrecio({
   const pedirPrecio = async (conNewsletter: boolean) => {
     setIntentado(true);
     setError(null);
-    if (!emailValido) avisarCampo('email');
-    else if (pideCelular && !telefonoValido) avisarCampo('telefono');
+    if (!emailValido) { avisarCampo('email'); return; }
+    if (pideCelular && !telefonoValido) { avisarCampo('telefono'); return; }
+    if (pideCelular && zonasAmbiguas && !zonaValida) { avisarCampo('zona'); return; }
     const payload = validarPayloadPrecio(
-      { carreraId, email, telefono, newsletter: conNewsletter && newsletter },
+      {
+        carreraId, email, telefono, newsletter: conNewsletter && newsletter,
+        ...(zonaElegida ? { zona: zonaElegida } : {}),
+      },
       { telefonoObligatorio: pideCelular },
     );
     if (!payload || enviando) return;
@@ -457,8 +471,15 @@ export function PanelVerPrecio({
   const [pedidoFoco, setPedidoFoco] = useState(0);
   useEffect(() => {
     if (!pedidoFoco) return;
-    const campoMal = !emailValido ? emailId : !telefonoValido ? telefonoId : null;
-    if (campoMal) document.getElementById(campoMal)?.focus({ preventScroll: true });
+    const campoMal = !emailValido ? emailId
+      : (pideCelular && !telefonoValido) ? telefonoId
+      : (pideCelular && zonasAmbiguas && !zonaValida) ? zonaId
+      : null;
+    if (campoMal) {
+      const campo = document.getElementById(campoMal);
+      const foco = campoMal === zonaId ? campo?.querySelector<HTMLInputElement>('input') : campo;
+      foco?.focus({ preventScroll: true });
+    }
     // Sólo cuando se pide; el resto se lee del render que lo pidió.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedidoFoco]);
@@ -467,7 +488,7 @@ export function PanelVerPrecio({
     e.preventDefault();
     // Con un dato que falta, el foco va a ese campo (efecto de abajo). Sólo en
     // el envío a mano, no en el automático.
-    if (!emailValido || !telefonoValido) setPedidoFoco(n => n + 1);
+    if (!emailValido || !telefonoValido || (pideCelular && zonasAmbiguas && !zonaValida)) setPedidoFoco(n => n + 1);
     void pedirPrecio(true);
   };
 
@@ -498,6 +519,7 @@ export function PanelVerPrecio({
     if (!email.trim() || email.trim() !== mailGuardado().trim() || !token) return;
     // El celular recordado también tiene que seguir en su campo (sólo Teclab).
     if (pideCelular && (!telefono.trim() || telefono.trim() !== telefonoGuardado().trim())) return;
+    if (pideCelular && zonasAmbiguas && !zonaValida) return;
     atendidoRef.current = pedido;
     void pedirPrecio(false);
   });
@@ -569,8 +591,35 @@ export function PanelVerPrecio({
             </>
           )}
 
+          {pideCelular && zonasAmbiguas && (
+            <fieldset
+              id={zonaId}
+              className="vp-zonas"
+              tabIndex={-1}
+              aria-invalid={intentado && !zonaValida}
+            >
+              <legend className="vp-etiqueta">Zona</legend>
+              {zonasAmbiguas.map(opcion => (
+                <label key={opcion} className="vp-check">
+                  <input
+                    type="radio"
+                    name={zonaNombre}
+                    value={opcion}
+                    checked={zona === opcion}
+                    onChange={() => {
+                      setZona(opcion);
+                      setError(null);
+                      if (aviso === 'zona') setAviso(null);
+                    }}
+                  />
+                  <span>{NOMBRE_ZONA_TECLAB[opcion]}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+
           <span className="sr-only" role="alert">
-            {aviso === 'email' ? 'Ingresá el mail.' : aviso === 'telefono' ? 'Ingresá el número.' : ''}
+            {aviso === 'email' ? 'Ingresá el mail.' : aviso === 'telefono' ? 'Ingresá el número.' : aviso === 'zona' ? 'Elegí la zona.' : ''}
           </span>
 
           <label className="vp-check">

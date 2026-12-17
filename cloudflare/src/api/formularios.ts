@@ -9,6 +9,7 @@ import { comprobarEntradaFormulario } from '../datos/control.ts';
 import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
 import { leerPrecioPrivado } from '../datos/repositorio.ts';
+import { zonaTeclabParaTelefono } from '../../../lib/zonas-telefonicas-teclab.ts';
 import {
   EMAIL, ErrorValidacion, completarBooleanos, diaArgentino, esRegistro, filaConsulta,
   filaFaq, filasClase, sentenciaInsertClases, sentenciaInsertConsulta, sentenciaInsertFaq, text,
@@ -95,9 +96,9 @@ async function leerCarrera(db: D1Database, id: number): Promise<Carrera | null> 
  * El precio de la carrera. Igual que el handler vigente, una lectura fallida se
  * trata como «sin precio» y nunca tumba el alta, que ya está decidida.
  */
-async function leerPrecio(db: D1Database, carreraId: number): Promise<ResultadoPrecio> {
+async function leerPrecio(db: D1Database, carreraId: number, zona?: string | null): Promise<ResultadoPrecio> {
   try {
-    const fila = await leerPrecioPrivado(db, carreraId);
+    const fila = await leerPrecioPrivado(db, carreraId, zona);
     return resultadoPrecio(fila ? fila as unknown as FilaPrecio : null, diaArgentino(await leerRelojBase(db)));
   } catch {
     console.error('[formularios] No se pudo leer el precio');
@@ -171,12 +172,19 @@ async function registrarConsulta(db: D1Database, payload: JsonRecord, entorno: E
 
   let carrera: Carrera | null = null;
   let precio: ResultadoPrecio | null = null;
+  let zonaPrecio: string | null = null;
   if (conPrecio) {
     const leida = await intentarLectura(() => leerCarrera(db, carreraId!));
     // La casa se verifica contra el nivel de la base, no contra lo que mandó el navegador.
     if (leida && carreraConPrecio(leida) && casaDeCarrera(leida) === payload.casa) {
       carrera = leida;
-      precio = await intentarLectura(() => leerPrecio(db, carreraId!));
+      if (casaDeCarrera(leida) === 'teclab') {
+        zonaPrecio = zonaTeclabParaTelefono(
+          typeof payload.telefono === 'string' ? payload.telefono : '',
+          payload.zona,
+        );
+      }
+      precio = await intentarLectura(() => leerPrecio(db, carreraId!, zonaPrecio));
     }
   }
 
@@ -188,7 +196,10 @@ async function registrarConsulta(db: D1Database, payload: JsonRecord, entorno: E
   ];
   const email = text(payload.email, 254);
   if (precio?.estado === 'vigente' && carrera && EMAIL.test(email)) {
-    efectos.push({ tipo: 'mail-precio', detalle: { carreraId: carrera.id, limitar: false } });
+    efectos.push({
+      tipo: 'mail-precio',
+      detalle: { carreraId: carrera.id, limitar: false, ...(zonaPrecio ? { zona: zonaPrecio } : {}) },
+    });
   }
   const encolados = await guardarConEfectos(db, fila, efectos);
   return { resultado: precio, efectos: encolados };
@@ -219,7 +230,8 @@ async function registrarPrecio(db: D1Database, payload: JsonRecord) {
   // Los booleanos van siempre: omitir uno NOT NULL rompe el INSERT entero.
   completarBooleanos(fila, CAMPOS_PRECIO);
 
-  const resultado = await leerPrecio(db, carrera.id);
+  const zona = casa === 'teclab' ? zonaTeclabParaTelefono(datos.telefono, datos.zona) : null;
+  const resultado = await leerPrecio(db, carrera.id, zona);
   // El aviso de Telegram de «Vio el precio» se manda sólo en Teclab: en Siglo 21
   // el lead se guarda igual, sin notificar (pedido del 24/11/2026).
   const efectos: Efecto[] = casa === 'siglo21' ? [] : [{ tipo: 'aviso-lead' }];
@@ -229,7 +241,11 @@ async function registrarPrecio(db: D1Database, payload: JsonRecord) {
   if (resultado.estado === 'vigente') {
     efectos.push({
       tipo: 'mail-precio',
-      detalle: { carreraId: carrera.id, limitar: true, ...(datos.newsletter ? { newsletter: true } : {}) },
+      detalle: {
+        carreraId: carrera.id, limitar: true,
+        ...(zona ? { zona } : {}),
+        ...(datos.newsletter ? { newsletter: true } : {}),
+      },
     });
   }
   const encolados = await guardarConEfectos(db, fila, efectos);

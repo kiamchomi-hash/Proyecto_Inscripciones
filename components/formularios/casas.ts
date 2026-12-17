@@ -386,6 +386,11 @@ export interface PayloadPrecio {
   /** Vacío cuando la casa no lo pide. */
   telefono: string;
   newsletter: boolean;
+  /**
+   * Zona de precios de Teclab elegida a mano cuando el prefijo no alcanza
+   * (11: CABA o conurbano). El endpoint la valida contra el teléfono.
+   */
+  zona?: string;
 }
 
 /**
@@ -416,7 +421,15 @@ export function validarPayloadPrecio(
     return null;
   }
   // Opt-in: sólo un `true` explícito suscribe.
-  return { carreraId, email, telefono, newsletter: payload.newsletter === true };
+  let zona: string | undefined;
+  if (payload.zona !== undefined && payload.zona !== null && payload.zona !== '') {
+    if (typeof payload.zona !== 'string' || !/^[a-z0-9-]{1,32}$/.test(payload.zona)) return null;
+    zona = payload.zona;
+  }
+  return {
+    carreraId, email, telefono, newsletter: payload.newsletter === true,
+    ...(zona ? { zona } : {}),
+  };
 }
 
 /**

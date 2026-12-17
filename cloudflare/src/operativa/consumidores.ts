@@ -191,7 +191,8 @@ async function prepararEfecto(db: D1Database, fila: FilaOutbox, ahora: string): 
       const carrera = await intentar(() => db.prepare('SELECT id, nombre, nivel, prefix, duracion, nombre_corto FROM carreras WHERE id = ?1')
         .bind(carreraId).first<{ id: number; nombre: string; nivel: string; prefix: string | null; duracion: string | null; nombre_corto: string | null }>());
       if (!carrera) return { tipo: 'omitido', motivo: 'carrera-inexistente' };
-      const privado = await intentar(() => leerPrecioPrivado(db, carreraId as number));
+      const zona = typeof detalle.zona === 'string' ? detalle.zona : null;
+      const privado = await intentar(() => leerPrecioPrivado(db, carreraId as number, zona));
       const resultado = resultadoPrecio(privado ?? null, diaArgentino(ahora));
       if (resultado.estado !== 'vigente') return { tipo: 'omitido', motivo: 'sin-precio-vigente' };
       // Todo mail lleva baja, incluso para Siglo 21 o para quien no pidió

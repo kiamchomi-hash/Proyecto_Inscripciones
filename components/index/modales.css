@@ -924,6 +924,28 @@
   cursor: pointer;
 }
 
+.vp-zonas {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.vp-zonas legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+}
+
+.vp-zonas .vp-check {
+  margin-top: 0;
+}
+
+.vp-zonas[aria-invalid='true'] .vp-check {
+  color: #fca5a5;
+}
+
 .vp-check input {
   flex-shrink: 0;
   width: 1.05rem;

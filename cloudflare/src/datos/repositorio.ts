@@ -29,12 +29,35 @@ function idValido(id: unknown): id is number {
 
 // Este acceso es sólo para backend. No autoriza entregar un precio sin lead:
 // la validación de casa, vigencia y el registro de consulta pertenecen a la API futura.
-export async function leerPrecioPrivado(db: D1Database, carreraId: number) {
+export async function leerPrecioPrivado(db: D1Database, carreraId: number, zona?: string | null) {
   if (!idValido(carreraId)) throw new TypeError('ID de carrera inválido.');
-  const fila = await db.prepare(`SELECT conceptos, total, nota, vigente_hasta
+  const fila = await db.prepare(`SELECT conceptos, total, nota, vigente_hasta, zonas
     FROM precios_privados WHERE carrera_id = ?1`).bind(carreraId)
-    .first<{ conceptos: string; total: string; nota: string | null; vigente_hasta: string }>();
-  return fila ? { ...fila, conceptos: JSON.parse(fila.conceptos) as unknown[] } : null;
+    .first<{ conceptos: string; total: string; nota: string | null; vigente_hasta: string; zonas: string | null }>();
+  if (!fila) return null;
+  const base = {
+    conceptos: JSON.parse(fila.conceptos) as unknown[],
+    total: fila.total,
+    nota: fila.nota,
+    vigente_hasta: fila.vigente_hasta,
+  };
+  if (typeof zona !== 'string' || !zona || !fila.zonas) return base;
+  try {
+    const bolsas = JSON.parse(fila.zonas) as unknown;
+    if (!bolsas || typeof bolsas !== 'object' || Array.isArray(bolsas)) return base;
+    const elegida = (bolsas as Record<string, unknown>)[zona];
+    if (!elegida || typeof elegida !== 'object' || Array.isArray(elegida)) return base;
+    const { conceptos, total, nota, vigente_hasta } = elegida as Record<string, unknown>;
+    if (!Array.isArray(conceptos) || typeof total !== 'string' || typeof vigente_hasta !== 'string') return base;
+    return {
+      conceptos,
+      total,
+      nota: typeof nota === 'string' ? nota : null,
+      vigente_hasta,
+    };
+  } catch {
+    return base;
+  }
 }
 
 // El tercer parámetro procede exclusivamente del reloj de base en la función de
