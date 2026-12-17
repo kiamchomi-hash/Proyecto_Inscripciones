@@ -669,13 +669,6 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
   const esLegajo = modo !== 'contacto';
   const prefijo = modo;
   const idDestino = esPreinscripcion ? 'preinscripcion' : modo === 'usuario' ? 'usuario-teclab' : 'formulario';
-  const nombreCarreraWhatsApp = carreraElegida === 'Tecnicatura Superior en Experiencia del Cliente'
-    ? 'Tecnicatura Superior en Customer Experience'
-    : carreraElegida;
-  const mensajeWhatsAppFormulario = esLegajo && carreraElegida
-    ? `Hola, me gustaría conocer más información sobre la carrera ${nombreCarreraWhatsApp.toUpperCase()}`
-    : 'Hola, me gustaría realizar una consulta';
-
   const carrera = useMemo(
     () => carreras.find(opcion => opcion.nombre === carreraElegida) || null,
     [carreras, carreraElegida],
@@ -684,6 +677,13 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
   // La casa que manda: la fija de la página, o la que trae la carrera elegida.
   const casaActiva = casa ?? casaDeCarrera(carrera);
   const casaDeLaCarrera = casaDeCarrera(carrera);
+  const nombreCarreraWhatsApp = carreraElegida === 'Tecnicatura Superior en Experiencia del Cliente'
+    ? 'Tecnicatura Superior en Customer Experience'
+    : carreraElegida;
+  // La asesora confunde las carreras de Teclab con las de Siglo 21: la casa va al final.
+  const mensajeWhatsAppFormulario = esLegajo && carreraElegida
+    ? `Hola, me gustaría conocer más información sobre la carrera ${nombreCarreraWhatsApp.toUpperCase()}${casaActiva === 'teclab' ? ' de *Teclab*' : ''}`
+    : 'Hola, me gustaría realizar una consulta';
   // La preinscripción y el legajo de Teclab, desde el 27/11/2026: sin rótulos
   // de bloque, sin el check del newsletter y con los avisos de mail y teléfono
   // adentro del campo en vez de en una línea reservada debajo.

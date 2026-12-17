@@ -186,9 +186,32 @@ test('una anunciada de Teclab no tiene precio y conserva las relacionadas', () =
 
 test('el WhatsApp del precio ya mostrado dice que la persona lo vio', () => {
   const contenido = dependencias['./career-content'];
-  const enTeclab = { nombre: 'Tecnicatura Superior en Programación', prefix: null, nivel: 'Teclab Tecnología' };
+  const enTeclab = { nombre: 'Tecnicatura Superior en Programación', prefix: null, nivel: 'Teclab - Tecnología' };
   const mensaje = contenido.mensajeWhatsAppPrecioVisto(enTeclab);
-  assert.equal(mensaje, 'Hola, quiero inscribirme en la carrera *TECNICATURA SUPERIOR EN PROGRAMACIÓN*');
+  assert.equal(mensaje, 'Hola, quiero inscribirme en la carrera *TECNICATURA SUPERIOR EN PROGRAMACIÓN* de *Teclab*');
   // Se distingue del botón de precios de la ficha, que pregunta sin haberlo visto.
   assert.notEqual(mensaje, contenido.mensajeWhatsAppPrecios(enTeclab));
+});
+
+test('los mensajes de WhatsApp de Teclab dicen de qué casa son y los de Siglo 21 no', () => {
+  const contenido = dependencias['./career-content'];
+  const teclab = { nombre: 'Tecnicatura Superior en Quality Assurance', prefix: null, nivel: 'Teclab - Tecnología' };
+  const curso = { nombre: 'Curso de Inteligencia Artificial', prefix: null, nivel: 'Teclab - Curso' };
+  const siglo21 = { nombre: 'Administración', prefix: 'Licenciatura', nivel: 'Grado' };
+  assert.equal(
+    contenido.mensajeWhatsAppInfo(teclab),
+    'Hola, me gustaría recibir más información sobre la carrera *TECNICATURA SUPERIOR EN QUALITY ASSURANCE* de *Teclab*',
+  );
+  assert.equal(
+    contenido.mensajeWhatsAppPrecios(teclab),
+    'Hola, quiero consultar precios y fechas de la carrera *TECNICATURA SUPERIOR EN QUALITY ASSURANCE* de *Teclab*',
+  );
+  assert.equal(
+    contenido.mensajeWhatsAppInfo(curso),
+    'Hola, me gustaría recibir más información sobre Curso de Inteligencia Artificial de *Teclab*',
+  );
+  assert.equal(
+    contenido.mensajeWhatsAppInfo(siglo21),
+    'Hola, me gustaría recibir más información sobre la carrera *LICENCIATURA EN ADMINISTRACIÓN*',
+  );
 });

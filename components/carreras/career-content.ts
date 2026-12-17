@@ -191,14 +191,23 @@ export function imagenHeroCarrera(carrera: Carrera): string {
   );
 }
 
+/**
+ * La casa va al final sólo en Teclab: la asesora que recibe el mensaje lo
+ * confunde con las carreras de Siglo 21, y el nombre solo no alcanza para
+ * distinguirlas. Los cursos breves también son de Teclab.
+ */
+function casaEnMensaje(carrera: CarreraEnMensaje): string {
+  return esTeclab(carrera) || esCursoTeclab(carrera) ? ' de *Teclab*' : '';
+}
+
 /** Boton de WhatsApp de la ficha y de los cuatro modales. */
 export function mensajeWhatsAppInfo(carrera: CarreraEnMensaje): string {
-  return `Hola, me gustaría recibir más información sobre ${nombreEnMensaje(carrera)}`;
+  return `Hola, me gustaría recibir más información sobre ${nombreEnMensaje(carrera)}${casaEnMensaje(carrera)}`;
 }
 
 /** Boton "Consultar precios" del slide de cierre, en los tres modales que lo tienen. */
 export function mensajeWhatsAppPrecios(carrera: CarreraEnMensaje): string {
-  return `Hola, quiero consultar precios y fechas de ${nombreEnMensaje(carrera)}`;
+  return `Hola, quiero consultar precios y fechas de ${nombreEnMensaje(carrera)}${casaEnMensaje(carrera)}`;
 }
 
 /**
@@ -208,5 +217,5 @@ export function mensajeWhatsAppPrecios(carrera: CarreraEnMensaje): string {
  * mensaje suene a formulario.
  */
 export function mensajeWhatsAppPrecioVisto(carrera: CarreraEnMensaje): string {
-  return `Hola, quiero inscribirme en ${nombreEnMensaje(carrera)}`;
+  return `Hola, quiero inscribirme en ${nombreEnMensaje(carrera)}${casaEnMensaje(carrera)}`;
 }
