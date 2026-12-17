@@ -29,16 +29,6 @@
   background: linear-gradient(90deg, #071f20 0%, #05191b 55%, #041617 100%);
 }
 
-.prov-header::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 38%;
-  height: 3px;
-  background: linear-gradient(90deg, #00c7b1, #4fd8ff);
-}
-
 .prov-header-inner {
   width: min(100% - 2rem, 1320px);
   margin: 0 auto;
@@ -102,22 +92,15 @@
   overflow: hidden;
 }
 
-.prov-form::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, #00c7b1, #4fd8ff);
-}
-
 .prov-form-title {
-  margin: 2px 0 2px;
+  margin: 0 0 4px;
   color: var(--prov-cream);
   font-family: 'Manrope Prov', var(--font-inter), Inter, sans-serif;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   line-height: 1.15;
+  text-align: center;
 }
 
 .prov-form-field {

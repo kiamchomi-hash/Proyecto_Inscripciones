@@ -12,8 +12,7 @@ function telefonoValido(valor: string) {
 }
 
 function emailValido(valor: string) {
-  const v = valor.trim();
-  return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim());
 }
 
 export default function FormularioProvincia({ provincia, turnstile }: {
@@ -129,7 +128,7 @@ export default function FormularioProvincia({ provincia, turnstile }: {
           {intentado && !telefonoOk && <span className="prov-form-error">Ingresá un número válido, con al menos 8 dígitos.</span>}
         </div>
         <div className="prov-form-field">
-          <label htmlFor="prov-form-email">Email (opcional)</label>
+          <label htmlFor="prov-form-email">Email</label>
           <input
             id="prov-form-email"
             name="email"
@@ -142,7 +141,9 @@ export default function FormularioProvincia({ provincia, turnstile }: {
             onChange={e => setEmail(e.target.value)}
             aria-invalid={intentado && !emailOk}
           />
-          {intentado && !emailOk && <span className="prov-form-error">Revisá el formato del email.</span>}
+          {intentado && !emailOk && (
+            <span className="prov-form-error">{email.trim() ? 'Revisá el formato del email.' : 'Ingresá tu email.'}</span>
+          )}
         </div>
         </div>
         <TurnstileWidget key={captchaKey} invisible onVerify={setToken} onExpire={() => setToken('')} />
