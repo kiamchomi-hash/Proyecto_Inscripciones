@@ -22,3 +22,14 @@ test('el cartel de éxito del formulario usa esa clase', () => {
   assert.match(componente, /className="ct-aviso-exito[^"]*absolute inset-0/,
     'el div del aviso debe llevar `ct-aviso-exito`');
 });
+
+test('el timeout del aviso se guarda en una ref y se limpia al desmontar', () => {
+  assert.match(componente, /useRef<ReturnType<typeof setTimeout>\s*\|\s*null>\(null\)/,
+    'el id del timeout debe guardarse en una ref tipada');
+  assert.match(componente, /\.current\s*=\s*setTimeout\(/,
+    'el setTimeout debe asignarse a la ref');
+  assert.match(componente, /\},\s*4000\);/,
+    'el aviso debe seguir durando 4000 ms');
+  assert.match(componente, /useEffect\(\(\)\s*=>\s*\{[\s\S]*?return\s*\(\)\s*=>\s*\{[\s\S]*?clearTimeout\([^)]*\.current\)[\s\S]*?\}\s*;?\s*\}\s*,\s*\[\]\)/,
+    'el cleanup del useEffect debe hacer clearTimeout sobre la ref');
+});

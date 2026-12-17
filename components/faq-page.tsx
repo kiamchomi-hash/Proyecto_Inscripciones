@@ -873,6 +873,15 @@ export default function FaqPage({ initialQuestions = [] }: { initialQuestions?: 
   const userQuestions = initialQuestions;
   const [openUserQ, setOpenUserQ] = useState<Set<number>>(new Set());
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Al desmontar no debe quedar un timer pendiente que llame a setOpenItems.
+  useEffect(() => () => {
+    if (scrollTimerRef.current !== null) {
+      clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = null;
+    }
+  }, []);
 
   const toggleItem = useCallback((index: number) => {
     setOpenItems(prev => {
@@ -892,14 +901,13 @@ export default function FaqPage({ initialQuestions = [] }: { initialQuestions?: 
 
   function scrollToItem(index: number) {
     const el = itemRefs.current[index];
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => {
-        if (!openItems.has(index)) {
-          setOpenItems(prev => new Set(prev).add(index));
-        }
-      }, 300);
-    }
+    if (!el) return;
+    if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    scrollTimerRef.current = setTimeout(() => {
+      scrollTimerRef.current = null;
+      setOpenItems(prev => (prev.has(index) ? prev : new Set(prev).add(index)));
+    }, 300);
   }
 
   return (

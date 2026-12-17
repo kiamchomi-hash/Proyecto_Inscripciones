@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { WhatsAppIcon, FacebookIcon, InstagramIcon } from '@/components/icons';
 import ImagenResponsiva from '@/components/imagenes/imagen-responsiva';
@@ -53,6 +53,14 @@ const ZONAS = ['Villa Lugano', 'Mataderos', 'Liniers', 'Villa Celina', 'Ciudad M
 /* ── Contact Form ─────────────────────────────────────── */
 function ContactForm() {
   const inicioMedido = useRef(false);
+  // Timer del aviso de éxito: se guarda para limpiarlo al desmontar o al reenviar.
+  const timerAviso = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerAviso.current) clearTimeout(timerAviso.current);
+    };
+  }, []);
   const [nombre, setNombre] = useState('');
   const [apellido, setApellido] = useState('');
   const [email, setEmail] = useState('');
@@ -149,7 +157,8 @@ function ContactForm() {
     trackConsulta('contacto', null, null);
     setSubmitting(false);
     setSuccess(true);
-    setTimeout(() => {
+    if (timerAviso.current) clearTimeout(timerAviso.current);
+    timerAviso.current = setTimeout(() => {
       setSuccess(false);
       setNombre(''); setApellido(''); setEmail(''); setTelefono(''); setLocalidad(''); setNewsletter(true); setTurnstileToken('');
       setCaptchaKey((k) => k + 1);
