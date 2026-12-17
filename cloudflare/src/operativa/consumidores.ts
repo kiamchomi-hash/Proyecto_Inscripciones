@@ -340,17 +340,30 @@ async function procesarFila(
   // La reserva de 168 h se toma recién acá, con el transporte disponible y el
   // intento persistido: un error de D1 antes de este punto no la consume.
   let pedidoMail: PedidoMail | null = null;
+  let reservaTomada = false;
   if (preparado.transporte === 'mail') {
     pedidoMail = preparado.pedido as PedidoMail;
     if (pedidoMail.limitar && !await reservarMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id)) {
       return await marcarOmitido(db, fila.id, 'reserva-vigente') ? 'omitido' : 'sin-transporte';
     }
+    reservaTomada = Boolean(pedidoMail.limitar);
   }
+  const liberarReserva = async () => {
+    if (reservaTomada && pedidoMail) await liberarReservaMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id);
+  };
   // Estado conservador ANTES de cruzar la frontera externa. Si el isolate muere
   // o falla D1 después del envío, ni cron ni Queues vuelven a enviarlo a ciegas.
-  if (!await marcarAmbiguo(db, fila.id, 'envio-en-curso')) {
+  let ambiguoOk = false;
+  try {
+    ambiguoOk = await marcarAmbiguo(db, fila.id, 'envio-en-curso');
+  } catch (error) {
+    // No se llamó a nadie y D1 falló al marcar: la reserva recién tomada se libera.
+    await liberarReserva();
+    throw error;
+  }
+  if (!ambiguoOk) {
     // No se llamó a nadie: la reserva recién tomada no debe quedar consumida.
-    if (pedidoMail?.limitar) await liberarReservaMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id);
+    await liberarReserva();
     return 'sin-transporte';
   }
   intento.externo = true;
@@ -359,6 +372,8 @@ async function procesarFila(
     resultado = await transporte(preparado.pedido as never);
   } catch (error) {
     if (error instanceof ErrorRechazo) {
+      // El proveedor rechazó el envío con código: no salió, la reserva se libera.
+      await liberarReserva();
       return await marcarError(db, fila.id, error.codigo) ? 'error' : 'sin-transporte';
     }
     return await marcarAmbiguo(db, fila.id, error instanceof ErrorAmbiguo ? error.codigo : 'transporte-incierto')
@@ -369,8 +384,9 @@ async function procesarFila(
     await devolverSinTransporte(db, fila.id);
     // No se llamó al proveedor: la reserva no protege nada y dejarla puesta
     // haría que el próximo barrido omita la fila para siempre.
-    if (pedidoMail?.limitar) await liberarReservaMailPrecio(db, pedidoMail.para, pedidoMail.carrera.id);
+    await liberarReserva();
     return 'sin-transporte';
   }
+  await liberarReserva();
   return await marcarError(db, fila.id, 'rechazado') ? 'error' : 'sin-transporte';
 }

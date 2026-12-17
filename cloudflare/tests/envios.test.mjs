@@ -16,7 +16,7 @@ const {
   consumirEfecto, consumirPendientes, ErrorAmbiguo, ErrorRechazo,
 } = await import('../src/operativa/consumidores.ts');
 const { manejarLote, publicarEfectos, barridoDeEfectos } = await import('../src/operativa/colas.ts');
-const { leerEfecto } = await import('../src/operativa/outbox.ts');
+const { leerEfecto, reintentar } = await import('../src/operativa/outbox.ts');
 const { manejarFormulario } = await import('../src/api/formularios.ts');
 const { CAMPOS, camposDe } = await import('../../components/formularios/casas.ts');
 
@@ -615,5 +615,37 @@ test('mail: un transporte sin configurar no consume la reserva de 168 h', async 
   // Con el transporte real, el mismo efecto sale: la reserva no lo bloquea.
   assert.equal(await consumirEfecto(db, id, { mail: async () => 'enviado' }), 'enviado');
   assert.equal((await filaOutbox(db, id)).estado, 'enviado');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 1);
+});
+
+test('mail: un rechazo conocido libera la reserva de 168 h', async t => {
+  const { db } = await crearD1(t);
+  await prepararPrecio(db);
+  const { id } = await efectoDeConsulta(db, 'mail-precio', JSON.stringify({ carreraId: 1, limitar: true }));
+
+  assert.equal(await consumirEfecto(db, id, {
+    mail: async () => { throw new ErrorRechazo('email-invalido'); },
+  }), 'error');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 0,
+    'un rechazo con código no salió: la reserva debe quedar libre');
+  assert.equal(await reintentar(db, id), true);
+  assert.equal(await consumirEfecto(db, id, { mail: async () => 'enviado' }), 'enviado');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 1);
+});
+
+test('mail: si D1 falla al marcar ambiguo, la reserva tomada se libera', async t => {
+  const { db } = await crearD1(t);
+  await prepararPrecio(db);
+  const { id } = await efectoDeConsulta(db, 'mail-precio', JSON.stringify({ carreraId: 1, limitar: true }));
+  await db.prepare(`CREATE TRIGGER fallo_ambiguo BEFORE UPDATE ON outbox
+    WHEN NEW.estado = 'ambiguo' AND NEW.ultimo_error = 'envio-en-curso'
+    BEGIN SELECT RAISE(ABORT, 'fallo sintético'); END`).run();
+
+  await assert.rejects(() => consumirEfecto(db, id, { mail: async () => 'enviado' }), /fallo sintético/);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 0,
+    'al no haber llamado al proveedor, la reserva se libera');
+
+  await db.prepare('DROP TRIGGER fallo_ambiguo').run();
+  assert.equal(await consumirEfecto(db, id, { mail: async () => 'enviado' }), 'enviado');
   assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 1);
 });
