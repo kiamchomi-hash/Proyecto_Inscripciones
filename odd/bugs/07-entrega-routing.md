@@ -25,7 +25,7 @@ Sector revisado: `cloudflare/src/worker.ts`, `cloudflare/src/middleware.ts`, `cl
 
 ## Hallazgo 2 — media — HTML noindex queda cacheado 300 s en el borde como público
 
-- **Arreglado (07/12/2026).** Un HTML con `X-Robots-Tag: noindex` no entra a la copia de borde.
+- **Arreglado (07/12/2026).** Un HTML con `X-Robots-Tag: noindex` no entra a la copia de borde. Cobertura agregada el 17/12/2026 en `tests/cache-produccion.test.mjs` (`noindex, nofollow`, `noindex, follow` y `NOINDEX`).
 - Ubicación: cloudflare/src/entrega/cache-borde.ts:47-62 y cloudflare/produccion/worker.ts:71-78
 - Qué está mal: `normalizarParaCache` convierte a público (`Cache-Control: public, max-age=0, must-revalidate` + `Cloudflare-CDN-Cache-Control: public, max-age=300, stale-while-revalidate=3600`) todo 200 `text/html` que haya salido con `no-store`, sin mirar `X-Robots-Tag` ni `<meta name="robots">`. Aplica a `/imagenes`, `/newsletter/baja` (que interpola el `id` de baja en un `<input hidden>`; la clave incluye el query, así que no mezcla ids, pero la página personalizada queda almacenada en el PoP), `/carreras/*/inscripcion`, `/teclab/inscripcion` y fichas noindex.
 - Cómo se dispara: una visita cualquiera a esas rutas; la copia queda servible a otros pedidos de la misma URL durante 300 s, y `copiaParaGuardar` reescribe el `Cache-Control` de la copia.

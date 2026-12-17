@@ -59,6 +59,24 @@ test('una página que fija su propio Cache-Control no se publica ni se toca', ()
   assert.equal(respuesta.headers.get('Cloudflare-CDN-Cache-Control'), null);
 });
 
+test('una página con X-Robots-Tag noindex no se publica en el borde', () => {
+  for (const robots of ['noindex, nofollow', 'noindex, follow', 'NOINDEX']) {
+    const respuesta = new Response('<html></html>', {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': robots,
+      },
+    });
+    const { respuesta: salida, publica } = normalizarParaCache(
+      respuesta, new Request(url('/contacto').toString()), url('/contacto'),
+    );
+    assert.equal(publica, false, robots);
+    assert.equal(salida.headers.get('Cloudflare-CDN-Cache-Control'), null, robots);
+  }
+});
+
 test('la clave de caché es sólo GET del dominio canónico y nunca rutas privadas', () => {
   assert.equal(claveDeCache(new Request(url('/').toString(), { method: 'POST' }), url('/')), null);
   assert.equal(
