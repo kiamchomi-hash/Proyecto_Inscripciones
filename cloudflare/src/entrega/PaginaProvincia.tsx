@@ -58,10 +58,18 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
                 <h2>{s.titulo}</h2>
                 <div className="prov-prose" dangerouslySetInnerHTML={{ __html: s.cuerpo }} />
                 {/carreras/i.test(s.titulo) && (
-                  <a className="prov-carreras-btn" href="/#carreras">
-                    <span>Ver todas las carreras</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
+                  <div className="prov-oferta-btns">
+                    <a className="prov-oferta-btn prov-oferta-btn--siglo" href="/#carreras">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="prov-oferta-logo prov-oferta-logo--siglo" src="/imagenes/imagenes_cau/siglo21-marca.svg" alt="" />
+                      <span>Ver oferta Siglo 21</span>
+                    </a>
+                    <a className="prov-oferta-btn prov-oferta-btn--teclab" href="/teclab">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="prov-oferta-logo prov-oferta-logo--teclab" src="/imagenes/teclab/logo-teclab-oficial.svg" alt="" />
+                      <span>Ver oferta Teclab</span>
+                    </a>
+                  </div>
                 )}
               </div>
             </section>
