@@ -266,7 +266,7 @@ test('avisos de faq y clase: la fuente y el id viajan al transporte', async t =>
   assert.equal((await db.prepare("SELECT ultimo_error FROM outbox WHERE clave='huerfano:1'").first('ultimo_error')), 'sin-ancla');
 });
 
-test('reclamos: se liberan si la fila no avanzó desde el reclamo', async t => {
+test('reclamos: se liberan aunque haya pasado por marcarIntento si la fila sigue pendiente', async t => {
   const { db } = await crearD1(t);
   const consultaId = await insertarConsulta(db);
   const insertar = clave => db.prepare(`INSERT INTO outbox(tipo, clave, consulta_id)
@@ -284,12 +284,13 @@ test('reclamos: se liberan si la fila no avanzó desde el reclamo', async t => {
   await reclamar(avanzado, 2);
   await reclamar(nuevo, 0);
 
-  // `avanzado` sí llegó a marcar el intento antes de morir: no se toca.
+  // `avanzado` llegó a marcar el intento antes de morir, pero sigue pendiente:
+  // no cruzó la frontera externa (eso ocurre recién con marcarAmbiguo).
   await db.prepare(`UPDATE outbox SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?1`)
     .bind(avanzado).run();
 
-  assert.equal(await liberarReclamosSinIntento(db, 15), 1, 'sólo el reclamo viejo y sin avance');
+  assert.equal(await liberarReclamosSinIntento(db, 15), 2, 'los dos reclamos viejos de filas pendientes');
   const quedan = (await db.prepare('SELECT efecto_id FROM outbox_reclamos ORDER BY efecto_id').all())
     .results.map(fila => fila.efecto_id).sort((a, b) => a - b);
-  assert.deepEqual(quedan, [avanzado, nuevo].sort((a, b) => a - b));
+  assert.deepEqual(quedan, [nuevo]);
 });

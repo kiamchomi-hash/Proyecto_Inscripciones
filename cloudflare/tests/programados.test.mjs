@@ -83,7 +83,7 @@ test('fallo D1 después del envío conserva ambigüedad y reclamo aun con redeli
   assert.equal((await db.prepare('SELECT count(*) AS n FROM outbox_reclamos').first()).n, 1);
 });
 
-test('reclamo abandonado no se roba ni por antigüedad; otras intenciones siguen', async t => {
+test('un reclamo abandonado con la fila pendiente se libera y se reintenta', async t => {
   const { db } = await crearD1(t);
   await consulta(db);
   const id = await aviso(db);
@@ -92,8 +92,8 @@ test('reclamo abandonado no se roba ni por antigüedad; otras intenciones siguen
   let llamadas = 0;
   const transportes = { telegram: async () => { llamadas++; return 'enviado'; } };
   await barridoDeEfectos(db, transportes);
-  assert.equal(llamadas, 1);
-  assert.equal((await db.prepare('SELECT estado FROM outbox WHERE id=?1').bind(id).first()).estado, 'pendiente');
+  assert.equal(llamadas, 2);
+  assert.equal((await db.prepare('SELECT estado FROM outbox WHERE id=?1').bind(id).first()).estado, 'enviado');
   assert.equal((await db.prepare('SELECT estado FROM outbox WHERE id=?1').bind(segundo).first()).estado, 'enviado');
 });
 

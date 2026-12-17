@@ -16,7 +16,8 @@ const {
   consumirEfecto, consumirPendientes, ErrorAmbiguo, ErrorRechazo,
 } = await import('../src/operativa/consumidores.ts');
 const { manejarLote, publicarEfectos, barridoDeEfectos } = await import('../src/operativa/colas.ts');
-const { leerEfecto, reintentar } = await import('../src/operativa/outbox.ts');
+const { leerEfecto, liberarReclamosSinIntento, reintentar } = await import('../src/operativa/outbox.ts');
+const { reservarMailPrecio } = await import('../src/datos/repositorio.ts');
 const { manejarFormulario } = await import('../src/api/formularios.ts');
 const { CAMPOS, camposDe } = await import('../../components/formularios/casas.ts');
 
@@ -646,6 +647,25 @@ test('mail: si D1 falla al marcar ambiguo, la reserva tomada se libera', async t
     'al no haber llamado al proveedor, la reserva se libera');
 
   await db.prepare('DROP TRIGGER fallo_ambiguo').run();
+  assert.equal(await consumirEfecto(db, id, { mail: async () => 'enviado' }), 'enviado');
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 1);
+});
+
+test('un reclamo vencido tras marcarIntento libera también la reserva de 168 h', async t => {
+  const { db } = await crearD1(t);
+  await prepararPrecio(db);
+  const { id } = await efectoDeConsulta(db, 'mail-precio', JSON.stringify({ carreraId: 1, limitar: true }));
+  // Proceso muerto entre marcarIntento y marcarAmbiguo: fila pendiente con
+  // updated_at reciente, reclamo viejo y reserva ya tomada.
+  await db.prepare(`UPDATE outbox SET intentos = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1`)
+    .bind(id).run();
+  await db.prepare(`INSERT INTO outbox_reclamos(efecto_id, token, created_at)
+    VALUES (?1, 'proceso-viejo', strftime('%Y-%m-%dT%H:%M:%fZ','now','-2 hours'))`).bind(id).run();
+  assert.equal(await reservarMailPrecio(db, 'fixture@example.invalid', 1), true);
+
+  assert.equal(await liberarReclamosSinIntento(db, 15), 1);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 0,
+    'la reserva tomada por el intento muerto se limpia');
   assert.equal(await consumirEfecto(db, id, { mail: async () => 'enviado' }), 'enviado');
   assert.equal(await db.prepare('SELECT count(*) AS n FROM reservas_mail_precio').first('n'), 1);
 });

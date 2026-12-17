@@ -172,14 +172,15 @@ export async function liberarReclamo(db: D1Database, id: number, token: string) 
   await db.prepare('DELETE FROM outbox_reclamos WHERE efecto_id=?1 AND token=?2').bind(id, token).run();
 }
 /**
- * Libera reclamos viejos de filas donde el proceso murió antes de escribir en
- * la fila. La condición `o.updated_at < r.created_at` es la garantía: `marcarIntento`
- * y `marcarAmbiguo` actualizan la fila antes de llamar al proveedor, así que una
- * fila que no cambió desde el reclamo no cruzó la frontera externa y reintentarla
- * no puede duplicar un envío. Las que sí avanzaron se dejan intactas: ahí no se
- * sabe si el proveedor recibió.
+ * Libera reclamos viejos de filas que siguen `pendiente`. `marcarAmbiguo` pasa la
+ * fila a `ambiguo` ANTES de cruzar la frontera externa, así que una fila todavía
+ * `pendiente` con reclamo vencido no llegó al proveedor aunque haya pasado por
+ * `marcarIntento` (que sólo actualiza `updated_at`): reintentarla no duplica el
+ * envío. También limpia una reserva de 168 h que ese intento haya tomado entre
+ * `marcarIntento` y `marcarAmbiguo`.
  *
- * Una sola consulta: el corte se calcula con el reloj de la base en el mismo SQL.
+ * La consulta de reclamos es una sola: el corte se calcula con el reloj de la
+ * base en el mismo SQL. La limpieza de reservas sólo corre si hubo reclamos.
  */
 export async function liberarReclamosSinIntento(db: D1Database, minutos = 15): Promise<number> {
   if (!Number.isInteger(minutos) || minutos < 1) throw new TypeError('Minutos inválidos.');
@@ -188,11 +189,22 @@ export async function liberarReclamosSinIntento(db: D1Database, minutos = 15): P
       SELECT r.efecto_id FROM outbox_reclamos r
       JOIN outbox o ON o.id = r.efecto_id
       WHERE o.estado = 'pendiente'
-        AND o.updated_at < r.created_at
         AND r.created_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?1)
     )
-    RETURNING efecto_id`)
-    .bind(`-${minutos} minutes`).all<{ efecto_id: number }>();
+    RETURNING efecto_id, created_at`)
+    .bind(`-${minutos} minutes`).all<{ efecto_id: number; created_at: string }>();
+  if (results.length === 0) return 0;
+  await db.prepare(`DELETE FROM reservas_mail_precio
+    WHERE EXISTS (
+      SELECT 1 FROM outbox o
+      JOIN consultas c ON c.id = o.consulta_id
+      JOIN json_each(?1) r ON json_extract(r.value, '$.efecto_id') = o.id
+      WHERE o.tipo = 'mail-precio'
+        AND json_extract(o.detalle, '$.limitar') = 1
+        AND reservas_mail_precio.email = lower(trim(c.email))
+        AND reservas_mail_precio.carrera_id = json_extract(o.detalle, '$.carreraId')
+        AND reservas_mail_precio.reservado_at >= json_extract(r.value, '$.created_at')
+    )`).bind(JSON.stringify(results)).run();
   return results.length;
 }
 
