@@ -55,8 +55,10 @@ En mensajes comerciales no usar nunca el emoji de bolsa de dinero (💰): puede 
   superficies exclusivas; pedir aprobación al usuario antes de integrar.
   No cambiar a un modelo pago sin autorización. La base de datos requiere
   autorización explícita y toda operación remota requiere destino, operación y
-  sesión o credencial explícitamente autorizados. No modificar `main`, hacer
-  merge ni push sin autorización.
+  sesión o credencial explícitamente autorizados. Para publicar cambios rige
+  [`docs/criterios.md`](docs/criterios.md): se commitea y pushea a `main` sin
+  pedir autorización, salvo que el cambio toque dinero o la base D1. No hacer
+  merge de otras ramas sin autorización.
 - T3 expone la selección de modelo de una conversación y de proveedor por
   tarea. No se comprobó equivalencia con `/codex-go`, `/codex-go-terra` o `/free` de
   OpenCode ni conservación del contexto al cambiar de proveedor; los perfiles
@@ -173,6 +175,8 @@ La configuración es [`cloudflare/produccion/wrangler.json`](cloudflare/producci
 `herramientas/5 - Subir cambios (deploy).sh` es el flujo guiado (muestra el diff, pide descripción, corre `npm run check` y recién ahí commitea y pushea). Antes del diff, del commit y del push revisa con Gitleaks que no viajen secretos ni archivos privados; se prepara una vez por máquina con `npm run secretos:instalar` y se revisa a mano con `npm run secretos`. Alcance y excepciones en [`docs/publicacion-sin-secretos.md`](docs/publicacion-sin-secretos.md).
 
 Antes de un push manual, vaciar `GH_TOKEN` y `GITHUB_TOKEN` si están seteados: valores viejos hacen fallar el push con un error que no explica nada.
+
+**Al terminar un cambio pusheado**, esperar a que termine el workflow `Verificaciones` y comprobar en producción la ruta afectada. Avisar el SHA, el resultado y la URL verificada; no esperar a que el usuario pregunte si está publicado.
 
 ### Una sola máquina: Linux
 

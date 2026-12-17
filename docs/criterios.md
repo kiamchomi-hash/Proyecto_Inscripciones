@@ -117,6 +117,10 @@ esperar aprobación, y avisar después. La excepción son los cambios que tocan
 dinero (precios, aranceles, importes, financiación, medios de pago) y la base D1
 (esquema, migraciones, escrituras): en esos dos casos se pide antes.
 
+Al terminar, confirmar el deploy: esperar a que pase `Verificaciones`, comprobar
+la ruta afectada en producción y avisar con el SHA y la URL verificada. No esperar
+a que el usuario pregunte si ya está publicado.
+
 ### No avisar sobre la máquina Windows
 
 Desde el 19/10/2026 trabaja sólo desde Linux. No cerrar respuestas con avisos de
