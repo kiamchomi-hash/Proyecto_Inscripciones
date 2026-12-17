@@ -252,6 +252,16 @@ export const FAQ_ITEMS: FaqItem[] = [
       </div>
     ),
   },
+  {
+    question: '¿Puedo estudiar online desde mi provincia?',
+    keywords: 'estudiar online provincia provincias distancia desde mi provincia interior cordoba santa fe remoto virtual',
+    content: (
+      <div className="px-5 pb-5 pt-1 leading-relaxed space-y-3" style={{ color: '#c8dedd' }}>
+        <p>Sí. Las carreras de Universidad Siglo 21 se pueden cursar <strong style={{ color: 'var(--cau-brand-cream, #fef8f4)' }}>a distancia desde cualquier punto del país</strong>, con cursada virtual y título oficial de validez nacional.</p>
+        <p>Para conocer los trámites y datos que dependen de tu provincia, mirá las guías de <a href="/novedades/articulo/siglo21-cordoba" style={{ color: '#00c7b1', textDecoration: 'underline', fontWeight: 600 }}>Córdoba</a> y <a href="/novedades/articulo/siglo21-santa-fe" style={{ color: '#00c7b1', textDecoration: 'underline', fontWeight: 600 }}>Santa Fe</a>. Si tenés dudas sobre tu caso, <a href="/contacto" style={{ color: '#00c7b1', textDecoration: 'underline', fontWeight: 600 }}>escribinos</a>.</p>
+      </div>
+    ),
+  },
 ];
 
 /* ── Fuzzy search helpers ─────────────────────────────── */

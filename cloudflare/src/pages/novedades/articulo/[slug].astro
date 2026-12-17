@@ -2,11 +2,13 @@
 import { env } from 'cloudflare:workers';
 import Sitio from '../../../layouts/Sitio.astro';
 import PaginaArticulo from '../../../entrega/PaginaArticulo';
+import PaginaProvincia from '../../../entrega/PaginaProvincia';
 import SiteFooter from '@/components/footer';
 import { leerArticulo } from '../../../datos/novedades';
 import { sanitizeContent } from '@/lib/sanitize-content';
 import { jsonLdScript } from '@/lib/json-ld';
 import '@/estilos/novedades/articulo.css';
+import '@/estilos/provincias/provincia.css';
 const slug = Astro.params.slug!;
 // Redirects de esta familia exclusivamente; no se incorporan reglas globales.
 if (slug === 'segundo-semestre-2026-inicio-3-de-agosto') {
@@ -38,6 +40,25 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   { '@type': 'ListItem', position: 3, name: novedad.titulo, item: shareUrl },
 ] };
 const contenido = novedad.contenido ? sanitizeContent(novedad.contenido) : null;
+const PROVINCIAS: Record<string, string> = {
+  'siglo21-cordoba': 'Córdoba', 'siglo21-santa-fe': 'Santa Fe', 'siglo21-tucuman': 'Tucumán',
+  'siglo21-salta': 'Salta', 'siglo21-formosa': 'Formosa',
+};
+const provincia = PROVINCIAS[slug];
+const esProvincia = Boolean(provincia && contenido);
+let introProvincia = '';
+const seccionesProvincia: { titulo: string; cuerpo: string }[] = [];
+if (esProvincia && contenido) {
+  const partes = contenido.split(/<h2>/i);
+  introProvincia = (partes.shift() ?? '').trim();
+  for (const parte of partes) {
+    const cierre = parte.indexOf('</h2>');
+    if (cierre === -1) continue;
+    const titulo = parte.slice(0, cierre).replace(/<[^>]*>/g, '').trim();
+    const cuerpo = parte.slice(cierre + 5).trim();
+    if (titulo) seccionesProvincia.push({ titulo, cuerpo });
+  }
+}
 // El HTML crudo nunca entra al payload de hidratación.
 const publica = { titulo: novedad.titulo, slug: novedad.slug, fecha: novedad.fecha,
   tag: novedad.tag, imagen_url: novedad.imagen_url, extracto: novedad.extracto };
@@ -49,6 +70,8 @@ const publica = { titulo: novedad.titulo, slug: novedad.slug, fecha: novedad.fec
   twitter={{ tarjeta: 'summary_large_image', titulo: novedad.titulo, descripcion, imagen: og }}>
   <script type="application/ld+json" set:html={jsonLdScript(articuloSchema)} />
   <script type="application/ld+json" set:html={jsonLdScript(breadcrumbSchema)} />
-  <PaginaArticulo novedad={publica} contenido={contenido} client:load />
+  {esProvincia
+    ? <PaginaProvincia novedad={publica} provincia={provincia!} intro={introProvincia} secciones={seccionesProvincia} />
+    : <PaginaArticulo novedad={publica} contenido={contenido} client:load />}
   <SiteFooter sinUbicacion />
 </Sitio>
