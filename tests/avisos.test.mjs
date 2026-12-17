@@ -78,7 +78,7 @@ test('el legajo para el usuario de Teclab se distingue de la preinscripción', (
   assert.ok(usuario.startsWith('🪪 *GENERAR USUARIO — Teclab*'), usuario.split('\n')[0]);
   assert.match(usuario, /📝 \*Datos del postulante\*/);
   assert.match(usuario, /🏠 \*Domicilio\*/);
-  assert.match(usuario, /🎓 \*Estudios previos\*/);
+  assert.match(usuario, /🎓 \*Estudios secundarios\*/);
 
   const corta = buildConsultaMessage({ ...base, casa: 'teclab', tipo_formulario: 'preinscripcion', provincia: 'Cordoba' });
   assert.match(corta, /🗺 \*Provincia:\* Cordoba/);
@@ -140,10 +140,10 @@ test('la preinscripción muestra nacimiento en día/mes/año y ordena los datos 
     '🏠 *Calle:* Mariano Moreno',
     '🔢 *Número:* 1357',
     '📍 *Localidad:* Villa Lugano',
-    '🎓 *Estudios previos*',
-    '🎓 *Nivel de estudios:* Secundario',
-    '🏫 *Localidad del colegio:* Correa, Santa Fe',
-    '🏫 *Colegio:* Escuela de Enseñanza Media',
+    '🎓 *Estudios secundarios*',
+    '🎓 *Nivel de estudios secundarios:* Secundario',
+    '🏫 *Localidad del colegio secundario:* Correa, Santa Fe',
+    '🏫 *Colegio secundario:* Escuela de Enseñanza Media',
   ];
   let anterior = -1;
   for (const linea of orden) {

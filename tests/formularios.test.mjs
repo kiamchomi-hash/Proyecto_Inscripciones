@@ -47,6 +47,19 @@ test('la preinscripcion de Teclab es corta y el legajo pasa a «usuario»', () =
   assert.equal(armarPayload('teclab', 'usuario', {}).tipoFormulario, 'usuario');
 });
 
+test('el legajo de Teclab pide sólo datos del secundario', () => {
+  // El portal de Teclab pide el secundario y su desplegable sólo ofrece
+  // Secundario u Homologacion (relevado el 03/10/2026): nada de terciario ni
+  // universitario.
+  assert.equal(CAMPOS.nivelEstudios.tipo, 'select');
+  assert.deepEqual(CAMPOS.nivelEstudios.opciones, ['Secundario', 'Homologación']);
+  for (const campo of ['nivelEstudios', 'colegio', 'colegioLocalidad', 'anioEgreso']) {
+    assert.ok(camposDe('teclab', 'usuario').includes(campo), `falta ${campo}`);
+    assert.match(CAMPOS[campo].label, /secundari/i);
+  }
+  assert.equal(armarPayload('teclab', 'usuario', { nivelEstudios: 'Secundario' }).nivelEstudios, 'Secundario');
+});
+
 test('la provincia de Teclab es la lista de su formulario de vinculación', () => {
   assert.deepEqual([...CAMPOS.provinciaTeclab.opciones], [
     'Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Cordoba', 'Corrientes', 'Entre Rios',

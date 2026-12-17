@@ -11,7 +11,7 @@ export const ROTULO_GRUPO: Record<Grupo, string> = {
   consulta: 'Tu consulta',
   personales: 'Tus datos',
   domicilio: 'Domicilio',
-  estudios: 'Estudios',
+  estudios: 'Estudios secundarios',
   contacto: 'Contacto',
 };
 

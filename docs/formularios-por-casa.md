@@ -20,7 +20,10 @@ HubSpot (CABA va como «Buenos Aires») y escribe la misma columna `provincia`
 que Identidad usa en texto libre. El legajo completo es el modo `usuario`,
 «Generar usuario» (ancla `#usuario-teclab`), que va debajo de la
 preinscripción en `/teclab` y en las fichas de Teclab; no devuelve precio y el
-aviso de Telegram llega como «GENERAR USUARIO». Diseño en
+aviso de Telegram llega como «GENERAR USUARIO». El bloque de estudios pide sólo
+el secundario: el nivel es un desplegable con las opciones del portal
+(`Secundario` y `Homologación`) y los datos del colegio (nombre, localidad y año
+de egreso); no pide estudios terciarios ni universitarios. Diseño en
 `docs/plans/2026-11-27-preinscripcion-corta-teclab-design.md`.
 
 Para «Ver precio», el servidor consulta `precios_privados` en D1 y devuelve el

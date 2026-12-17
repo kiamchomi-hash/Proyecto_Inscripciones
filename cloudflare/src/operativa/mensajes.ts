@@ -67,10 +67,10 @@ const ETIQUETAS: Record<string, string> = {
   codigo_postal: '📮 *Código postal:*',
   provincia: '🗺 *Provincia:*',
   localidad: '📍 *Localidad:*',
-  nivel_estudios: '🎓 *Nivel de estudios:*',
-  colegio: '🏫 *Colegio:*',
-  colegio_localidad: '🏫 *Localidad del colegio:*',
-  anio_egreso: '📅 *Año de egreso:*',
+  nivel_estudios: '🎓 *Nivel de estudios secundarios:*',
+  colegio: '🏫 *Colegio secundario:*',
+  colegio_localidad: '🏫 *Localidad del colegio secundario:*',
+  anio_egreso: '📅 *Año de egreso del secundario:*',
 };
 
 const ORDEN_LEGAJO_PREINSCRIPCION = [
@@ -187,7 +187,7 @@ export function buildConsultaMessage(cruda: Fila, { precioVisto = null, inscripc
           .map(({ linea }) => linea)]
         : [],
       ...datosLegajo.filter(({ columna }) => CAMPOS_ESTUDIOS.has(columna)).length
-        ? [``, `🎓 *Estudios previos*`, ...datosLegajo.filter(({ columna }) => CAMPOS_ESTUDIOS.has(columna))
+        ? [``, `🎓 *Estudios secundarios*`, ...datosLegajo.filter(({ columna }) => CAMPOS_ESTUDIOS.has(columna))
           .map(({ linea }) => linea)]
         : [],
     ] : [

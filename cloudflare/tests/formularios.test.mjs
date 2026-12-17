@@ -339,6 +339,24 @@ test('teclab: la preinscripción corta guarda la provincia y el legajo va como �
   assert.equal(await db.prepare('SELECT tipo_formulario FROM consultas ORDER BY id DESC LIMIT 1').first('tipo_formulario'), null);
 });
 
+test('teclab: el legajo sólo guarda nivel de estudios secundario', async t => {
+  const { db } = await crearD1(t);
+  const base = {
+    casa: 'teclab', tipoFormulario: 'usuario', nombre: 'Ana',
+    email: 'lead@example.invalid', telefono: '11 1234-5678',
+  };
+  for (const nivelEstudios of ['Universitario', 'Homologación', 'Secundario']) {
+    const respuesta = await pedir(sobre('consulta', { ...base, nivelEstudios }), { db });
+    assert.equal(respuesta.status, 201, nivelEstudios);
+  }
+  const guardadas = await db.prepare('SELECT nivel_estudios FROM consultas ORDER BY id').all();
+  assert.deepEqual(guardadas.results, [
+    { nivel_estudios: null },
+    { nivel_estudios: 'Homologación' },
+    { nivel_estudios: 'Secundario' },
+  ]);
+});
+
 test('fallo del alta: el batch revierte y no queda ni consulta ni efecto', async t => {
   const { db } = await crearD1(t);
   await insertarCarrera(db, 1, { nivel: 'Teclab - Tecnología' });

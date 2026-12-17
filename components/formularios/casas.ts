@@ -160,10 +160,13 @@ const CAMPOS_DECLARADOS = {
   provinciaTeclab: { columna: 'provincia', grupo: 'personales', label: 'Provincia', max: 80, tipo: 'select', opciones: PROVINCIAS_HUBSPOT, etiquetasOpciones: ETIQUETAS_PROVINCIA },
   localidad:    { columna: 'localidad', grupo: 'domicilio', ancho: 'completo',     label: 'Localidad',     placeholder: 'Ciudad o localidad', max: 120, autocompletar: 'address-level2' },
 
-  nivelEstudios:    { columna: 'nivel_estudios', grupo: 'estudios',    label: 'Nivel de estudios',     placeholder: 'Secundario completo', max: 80 },
-  colegio:          { columna: 'colegio', grupo: 'estudios',           label: 'Colegio',               placeholder: 'Nombre del colegio', max: 160 },
-  colegioLocalidad: { columna: 'colegio_localidad', grupo: 'estudios', label: 'Localidad del colegio', placeholder: 'Ciudad o localidad', max: 120 },
-  anioEgreso:       { columna: 'anio_egreso', grupo: 'estudios',       label: 'Año de egreso',         placeholder: 'AAAA', max: 4, numerico: true },
+  // El legajo de Teclab es sobre el nivel secundario: el portal pide el
+  // secundario y su desplegable sólo ofrece Secundario u Homologacion
+  // (relevado el 03/10/2026). No se piden estudios terciarios ni universitarios.
+  nivelEstudios:    { columna: 'nivel_estudios', grupo: 'estudios',    label: 'Nivel de estudios secundarios',    max: 80, tipo: 'select', opciones: ['Secundario', 'Homologación'] },
+  colegio:          { columna: 'colegio', grupo: 'estudios',           label: 'Colegio secundario',               placeholder: 'Nombre del colegio secundario', max: 160 },
+  colegioLocalidad: { columna: 'colegio_localidad', grupo: 'estudios', label: 'Localidad del colegio secundario', placeholder: 'Ciudad o localidad', max: 120 },
+  anioEgreso:       { columna: 'anio_egreso', grupo: 'estudios',       label: 'Año de egreso del secundario',     placeholder: 'AAAA', max: 4, numerico: true },
 
   equivalencias: { columna: 'equivalencias', grupo: 'consulta', ancho: 'completo', label: 'Quiero acreditar equivalencias', max: 0, tipo: 'checkbox' },
   email:         { columna: 'email', grupo: 'contacto',         label: 'Email',     placeholder: 'Ejemplo: tu@correo.com', max: 254, autocompletar: 'email' },
