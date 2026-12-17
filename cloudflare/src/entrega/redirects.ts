@@ -69,12 +69,14 @@ export function buscarRedireccion(ruta: string): Redireccion | null {
   const ficha = FICHA.exec(normalizada);
   if (ficha) {
     // El endpoint `/carreras/<slug>.md` llega acá como un solo segmento: el
-    // renombre se busca sin la extensión y se la vuelve a poner al destino.
+    // renombre se busca sin la extensión y se la vuelve a poner sólo si el
+    // destino es otra ficha (`/carreras/<slug>`). Las bajas a `/` o `/teclab`
+    // van al mismo destino que su HTML, sin extensión.
     const conMarkdown = ficha[1].endsWith('.md');
     const slug = conMarkdown ? ficha[1].slice(0, -3) : ficha[1];
     const renombre = redirectCarrera(slug);
     if (renombre) {
-      const destino = conMarkdown && renombre.destino.startsWith('/')
+      const destino = conMarkdown && renombre.destino.startsWith('/carreras/')
         ? `${renombre.destino}.md`
         : renombre.destino;
       return { origen: normalizada, destino, estado: renombre.status };

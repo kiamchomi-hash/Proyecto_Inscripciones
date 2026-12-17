@@ -46,7 +46,9 @@ export const DESTINOS_RETIRADOS = new Set([
 ]);
 
 export function esDestinoRetirado(destino: string): boolean {
-  const slug = /^\/carreras\/([^/]+)$/.exec(destino)?.[1];
+  // Acepta la variante `.md` (el endpoint markdown de una ficha renombrada):
+  // el slug se compara sin la extensión y `destinoRetirada` la conserva.
+  const slug = /^\/carreras\/([^/]+?)(?:\.md)?$/.exec(destino)?.[1];
   return slug ? DESTINOS_RETIRADOS.has(slug) : false;
 }
 

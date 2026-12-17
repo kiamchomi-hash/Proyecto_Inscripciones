@@ -6,6 +6,7 @@ import { insertarCatalogo } from './fixtures/catalogo-home.mjs';
 import {
   buscarRedireccion, redireccionDeHost, ubicacionRedireccion,
 } from '../src/entrega/redirects.ts';
+import { destinoRetirada, esDestinoRetirado } from '../src/entrega/retiradas.ts';
 import { aplicarCabeceras, cabecerasAssets, robotsDeRuta } from '../src/entrega/cabeceras.ts';
 import { generarRobots, generarSitemap } from '../src/entrega/sitemap-xml.ts';
 import { construirSitemap } from '../src/entrega/sitemap.ts';
@@ -141,6 +142,44 @@ test('redirects: códigos exactos, barra final y query conservada', () => {
   ]) {
     assert.equal(buscarRedireccion(ruta), null, ruta);
   }
+});
+
+test('redirects de fichas .md: bajas y renombres conservan su forma', () => {
+  // Las bajas van al mismo destino que su HTML, sin pegarle `.md`.
+  const bajas = [
+    ['/carreras/licenciatura-en-nutricion.md', '/', 301],
+    ['/carreras/tecnicatura-superior-en-comercio-exterior.md', '/teclab', 301],
+  ];
+  for (const [ruta, destino, estado] of bajas) {
+    const redireccion = buscarRedireccion(ruta);
+    assert.ok(redireccion, ruta);
+    assert.equal(redireccion.destino, destino, ruta);
+    assert.equal(redireccion.estado, estado, ruta);
+  }
+
+  // Un renombre a ficha activa conserva `.md`.
+  const activo = buscarRedireccion('/carreras/tecnicatura-superior-en-customer-experience.md');
+  assert.ok(activo);
+  assert.equal(activo.destino, '/carreras/tecnicatura-superior-en-experiencia-del-cliente.md');
+  assert.equal(activo.estado, 301);
+
+  // Un renombre a ficha retirada conserva `.md`; el middleware lo manda en un
+  // solo salto a topykly con la extensión.
+  const retirada = buscarRedireccion('/carreras/diplomatura-en-fraude-financiero-y-digital.md');
+  assert.ok(retirada);
+  assert.equal(retirada.destino, '/carreras/diplomatura-en-prevencion-de-fraude-financiero-y-digital.md');
+  assert.equal(retirada.estado, 301);
+  assert.equal(esDestinoRetirado(retirada.destino), true);
+  assert.equal(destinoRetirada(retirada.destino),
+    'https://topykly.com/carreras/diplomatura-en-prevencion-de-fraude-financiero-y-digital.md');
+
+  // La versión HTML del mismo renombre sigue yendo sin `.md`.
+  const retiradaHtml = buscarRedireccion('/carreras/diplomatura-en-fraude-financiero-y-digital');
+  assert.ok(retiradaHtml);
+  assert.equal(retiradaHtml.destino, '/carreras/diplomatura-en-prevencion-de-fraude-financiero-y-digital');
+  assert.equal(esDestinoRetirado(retiradaHtml.destino), true);
+  assert.equal(destinoRetirada(retiradaHtml.destino),
+    'https://topykly.com/carreras/diplomatura-en-prevencion-de-fraude-financiero-y-digital');
 });
 
 test('redirects de host: apex al dominio propio, sin bucles ni localhost', () => {
@@ -595,5 +634,44 @@ test('redirects y códigos reales desde el Worker, con query y sin seguir el sal
     // Next no agrega cabeceras de seguridad a un redirect de config.
     assert.equal(respuesta.headers.get('content-security-policy'), null, ruta);
     assert.equal(respuesta.headers.get('x-robots-tag'), null, ruta);
+  }
+});
+
+test('bajas y renombres de fichas con .md responden un solo salto', async t => {
+  assert.ok(existsSync(CONFIG), 'Falta el build de Astro.');
+  const astro = createTestHarness({ workers: [{ configPath: CONFIG }] });
+  t.after(() => astro.close());
+  await astro.listen();
+  await astro.getWorker().applyD1Migrations('DB');
+  await insertarCatalogo((await astro.getWorker().getEnv()).DB);
+
+  const casos = [
+    // BAJAS_301: misma baja que su HTML, sin `.md` en el destino.
+    ['/carreras/licenciatura-en-nutricion.md', 301, '/'],
+    // BAJAS_TECLAB: a la landing de Teclab, sin `.md`.
+    ['/carreras/tecnicatura-superior-en-comercio-exterior.md', 301, '/teclab'],
+    // Renombre a ficha activa: sigue yendo a la ficha nueva con `.md`.
+    [
+      '/carreras/tecnicatura-superior-en-customer-experience.md',
+      301,
+      '/carreras/tecnicatura-superior-en-experiencia-del-cliente.md',
+    ],
+    // Renombre a ficha retirada: directo a topykly en un solo salto.
+    [
+      '/carreras/diplomatura-en-fraude-financiero-y-digital.md',
+      301,
+      'https://topykly.com/carreras/diplomatura-en-prevencion-de-fraude-financiero-y-digital.md',
+    ],
+    // El HTML del mismo renombre sigue yendo sin `.md`.
+    [
+      '/carreras/diplomatura-en-fraude-financiero-y-digital',
+      301,
+      'https://topykly.com/carreras/diplomatura-en-prevencion-de-fraude-financiero-y-digital',
+    ],
+  ];
+  for (const [ruta, estado, destino] of casos) {
+    const respuesta = await astro.fetch(ruta, { redirect: 'manual' });
+    assert.equal(respuesta.status, estado, ruta);
+    assert.equal(respuesta.headers.get('location'), destino, ruta);
   }
 });
