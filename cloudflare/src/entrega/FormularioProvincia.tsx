@@ -147,7 +147,7 @@ export default function FormularioProvincia({ provincia, turnstile }: {
         </div>
         <TurnstileWidget key={captchaKey} invisible onVerify={setToken} onExpire={() => setToken('')} />
         {error && <p className="prov-form-error" role="alert">{error}</p>}
-        <button className="prov-btn prov-btn--gold prov-form-submit" type="submit" disabled={enviando}>
+        <button className="prov-btn prov-btn--primary prov-form-submit" type="submit" disabled={enviando}>
           {enviando ? 'Enviando…' : 'Enviar consulta'}
         </button>
         <a className="prov-form-wa" href={WHATSAPP} target="_blank" rel="noopener nofollow">Escribinos por WhatsApp</a>

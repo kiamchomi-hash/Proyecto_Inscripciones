@@ -2,7 +2,7 @@
    Piezas de UIverse local (~/Documentos/uiverse/biblioteca/mias) usadas como mecánica:
    - iconos-chip-borde-color-bugatti: chip cuadrado para el número de sección.
    - botones-tecla-canto-duro-ferndesk-oscuro: teclas con canto duro, foco y active.
-   Color con intención: teal = estructura y contenido; oro = orientación y consulta;
+   Color con intención: teal = estructura y contenido; cian = acción y consulta;
    verde = sólo WhatsApp. Sin mallas, sin grano y sin un tono distinto por tarjeta. */
 
 .prov-page {
@@ -20,7 +20,7 @@
   border-bottom: 1px solid var(--prov-line);
   background:
     radial-gradient(70% 140% at 10% -10%, rgba(0, 199, 177, 0.22), transparent 60%),
-    radial-gradient(45% 120% at 94% 110%, rgba(230, 155, 5, 0.11), transparent 60%),
+    radial-gradient(45% 120% at 94% 110%, rgba(0, 255, 225, 0.1), transparent 60%),
     linear-gradient(180deg, #0b2b2a 0%, #072020 100%);
 }
 
@@ -58,7 +58,7 @@
 
 .prov-kicker {
   margin: 0 0 0.65rem;
-  color: var(--color-gold, #e69b05);
+  color: var(--color-secondary-highlight, #48b3a4);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.69rem;
   font-weight: 600;
@@ -124,8 +124,8 @@
 }
 
 .prov-pills li:nth-child(2) .prov-pill-dot {
-  background: var(--color-gold, #e69b05);
-  box-shadow: 0 0 0 3px rgba(230, 155, 5, 0.14);
+  background: var(--color-accent, #00ffe1);
+  box-shadow: 0 0 0 3px rgba(0, 255, 225, 0.14);
 }
 
 /* Teclas con canto duro (botones-tecla-canto-duro-ferndesk-oscuro). */
@@ -335,7 +335,7 @@
 .prov-aside-title {
   margin: 0 0 0.45rem;
   padding: 0 0.5rem;
-  color: var(--color-gold, #e69b05);
+  color: var(--color-highlight);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.66rem;
   font-weight: 600;
@@ -370,16 +370,16 @@
   color: var(--prov-cream);
 }
 
-/* La consulta es el único bloque cálido de la página: ahí va el oro. */
+/* La consulta usa el acento cian sobre la base teal. */
 .prov-cta {
   display: grid;
   gap: 0.7rem;
   padding: 1.3rem;
-  border: 1px solid rgba(230, 155, 5, 0.38);
+  border: 1px solid rgba(0, 199, 177, 0.42);
   border-radius: var(--prov-round);
   background:
-    radial-gradient(120% 95% at 100% 0%, rgba(230, 155, 5, 0.18), transparent 58%),
-    linear-gradient(160deg, #123632 0%, #0b2828 62%, #1a1c12 100%);
+    radial-gradient(120% 95% at 100% 0%, rgba(0, 255, 225, 0.14), transparent 58%),
+    linear-gradient(160deg, #123632 0%, #0b2828 62%, #0a2424 100%);
 }
 
 .prov-cta-title {
@@ -449,12 +449,12 @@
 
 
 
-/* Formulario corto del hero: mismo lenguaje de teclas y el oro como acción. */
-.prov-btn--gold {
-  border-color: #a66f00;
-  background-image: linear-gradient(180deg, #f3b84a 0%, #e69b05 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 1px 0 #8a5c00, 0 2px 4px rgb(7 28 29 / 35%);
-  color: #1a1403;
+/* Formulario corto del hero: mismo lenguaje de teclas y el cian como acción. */
+.prov-btn--primary {
+  border-color: #008f7f;
+  background-image: linear-gradient(180deg, #5cf7e2 0%, #00c7b1 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 1px 0 #00756a, 0 2px 4px rgb(7 28 29 / 35%);
+  color: #02211d;
 }
 
 .prov-form {
@@ -462,11 +462,11 @@
   gap: 0.55rem;
   width: min(100%, 350px);
   padding: 0.95rem 1rem;
-  border: 1px solid rgba(230, 155, 5, 0.38);
+  border: 1px solid rgba(0, 199, 177, 0.42);
   border-radius: var(--prov-round);
   background:
-    radial-gradient(120% 95% at 100% 0%, rgba(230, 155, 5, 0.17), transparent 58%),
-    linear-gradient(160deg, #123632 0%, #0b2828 70%, #171b12 100%);
+    radial-gradient(120% 95% at 100% 0%, rgba(0, 255, 225, 0.12), transparent 58%),
+    linear-gradient(160deg, #123632 0%, #0b2828 70%, #0a2424 100%);
   align-self: flex-end;
 }
 
