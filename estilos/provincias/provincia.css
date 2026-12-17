@@ -356,17 +356,17 @@
 .prov-oferta-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 14px;
   min-height: 64px;
-  padding: 10px 18px;
+  padding: 10px 16px;
   border: 1px solid transparent;
   border-radius: 8px;
   font-family: 'Manrope Prov', var(--font-inter), Inter, sans-serif;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.2;
-  text-align: center;
+  text-align: left;
   text-decoration: none;
   transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
@@ -375,10 +375,13 @@
   display: block;
   width: auto;
   flex: 0 0 auto;
+  height: 25px;
+  padding-right: 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.32);
 }
 
-.prov-oferta-logo--siglo { height: 26px; }
-.prov-oferta-logo--teclab { height: 23px; }
+.prov-oferta-logo--siglo { height: 25px; }
+.prov-oferta-logo--teclab { height: 25px; }
 
 .prov-oferta-btn--siglo {
   border-color: #065f56;
