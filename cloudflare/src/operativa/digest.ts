@@ -116,7 +116,7 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
   let activos: number | null = null;
   if (usuariosActivos) {
     try { activos = await usuariosActivos(dia); } catch { activos = null; }
-    if (activos !== null && await telegram(`Usuarios activos del ${dia}: ${activos}.`) === 'enviado') enviados += 1;
+    if (activos !== null && await telegram(`Usuarios activos del ${largo(dia)}: ${activos}.`) === 'enviado') enviados += 1;
   }
 
   return { fecha: dia, carreras: modales.length, directas: directas.length, enviados, usuariosActivos: activos, teclab };

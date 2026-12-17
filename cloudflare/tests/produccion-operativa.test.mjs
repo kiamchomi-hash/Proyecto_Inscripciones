@@ -222,10 +222,15 @@ test('visitantes: sólo con token, cuenta y sitio; nunca inventa un cero', async
   const caida = await leerVisitantes('2026-10-25', { ...base, buscar: async () => { throw new Error('red'); } });
   assert.equal(caida, null);
 
-  // La consulta pide la ventana explícita: sin ella la API rechaza el rango.
+  // La consulta pide la ventana explícita en UTC que corresponde al día
+  // argentino (UTC−3): de 03:00Z a 03:00Z del día siguiente.
   let cuerpo = null;
   await leerVisitantes('2026-10-25', { ...base, buscar: async (_u, init) => { cuerpo = JSON.parse(init.body); return Response.json({ data: { viewer: { accounts: [{ rumPageloadEventsAdaptiveGroups: [] }] } } }); } });
-  assert.equal(cuerpo.variables.desde, '2026-10-25');
-  assert.equal(cuerpo.variables.hasta, '2026-10-25');
+  assert.equal(cuerpo.variables.desde, '2026-10-25T03:00:00Z');
+  assert.equal(cuerpo.variables.hasta, '2026-10-26T03:00:00Z');
+  assert.equal(cuerpo.variables.desdeFecha, '2026-10-25');
+  assert.equal(cuerpo.variables.hastaFecha, '2026-10-26');
   assert.match(cuerpo.query, /rumPageloadEventsAdaptiveGroups/);
+  assert.match(cuerpo.query, /datetime_geq: \$desde/);
+  assert.match(cuerpo.query, /datetime_leq: \$hasta/);
 });

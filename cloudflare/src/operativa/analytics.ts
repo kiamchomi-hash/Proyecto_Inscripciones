@@ -16,15 +16,27 @@ export interface LecturaAnalytics {
 
 export const URL_GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql';
 
-const CONSULTA = `query Visitantes($cuenta: String!, $sitio: String!, $desde: Date!, $hasta: Date!) {
+const CONSULTA = `query Visitantes($cuenta: String!, $sitio: String!, $desde: Date!, $hasta: Date!, $desdeFecha: Date!, $hastaFecha: Date!) {
   viewer { accounts(filter: { accountTag: $cuenta }) {
-    rumPageloadEventsAdaptiveGroups(limit: 1, filter: { siteTag: $sitio, date_geq: $desde, date_leq: $hasta }) {
+    rumPageloadEventsAdaptiveGroups(limit: 1, filter: {
+      siteTag: $sitio,
+      date_geq: $desdeFecha,
+      date_leq: $hastaFecha,
+      datetime_geq: $desde,
+      datetime_leq: $hasta
+    }) {
       count
       sum { visits }
       dimensions { date }
     }
   } }
 }`;
+
+/** Día calendario siguiente a `YYYY-MM-DD`. */
+function diaSiguiente(fecha: string): string {
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(anio, mes - 1, dia + 1)).toISOString().slice(0, 10);
+}
 
 /**
  * `visits` es la sesión que cuenta Cloudflare Web Analytics. Devuelve `null`
@@ -37,6 +49,12 @@ export async function usuariosActivos(
   if (!token || !cuenta || !siteTag) return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
 
+  // La fecha es el día argentino (UTC−3): en UTC empieza a las 03:00 del mismo
+  // día y termina a las 03:00 del día siguiente. RUM filtra en UTC.
+  const siguiente = diaSiguiente(fecha);
+  const desde = `${fecha}T03:00:00Z`;
+  const hasta = `${siguiente}T03:00:00Z`;
+
   let respuesta: Response;
   try {
     respuesta = await buscar(URL_GRAPHQL, {
@@ -44,7 +62,11 @@ export async function usuariosActivos(
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         query: CONSULTA,
-        variables: { cuenta, sitio: siteTag, desde: fecha, hasta: fecha },
+        variables: {
+          cuenta, sitio: siteTag,
+          desde, hasta,
+          desdeFecha: fecha, hastaFecha: siguiente,
+        },
       }),
       signal: AbortSignal.timeout(8000),
     });
