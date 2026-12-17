@@ -29,8 +29,11 @@ export async function descargarPlanPDF(anios: AnioPlan[], carreraNombre: string)
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
   doc.setTextColor(1, 55, 41); // #013729
-  doc.text(carreraNombre.toUpperCase(), marginL, y);
-  y += 8;
+  // Un nombre largo se parte en varias líneas: hay que reservar la altura real
+  // para que el rótulo de abajo no se le superponga.
+  const titulo = doc.splitTextToSize(carreraNombre.toUpperCase(), contentW);
+  doc.text(titulo, marginL, y);
+  y += 8 * titulo.length;
 
   doc.setFontSize(9);
   doc.setTextColor(100, 100, 100);
