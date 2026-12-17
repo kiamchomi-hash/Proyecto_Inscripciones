@@ -26,7 +26,11 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
         <div className="prov-header-inner">
           <div className="prov-head">
             <div className="prov-head-copy">
-              <p className="prov-kicker">Universidad Siglo 21 · {provincia}</p>
+              <div className="prov-kicker">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/imagenes/imagenes_cau/siglo21-marca.svg" alt="Universidad Siglo 21" />
+                <span>{provincia}</span>
+              </div>
               <h1>{novedad.titulo}</h1>
               {novedad.extracto && <p className="prov-lede">{novedad.extracto}</p>}
             </div>
