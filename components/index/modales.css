@@ -166,16 +166,12 @@
   background: var(--teclab-cyan);
 }
 
-.teclab-chip-modalidad {
-  color: #fff;
-  background: var(--teclab-purple);
-}
-
 .teclab-chip-duracion {
   color: #fff;
   background: #0055f0;
 }
 
+.teclab-chip-modalidad,
 .teclab-chip-credencial {
   color: var(--teclab-ink);
   background: #fff;
