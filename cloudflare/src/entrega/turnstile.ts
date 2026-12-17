@@ -53,6 +53,7 @@ type ScriptFalso = {
   src?: string;
   async?: boolean;
   defer?: boolean;
+  dataset?: Record<string, string>;
   addEventListener: (evento: string, cb: () => void, opciones?: { once?: boolean }) => void;
   removeEventListener?: (evento: string, cb: () => void) => void;
   remove?: () => void;
@@ -102,24 +103,35 @@ export function cargarScriptTurnstile(
       resolver(ventana.turnstile);
       return;
     }
-    const existente = documento.getElementById(SCRIPT_ID) as ScriptFalso | null;
-    const alCargar = () => {
-      if (ventana.turnstile) resolver(ventana.turnstile);
-      else rechazar(new Error('Turnstile no quedó disponible.'));
+    const escuchar = (script: ScriptFalso) => {
+      script.addEventListener('load', () => {
+        if (script.dataset) script.dataset.estado = 'cargado';
+        if (ventana.turnstile) resolver(ventana.turnstile);
+        else rechazar(new Error('Turnstile no quedó disponible.'));
+      }, { once: true });
+      script.addEventListener('error', () => {
+        if (script.dataset) script.dataset.estado = 'error';
+        rechazar(new Error('No se pudo cargar Turnstile.'));
+      }, { once: true });
     };
-    const alFallar = () => rechazar(new Error('No se pudo cargar Turnstile.'));
+    const existente = documento.getElementById(SCRIPT_ID) as ScriptFalso | null;
     if (existente) {
-      existente.addEventListener('load', alCargar, { once: true });
-      existente.addEventListener('error', alFallar, { once: true });
-      return;
+      // Si sigue cargando, se espera su load/error. Si ya terminó (o es un tag
+      // sin marca de una versión anterior) y la API no está, se quita y se
+      // crea uno nuevo: escuchar a un script terminado dejaba la promesa colgada.
+      if (existente.dataset?.estado === 'cargando') {
+        escuchar(existente);
+        return;
+      }
+      existente.remove?.();
     }
     const script = documento.createElement('script');
+    if (script.dataset) script.dataset.estado = 'cargando';
     script.id = SCRIPT_ID;
     script.src = SCRIPT_SRC;
     script.async = true;
     script.defer = true;
-    script.addEventListener('load', alCargar, { once: true });
-    script.addEventListener('error', alFallar, { once: true });
+    escuchar(script);
     documento.head.appendChild(script);
   });
 }

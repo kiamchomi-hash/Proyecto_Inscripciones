@@ -26,8 +26,11 @@ function documentoFalso({ meta, demo, scriptExistente = null } = {}) {
       assert.equal(etiqueta, 'script');
       const elemento = {
         oyentes: {},
+        dataset: {},
+        removed: false,
         addEventListener(evento, cb) { elemento.oyentes[evento] = cb; },
         disparar(evento) { elemento.oyentes[evento]?.(); },
+        remove() { elemento.removed = true; },
       };
       creados.push(elemento);
       return elemento;
@@ -189,6 +192,37 @@ test('el cargador pone el script una sola vez y espera su load', async () => {
   const segunda = cargarScriptTurnstile(otro.documento, ventana);
   assert.equal(otro.creados.length, 0);
   assert.equal(await segunda, api);
+});
+
+test('un script ya terminado sin la API se recrea y no deja la promesa colgada', async () => {
+  const { documento, creados, cabecera } = documentoFalso();
+  const viejo = { id: SCRIPT_ID, dataset: { estado: 'cargado' }, removed: false, addEventListener() {}, remove() { viejo.removed = true; } };
+  documento.getElementById = id => (id === SCRIPT_ID ? viejo : null);
+  const ventana = {};
+  const promesa = cargarScriptTurnstile(documento, ventana);
+  assert.equal(viejo.removed, true, 'el script terminado sin API se quita');
+  assert.equal(creados.length, 1, 'se crea un script nuevo');
+  assert.equal(cabecera.length, 1);
+  // Si el nuevo carga y la API sigue ausente, rechaza en vez de quedar colgada.
+  creados[0].disparar('load');
+  await assert.rejects(promesa, /Turnstile no quedó disponible/);
+});
+
+test('un script que sigue cargando espera su load sin duplicarlo', async () => {
+  const { documento, creados } = documentoFalso();
+  const enCurso = {
+    id: SCRIPT_ID, dataset: { estado: 'cargando' }, oyentes: {},
+    addEventListener(evento, cb) { enCurso.oyentes[evento] = cb; },
+    disparar(evento) { enCurso.oyentes[evento]?.(); },
+  };
+  documento.getElementById = id => (id === SCRIPT_ID ? enCurso : null);
+  const { api } = apiFalsa();
+  const ventana = {};
+  const promesa = cargarScriptTurnstile(documento, ventana);
+  assert.equal(creados.length, 0, 'no agrega otro script mientras carga');
+  ventana.turnstile = api;
+  enCurso.disparar('load');
+  assert.equal(await promesa, api);
 });
 
 test('un error de red en el script rechaza la carga', async () => {

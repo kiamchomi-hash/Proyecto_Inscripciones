@@ -74,7 +74,7 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 9 — baja (a confirmar) — Un remontaje del widget con el script ya cargado deja la promesa colgada
 
-- **No aplicado.** Queda a confirmar la ruta de remontaje; no se tocó el cargador del script.
+- **Arreglado (17/12/2026).** El script creado se marca con `data-estado` (`cargando`/`cargado`/`error`). Si el existente sigue `cargando` se espera su `load`/`error`; si ya terminó o no tiene marca y la API no está, se quita y se crea uno nuevo, que rechaza al cargar si Turnstile sigue ausente. Pruebas nuevas en `tests/turnstile-navegador.test.mjs`.
 
 - Ubicación: cloudflare/src/entrega/turnstile.ts:~120 (`cargarScriptTurnstile`)
 - Qué está mal: si el `<script>` ya está en el documento pero `window.turnstile` no existe (por ejemplo, la primera carga falló y el tag quedó, o alguien lo retiró), se agregan oyentes `load`/`error` a un script cuyo evento ya ocurrió. Ninguno de los dos vuelve a dispararse: la promesa no se resuelve ni se rechaza y el formulario queda en «cargando» para siempre, sin pasar a `error`. El modo demo y la site key no se ven afectados.
