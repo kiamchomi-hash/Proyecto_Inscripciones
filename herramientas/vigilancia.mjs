@@ -71,10 +71,12 @@ const CHEQUEOS = {
     comando: 'npm run smoke',
     agente: 'verificador-produccion',
     // El aviso por Telegram de este lo manda el cron del Worker
-    // (cloudflare/src/api/vigilancia.ts), que corre cada 6 horas y no depende de que esta
-    // maquina este prendida. Duplicarlo aca serian dos mensajes por la misma
-    // caida. El archivo del escritorio si se sigue escribiendo: el smoke local
-    // mide ademas el peso comprimido del HTML, que el cron no mira.
+    // (cloudflare/src/api/vigilancia.ts), que corre cada 6 horas y no depende
+    // de que esta máquina esté prendida. Repite el mensaje en cada corrida
+    // mientras el fallo siga, a propósito (ver docs/herramientas.md); avisar
+    // también desde acá duplicaría el mensaje en cada corrida. El archivo del
+    // escritorio sí se sigue escribiendo: el smoke local mide además el peso
+    // comprimido del HTML, que el cron no mira.
     avisaCron: true,
     necesitaRed: true,
   },

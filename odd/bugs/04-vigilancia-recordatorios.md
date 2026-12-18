@@ -53,7 +53,7 @@ pruebas existentes).
 
 ## Hallazgo 6 — baja — a confirmar: el cron de vigilancia no deduplica
 
-- **No aplicado.** `docs/herramientas.md` declara intencional el aviso cada 6 h; unificar la redacción de las dos fuentes es una decisión editorial. y tres fuentes no coinciden sobre si la repetición cada 6 h es intencional
+- **Cerrado como política documentada (17/12/2026).** No es un error de código: `docs/herramientas.md` declara intencional que el cron repita el aviso cada 6 h mientras el fallo siga (el local avisa sólo en cambios de estado). Se alineó el comentario de `herramientas/vigilancia.mjs` para que no insinúe un único mensaje por caída.
 
 - Ubicación: cloudflare/src/api/vigilancia.ts:121-141 (aviso en cada corrida con fallos), herramientas/vigilancia.mjs:73-76 (`avisaCron: true`) y docs/herramientas.md:143
 - Qué está mal: hay una contradicción documental, no un error de código comprobado. El cron no guarda estado: si hay fallos, `manejarVigilancia` manda el mensaje de Telegram en cada corrida, o sea cada 6 h mientras dure el problema. `herramientas/vigilancia.mjs:73-76` justifica no mandar el aviso de `smoke` desde la máquina de casa con el argumento «Duplicarlo aca serian dos mensajes por la misma caida», que describe un solo mensaje por caída, no una ráfaga cada 6 h. `docs/herramientas.md:143` dice a la vez que el local avisa sólo en cambios de estado y que el cron «repite el aviso en cada corrida mientras siga vencido», lo que deja la repetición del cron como decisión sin declarar explícitamente para el resto de los chequeos. Además, como el `smoke` local quedó silenciado, la única vía de Telegram para una caída es justamente la que no deduplica.
