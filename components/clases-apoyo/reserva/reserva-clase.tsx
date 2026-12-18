@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect, useMemo, type ReactNode } fro
 import TurnstileWidget from '@/components/turnstile-widget';
 import { trackDiaClase, trackHorarioClase, trackSolicitudClase } from '@/lib/analytics';
 import type { MateriaDB } from '@/components/clases-apoyo/tipos';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 /* Bloque de reserva de clases de apoyo: calendario, horarios y contacto.
    La lógica se movió tal cual desde la app vieja de materias; sólo cambió el
@@ -227,6 +228,7 @@ function parseHorariosBloqueados(arr: string[]): { global: Set<string>; perDay: 
 function formatDay(d: DayInfo) { return `${d.num} de ${d.month}`; }
 
 function SchedulePanel({ modoManana, materiaId, materiaSlug, selectedDays, onDone, onReset, onInteract, onLockCalendar, horariosBloqueados }: { modoManana: boolean; materiaId: string; materiaSlug: string; selectedDays: DayInfo[]; onDone: () => void; onReset: () => void; onInteract?: () => void; onLockCalendar?: (locked: boolean) => void; horariosBloqueados?: string[] }) {
+  const idem = useIdempotencia();
   const [mode, _setMode] = useState<ScheduleMode>('picking');
   const setMode = (m: ScheduleMode) => {
     _setMode(m);
@@ -282,10 +284,13 @@ function SchedulePanel({ modoManana, materiaId, materiaSlug, selectedDays, onDon
       const response = await fetch('/api/formularios', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'clase', token, payload: { rows } }),
+        body: JSON.stringify({ kind: 'clase', token, idempotencia: idem.actual(), payload: { rows } }),
       });
       // Una fila por turno pedido: sirve para ver si piden un horario o varios.
-      if (response.ok) trackSolicitudClase(rows.length);
+      if (response.ok) {
+        trackSolicitudClase(rows.length);
+        idem.limpiar();
+      }
       return response.ok;
     } catch {
       return false;

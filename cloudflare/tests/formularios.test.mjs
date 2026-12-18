@@ -74,6 +74,48 @@ test('sobre: los 400 del handler vigente y el 503 sin servicio', async t => {
   assert.equal((await db.prepare('SELECT count(*) AS n FROM consultas').first('n')), 0);
 });
 
+test('consulta: la misma idempotencia no duplica fila ni aviso', async t => {
+  const { db } = await crearD1(t);
+  const clave = crypto.randomUUID();
+  const payload = {
+    casa: 'teclab', tipoFormulario: 'contacto', nombre: 'Ana',
+    email: 'lead@example.invalid', telefono: '11 1234-5678',
+  };
+  const primera = await pedir(sobre('consulta', payload, { idempotencia: clave }), { db });
+  assert.equal(primera.status, 201);
+  const cuerpo = await primera.json();
+  const repetida = await pedir(sobre('consulta', payload, { idempotencia: clave }), { db });
+  assert.equal(repetida.status, 201);
+  assert.deepEqual(await repetida.json(), cuerpo);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM consultas').first('n'), 1);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM outbox').first('n'), 1);
+
+  const otra = await pedir(sobre('consulta', payload, { idempotencia: crypto.randomUUID() }), { db });
+  assert.equal(otra.status, 201);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM consultas').first('n'), 2);
+
+  const invalida = await pedir(sobre('consulta', payload, { idempotencia: 'no-es-uuid' }), { db });
+  assert.equal(invalida.status, 400);
+});
+
+test('faq y clase: repetir la misma idempotencia no crea otra fila ni otro aviso', async t => {
+  const { db } = await crearD1(t);
+  await insertarMateria(db, { id: MATERIA_ID });
+  const claveFaq = crypto.randomUUID();
+  const faq = { titulo: '¿Cómo me inscribo?', contacto: 'lead@example.invalid' };
+  assert.equal((await pedir(sobre('faq', faq, { idempotencia: claveFaq }), { db })).status, 201);
+  assert.equal((await pedir(sobre('faq', faq, { idempotencia: claveFaq }), { db })).status, 201);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM faq_preguntas').first('n'), 1);
+  assert.equal(await db.prepare("SELECT count(*) AS n FROM outbox WHERE tipo='aviso-lead'").first('n'), 1);
+
+  const claveClase = crypto.randomUUID();
+  const clase = { rows: [{ materia_id: MATERIA_ID, telefono: '11 1234-5678', dias: ['lunes'], horarios: ['18:00-20:00'] }] };
+  assert.equal((await pedir(sobre('clase', clase, { idempotencia: claveClase }), { db })).status, 201);
+  assert.equal((await pedir(sobre('clase', clase, { idempotencia: claveClase }), { db })).status, 201);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM solicitudes_clase').first('n'), 1);
+  assert.equal(await db.prepare("SELECT count(*) AS n FROM outbox WHERE tipo='aviso-lead'").first('n'), 2);
+});
+
 test('la IP de formularios ignora cabeceras falsificables', () => {
   const peticion = (cabeceras) => new Request('https://local.test/api/formularios', {
     method: 'POST', headers: { 'content-type': 'application/json', ...cabeceras },

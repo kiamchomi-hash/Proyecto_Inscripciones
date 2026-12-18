@@ -5,6 +5,7 @@ import { WhatsAppIcon, FacebookIcon, InstagramIcon, ChevronDownIcon } from './ic
 import TurnstileWidget from '@/components/turnstile-widget';
 import { MAPS_URL, MAPS_EMBED_SRC, MAPS_TITLE } from '@/lib/sede';
 import { trackPreguntaFaq } from '@/lib/analytics';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 /* ── Data ──────────────────────────────────────────────── */
 
@@ -433,6 +434,7 @@ function recordSubmission() {
 /* ── Ask Modal ────────────────────────────────────────── */
 
 function AskModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const idem = useIdempotencia();
   const [slide, setSlide] = useState(0);
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
@@ -489,11 +491,14 @@ function AskModal({ open, onClose }: { open: boolean; onClose: () => void }) {
       const response = await fetch('/api/formularios', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'faq', token: turnstileToken, payload }),
+        body: JSON.stringify({ kind: 'faq', token: turnstileToken, idempotencia: idem.actual(), payload }),
       });
       // Una sola vez aca, y no en submitPub/submitPriv, porque las dos pasan por
       // este mismo punto y el modo ya viene en el payload.
-      if (response.ok) trackPreguntaFaq(String(payload.modo ?? ''));
+      if (response.ok) {
+        trackPreguntaFaq(String(payload.modo ?? ''));
+        idem.limpiar();
+      }
       return response.ok;
     } catch {
       return false;

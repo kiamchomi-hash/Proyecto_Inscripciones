@@ -38,6 +38,16 @@ const MAXIMO_CUERPO = 64 * 1024;
 /** Fallo de lectura o escritura de la base: 500, como el `result.error` vigente. */
 class ErrorBaseDatos extends Error {}
 
+/** Otra petición con la misma clave ya escribió el alta en el mismo instante. */
+class ErrorIdempotencia extends Error {}
+
+const UUID_IDEMPOTENCIA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function sentenciaIdempotencia(db: D1Database, clave: string, tipo: Kind, respuesta: string) {
+  return db.prepare('INSERT INTO formularios_idempotencia(clave, tipo, respuesta) VALUES (?1, ?2, ?3)')
+    .bind(clave, tipo, respuesta);
+}
+
 export interface EntornoFormularios {
   /** Equivale a `Boolean(TURNSTILE_SECRET_KEY)`; la clave nunca entra acá. */
   captchaConfigurado: boolean;
@@ -52,6 +62,16 @@ export interface EntornoFormularios {
 
 const respuesta = (cuerpo: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json' } });
+
+function respuestaRepetida(guardada: string | null): Response {
+  if (guardada) {
+    try {
+      const cuerpo = JSON.parse(guardada) as unknown;
+      if (esRegistro(cuerpo)) return respuesta(cuerpo, 201);
+    } catch { /* sigue con el ok mínimo */ }
+  }
+  return respuesta({ ok: true }, 201);
+}
 
 /**
  * IP de confianza del borde de Cloudflare. Igual que la telemetría: sólo
@@ -72,6 +92,9 @@ async function conBase<T>(operacion: () => Promise<T>): Promise<T> {
   try {
     return await operacion();
   } catch (error) {
+    if (error instanceof Error && /formularios_idempotencia/.test(error.message)) {
+      throw new ErrorIdempotencia('clave repetida');
+    }
     console.error('[formularios] Error de base de datos', {
       code: error instanceof Error ? error.name : 'desconocido',
     });
@@ -123,11 +146,20 @@ function idsDeEfectos(resultado: D1Result | undefined): number[] {
     .filter(id => Number.isSafeInteger(id) && id > 0);
 }
 
+interface Idempotencia {
+  clave: string;
+  tipo: Kind;
+}
+
 /** La fila y sus efectos, en un batch: o quedan todos o no queda ninguno. */
-async function guardarConEfectos(db: D1Database, fila: FilaConsulta, efectos: Efecto[]) {
+async function guardarConEfectos(
+  db: D1Database, fila: FilaConsulta, efectos: Efecto[],
+  idem?: Idempotencia | null, respuestaIdem?: Record<string, unknown>,
+) {
   const sentencias = [sentenciaInsertConsulta(db, fila, false)];
   const outbox = sentenciaEfectos(db, efectos);
   if (outbox) sentencias.push(outbox);
+  if (idem) sentencias.push(sentenciaIdempotencia(db, idem.clave, idem.tipo, JSON.stringify(respuestaIdem ?? { ok: true })));
   // Marca de agua previa: si el lote no devuelve los `id` del outbox, sirve para
   // encontrar exactamente las filas que creó este pedido.
   let marca: number | null = null;
@@ -164,7 +196,9 @@ const efectoNewsletter = (payload: JsonRecord, campo: 'email' | 'contacto'): Efe
     : [];
 
 /** `kind: 'consulta'`: el alta tolerante de siempre. */
-async function registrarConsulta(db: D1Database, payload: JsonRecord, entorno: EntornoFormularios) {
+async function registrarConsulta(
+  db: D1Database, payload: JsonRecord, entorno: EntornoFormularios, idem: Idempotencia | null,
+) {
   const fila = filaConsulta(payload);
   const carreraId = carreraIdDe(payload);
   const conPrecio = payload.tipoFormulario === 'preinscripcion' && !!carreraId
@@ -201,7 +235,9 @@ async function registrarConsulta(db: D1Database, payload: JsonRecord, entorno: E
       detalle: { carreraId: carrera.id, limitar: false, ...(zonaPrecio ? { zona: zonaPrecio } : {}) },
     });
   }
-  const encolados = await guardarConEfectos(db, fila, efectos);
+  const encolados = await guardarConEfectos(db, fila, efectos, idem, {
+    ok: true, ...(precio ?? {}),
+  });
   return { resultado: precio, efectos: encolados };
 }
 
@@ -209,7 +245,7 @@ async function registrarConsulta(db: D1Database, payload: JsonRecord, entorno: E
  * `kind: 'precio'`: el mail es obligatorio y la carrera tiene que publicar
  * precio. El celular es obligatorio en Teclab y opcional en Siglo 21.
  */
-async function registrarPrecio(db: D1Database, payload: JsonRecord) {
+async function registrarPrecio(db: D1Database, payload: JsonRecord, idem: Idempotencia | null) {
   const datos = validarPayloadPrecio(payload);
   if (!datos) throw new ErrorValidacion('Datos inválidos');
 
@@ -248,17 +284,20 @@ async function registrarPrecio(db: D1Database, payload: JsonRecord) {
       },
     });
   }
-  const encolados = await guardarConEfectos(db, fila, efectos);
+  const encolados = await guardarConEfectos(db, fila, efectos, idem, {
+    ok: true, ...resultado,
+  });
   return { resultado, efectos: encolados };
 }
 
 /** `kind: 'faq'`: la pregunta y sus efectos, en un batch. */
-async function registrarFaq(db: D1Database, payload: JsonRecord) {
+async function registrarFaq(db: D1Database, payload: JsonRecord, idem: Idempotencia | null) {
   const fila = filaFaq(payload);
   const efectos: Efecto[] = [{ tipo: 'aviso-lead' }, ...efectoNewsletter(payload, 'contacto')];
   const sentencias = [sentenciaInsertFaq(db, fila)];
   const outbox = sentenciaEfectosFaq(db, efectos);
   if (outbox) sentencias.push(outbox);
+  if (idem) sentencias.push(sentenciaIdempotencia(db, idem.clave, idem.tipo, JSON.stringify({ ok: true })));
   const resultados = await conBase(() => db.batch(sentencias));
   return { resultado: null, efectos: idsDeEfectos(resultados[1]) };
 }
@@ -267,12 +306,13 @@ async function registrarFaq(db: D1Database, payload: JsonRecord) {
  * `kind: 'clase'`: una fila por materia y hora pedidas, con el id que después
  * usa la baja del aviso. El formulario pide teléfono, no mail: no hay newsletter.
  */
-async function registrarClase(db: D1Database, payload: JsonRecord) {
+async function registrarClase(db: D1Database, payload: JsonRecord, idem: Idempotencia | null) {
   const filas = filasClase(payload);
   const ids = filas.map(() => crypto.randomUUID());
   const sentencias = [sentenciaInsertClases(db, filas, ids)];
   const outbox = sentenciaEfectosClase(db, ids, [{ tipo: 'aviso-lead' }]);
   if (outbox) sentencias.push(outbox);
+  if (idem) sentencias.push(sentenciaIdempotencia(db, idem.clave, idem.tipo, JSON.stringify({ ok: true })));
   const resultados = await conBase(() => db.batch(sentencias));
   return { resultado: null, efectos: idsDeEfectos(resultados[1]) };
 }
@@ -280,6 +320,7 @@ async function registrarClase(db: D1Database, payload: JsonRecord) {
 export async function manejarFormulario(
   request: Request, db: D1Database | null, entorno: EntornoFormularios,
 ): Promise<Response> {
+  let claveIdem: string | null = null;
   try {
     let cuerpo: unknown;
     try {
@@ -297,6 +338,12 @@ export async function manejarFormulario(
     if (!KINDS.includes(kind) || !token || !esRegistro(payload)) {
       return respuesta({ error: 'Solicitud inválida' }, 400);
     }
+    const idemTexto = cuerpo.idempotencia === undefined || cuerpo.idempotencia === null || cuerpo.idempotencia === ''
+      ? null : text(cuerpo.idempotencia, 36);
+    if (idemTexto !== null && !UUID_IDEMPOTENCIA.test(idemTexto)) {
+      return respuesta({ error: 'Solicitud inválida' }, 400);
+    }
+    claveIdem = idemTexto?.toLowerCase() ?? null;
 
     // Modo demo: antes del captcha, de la cuota y de la base, y nunca fuera de local.
     if (entorno.demo) {
@@ -320,19 +367,37 @@ export async function manejarFormulario(
     if (!captchaOk) return respuesta({ error: 'CAPTCHA inválido' }, 403);
     if (!permitido) return respuesta({ error: 'Demasiadas solicitudes' }, 429);
 
+    if (claveIdem) {
+      const previa = await conBase(() => db.prepare(
+        'SELECT respuesta FROM formularios_idempotencia WHERE clave = ?1',
+      ).bind(claveIdem).first<{ respuesta: string | null }>());
+      if (previa) return respuestaRepetida(previa.respuesta);
+    }
+
+    const idem = claveIdem ? { clave: claveIdem, tipo: kind } : null;
     const resultado = kind === 'consulta'
-      ? await registrarConsulta(db, payload, entorno)
+      ? await registrarConsulta(db, payload, entorno, idem)
       : kind === 'faq'
-        ? await registrarFaq(db, payload)
+        ? await registrarFaq(db, payload, idem)
         : kind === 'clase'
-          ? await registrarClase(db, payload)
-          : await registrarPrecio(db, payload);
+          ? await registrarClase(db, payload, idem)
+          : await registrarPrecio(db, payload, idem);
 
     // El alta ya está confirmada en D1. Publicar es best-effort: si la cola
     // falla, la fila queda `pendiente` y la recupera el barrido.
     await publicarEfectos(entorno.cola, resultado.efectos);
     return respuesta({ ok: true, ...(resultado.resultado ?? {}) }, 201);
   } catch (error) {
+    if (error instanceof ErrorIdempotencia) {
+      if (claveIdem && db) {
+        try {
+          const previa = await db.prepare('SELECT respuesta FROM formularios_idempotencia WHERE clave = ?1')
+            .bind(claveIdem).first<{ respuesta: string | null }>();
+          if (previa) return respuestaRepetida(previa.respuesta);
+        } catch { /* cae al ok genérico */ }
+      }
+      return respuesta({ ok: true }, 201);
+    }
     if (error instanceof ErrorValidacion) return respuesta({ error: error.message }, 400);
     if (error instanceof ErrorBaseDatos) return respuesta({ error: 'No se pudo guardar la solicitud' }, 500);
     console.error('[formularios] Error interno', { code: error instanceof Error ? error.name : 'desconocido' });

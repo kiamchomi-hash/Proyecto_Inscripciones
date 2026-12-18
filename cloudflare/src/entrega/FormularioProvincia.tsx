@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import TurnstileWidget from './TurnstileWidget';
 import { ContextoTurnstile, type ConfigTurnstile } from './turnstile-contexto';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 const WHATSAPP = 'https://wa.me/5491132973801';
 
@@ -19,6 +20,7 @@ export default function FormularioProvincia({ provincia, turnstile }: {
   provincia: string;
   turnstile: ConfigTurnstile;
 }) {
+  const idem = useIdempotencia();
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [email, setEmail] = useState('');
@@ -52,6 +54,7 @@ export default function FormularioProvincia({ provincia, turnstile }: {
         body: JSON.stringify({
           kind: 'consulta',
           token,
+          idempotencia: idem.actual(),
           payload: {
             casa: 'siglo21',
             tipoFormulario: 'contacto',
@@ -69,6 +72,7 @@ export default function FormularioProvincia({ provincia, turnstile }: {
         const detalle = await respuesta.json().catch(() => null) as { error?: string } | null;
         throw new Error(detalle?.error || 'submit_failed');
       }
+      idem.limpiar();
       setListo(true);
     } catch (fallo) {
       const motivo = fallo instanceof Error ? fallo.message : '';

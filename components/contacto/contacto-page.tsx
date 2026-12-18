@@ -8,6 +8,7 @@ import TurnstileWidget from '@/components/turnstile-widget';
 import { HORARIO_WHATSAPP, MAPS_URL, MAPS_EMBED_SRC, MAPS_TITLE, TELEFONO_DISPLAY } from '@/lib/sede';
 import { avisarFalloFormularioContacto, tipoFalloTecnicoFormulario, trackConsulta, trackInicioFormulario } from '@/lib/analytics';
 import { mensajeRechazoEnsayo, type DetalleRechazo } from '@/components/formularios/errores-ensayo';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 import './contacto.css';
 
 /**
@@ -52,6 +53,7 @@ const ZONAS = ['Villa Lugano', 'Mataderos', 'Liniers', 'Villa Celina', 'Ciudad M
 
 /* ── Contact Form ─────────────────────────────────────── */
 function ContactForm() {
+  const idem = useIdempotencia();
   const inicioMedido = useRef(false);
   // Timer del aviso de éxito: se guarda para limpiarlo al desmontar o al reenviar.
   const timerAviso = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,6 +116,7 @@ function ContactForm() {
         body: JSON.stringify({
           kind: 'consulta',
           token: turnstileToken,
+          idempotencia: idem.actual(),
           payload: {
             // Sin carrera elegida no hay casa que deducir: va en null y el
             // endpoint la guarda así. El tipo de formulario sí se sabe.
@@ -139,6 +142,7 @@ function ContactForm() {
         mensajeSeguro = detalleEnsayoServido() ? mensajeRechazoEnsayo(detalle) : null;
         throw new Error(detalle?.error || 'submit_failed');
       }
+      idem.limpiar();
     } catch (err) {
       const tipoFallo = tipoFalloTecnicoFormulario(estadoRespuesta);
       if (tipoFallo) avisarFalloFormularioContacto('contacto', tipoFallo);

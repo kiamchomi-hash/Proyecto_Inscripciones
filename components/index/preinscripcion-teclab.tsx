@@ -16,6 +16,7 @@ import { useCallback, useEffect, useId, useState, type CSSProperties, type FormE
 import TurnstileWidget from '@/components/turnstile-widget';
 import { CAMPOS, EMAIL_VALIDO, TELEFONO_VALIDO } from '@/components/formularios/casas';
 import { avisarConsultaEnviada } from '@/lib/analytics';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 import { contactoGuardado } from './ver-precio-teclab';
 
 const PROVINCIAS = CAMPOS.provinciaTeclab.opciones ?? [];
@@ -71,6 +72,7 @@ export default function PreinscripcionTeclab({
   waHref: string;
   onEnviada?: () => void;
 }) {
+  const idem = useIdempotencia();
   // El mail y el celular se leen cada vez que el slide se ve: el paso del
   // precio los guarda recién cuando lo muestra.
   const [contacto, setContacto] = useState(() => contactoGuardado());
@@ -133,6 +135,7 @@ export default function PreinscripcionTeclab({
         body: JSON.stringify({
           kind: 'consulta',
           token,
+          idempotencia: idem.actual(),
           payload: {
             casa: 'teclab',
             tipoFormulario: 'preinscripcion',
@@ -150,6 +153,7 @@ export default function PreinscripcionTeclab({
       });
       status = respuesta.status;
       if (!respuesta.ok) throw new Error(String(status));
+      idem.limpiar();
       avisarConsultaEnviada();
       setListo(true);
       onEnviada?.();
@@ -164,7 +168,7 @@ export default function PreinscripcionTeclab({
       setEnviando(false);
       setEsperandoToken(false);
     }
-  }, [carrera, carreraId, email, enviando, onEnviada, telefono, token, valores]);
+  }, [carrera, carreraId, email, enviando, idem, onEnviada, telefono, token, valores]);
 
   // Tocado antes de que llegue el token: sale solo cuando llega. Los campos
   // quedan bloqueados mientras tanto, y igual se vuelve a validar: lo que sale

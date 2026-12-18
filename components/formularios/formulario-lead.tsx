@@ -17,6 +17,7 @@ import { PasoListo, PasoPrecio } from './autoinscripcion-teclab';
 import { PrecioEnFormulario, type PrecioVigente } from '@/components/index/ver-precio-teclab';
 import { modalidadCorta } from '@/components/carreras/career-content';
 import { fechaEntradaAIso, fechaIsoAEntrada, normalizarEntradaFecha } from './fecha';
+import { useIdempotencia } from './idempotencia';
 import { altoNavbar } from '@/lib/navbar-alto';
 
 interface Props {
@@ -580,6 +581,7 @@ function Campo({ prefijo, id, valor, onChange, opcional, invalido, error, aviso 
 }
 
 export default function FormularioLead({ carreras: todas, modo, casa, origen = 'home', carreraInicial, alinearAlLlegar = false }: Props) {
+  const idem = useIdempotencia();
   // El formulario de usuario es de una sola casa: en la ficha llega toda la
   // oferta, y elegir ahí una carrera de otra casa guardaría un legajo cruzado.
   const carreras = useMemo(
@@ -1140,6 +1142,7 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
         body: JSON.stringify({
           kind: 'consulta',
           token,
+          idempotencia: idem.actual(),
           // `carreraId` es para la suscripción: la API busca el nombre en la
           // base. Ninguno de los dos llega a la fila de `consultas`.
           payload: { ...base, carrera: carreraElegida || null, tipo: etiquetaTipo, carreraId: carrera?.id ?? null, newsletter: formularioTeclab ? false : newsletter },
@@ -1155,6 +1158,7 @@ export default function FormularioLead({ carreras: todas, modo, casa, origen = '
       const datos = await respuesta.json().catch(() => null) as
         { estado?: string; precio?: PrecioVigente } | null;
       if (datos?.estado === 'vigente' && datos.precio) precio = datos.precio;
+      idem.limpiar();
     } catch (fallo) {
       const tipoFallo = tipoFalloTecnicoFormulario(estadoRespuesta);
       if (modo === 'contacto' && tipoFallo) avisarFalloFormularioContacto(origen, tipoFallo);

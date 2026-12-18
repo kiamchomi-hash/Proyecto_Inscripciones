@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import TurnstileWidget from '@/components/turnstile-widget';
 import { EMAIL_VALIDO, TELEFONO_VALIDO } from '@/components/formularios/casas';
 import { avisarConsultaEnviada } from '@/lib/analytics';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 /**
  * Formulario corto del lateral de la ficha: nombre, apellido, mail y teléfono,
@@ -31,6 +32,7 @@ export default function FormularioRapido({
   carrera: string;
   carreraId: number;
 }) {
+  const idem = useIdempotencia();
   const [valores, setValores] = useState({ nombre: '', apellido: '', email: '', telefono: '' });
   const [token, setToken] = useState('');
   const [pidiendoToken, setPidiendoToken] = useState(false);
@@ -64,6 +66,7 @@ export default function FormularioRapido({
         body: JSON.stringify({
           kind: 'consulta',
           token,
+          idempotencia: idem.actual(),
           payload: {
             casa,
             tipoFormulario: 'contacto',
@@ -78,6 +81,7 @@ export default function FormularioRapido({
         }),
       });
       if (!respuesta.ok) throw new Error(String(respuesta.status));
+      idem.limpiar();
       avisarConsultaEnviada();
       setListo(true);
       setToken('');
@@ -90,7 +94,7 @@ export default function FormularioRapido({
     } finally {
       setEnviando(false);
     }
-  }, [casa, carrera, carreraId, enviando, listo, token, valores]);
+  }, [casa, carrera, carreraId, enviando, idem, listo, token, valores]);
 
   // Con el token en mano —lo trae el captcha recién montado— sale el envío.
   useEffect(() => {

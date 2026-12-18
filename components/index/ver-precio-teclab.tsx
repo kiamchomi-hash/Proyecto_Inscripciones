@@ -17,6 +17,7 @@ import { CAMPOS, EMAIL_VALIDO, TELEFONO_VALIDO, validarPayloadPrecio, avisoActua
 import { COBERTURA_PAGO, coberturaDelPago } from '@/components/formularios/cobertura-pago';
 import { rangoSeisCuotas } from '@/components/formularios/financiacion-teclab';
 import { NOMBRE_ZONA_TECLAB, zonasAmbiguasTeclab, type ZonaTeclab } from '@/lib/zonas-telefonicas-teclab';
+import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 /** Desde cuándo «Verificando…» pasa a pedir unos segundos más. */
 const DEMORA_TOKEN_MS = 5000;
@@ -339,6 +340,7 @@ export function PanelVerPrecio({
    */
   onPedidoRegistrado?: () => void;
 }) {
+  const idem = useIdempotencia();
   const [vista, setVista] = useState<Vista>('formulario');
   // El panel sólo se monta en el navegador (modal con import dinámico), así
   // que leer el storage al iniciar no desarma la hidratación.
@@ -440,10 +442,11 @@ export function PanelVerPrecio({
       const respuesta = await fetch('/api/formularios', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'precio', token, payload }),
+        body: JSON.stringify({ kind: 'precio', token, idempotencia: idem.actual(), payload }),
       });
       status = respuesta.status;
       if (!respuesta.ok) throw new Error('submit_failed');
+      idem.limpiar();
       guardarClave(CLAVE_MAIL, payload.email);
       if (pideCelular) guardarClave(CLAVE_TELEFONO, payload.telefono);
       // El lead ya entró: un error de quien escucha no puede mostrarse como

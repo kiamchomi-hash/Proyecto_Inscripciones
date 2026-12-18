@@ -11,7 +11,7 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 2 — media — No hay idempotencia: un reintento del mismo envío duplica el lead y el aviso
 
-- **No aplicado.** Requiere una huella de pedido (columna + índice) y decidir la ventana de deduplicación: es una decisión de producto, no un bug de una línea.
+- **Arreglado (18/12/2026).** Migración `0024_formularios_idempotencia.sql` aplicada en D1 y clave `idempotencia` (UUID por intento) enviada por todos los formularios que usan `/api/formularios`; `manejarFormulario` devuelve el resultado guardado sin crear fila ni efectos si la clave se repite, y el batch inserta la clave en la misma transacción para cerrar la carrera. Pruebas en `tests/formularios.test.mjs` (consulta, FAQ y clase).
 
 - Ubicación: cloudflare/src/api/formularios.ts:~288 (`manejarFormulario`); components/formularios/formulario-lead.tsx:~1098 (guarda de `enviando`); components/carreras/formulario-rapido.tsx:~54
 - Qué está mal: el cliente sólo bloquea el doble clic con el estado `enviando`; el servidor no recibe ni comprueba ninguna clave de idempotencia, ni deduplica por contacto, y el cupo (5 cada 10 min por kind e IP) no frena un segundo POST idéntico. Cada POST crea una fila nueva en `consultas` y sus propios efectos con clave `consulta:<id>` distinta, así que el `UNIQUE(tipo, clave)` del outbox no los colapsa. Si el navegador corta la conexión antes de leer la respuesta (red móvil, timeout), el usuario reintenta y quedan dos leads y dos avisos de Telegram, con dos reservas de 168 h no aplicables al aviso.

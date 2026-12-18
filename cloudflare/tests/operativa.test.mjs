@@ -211,7 +211,9 @@ test('newsletter: alta por carrera, general única, renovación y baja sin borra
 
   // La baja marca activo=0: la fila se conserva y el cron deja de tomarla.
   const { darDeBaja } = await import('../src/datos/newsletter.ts');
-  assert.equal(await darDeBaja(db, generales[0].id), true);
+  const tokenBaja = await db.prepare('SELECT baja_token FROM suscripciones_newsletter WHERE id=?1')
+    .bind(generales[0].id).first('baja_token');
+  assert.equal(await darDeBaja(db, generales[0].id, tokenBaja), true);
   assert.equal((await db.prepare('SELECT activo FROM suscripciones_newsletter WHERE id=?1')
     .bind(generales[0].id).first('activo')), 0);
   await assert.rejects(darDeBaja(db, 'no-es-uuid'), /ID de suscripción inválido/);
