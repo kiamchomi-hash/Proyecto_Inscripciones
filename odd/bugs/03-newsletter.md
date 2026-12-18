@@ -47,6 +47,8 @@ Sector revisado: `cloudflare/src/api/newsletter.ts`, `cloudflare/src/api/newslet
 
 ## Hallazgo 5 — media — la tabla no impone el correo en minúsculas y la unicidad depende del texto exacto (a confirmar)
 
+- **Arreglado (18/12/2026).** Revisado en D1 producción: 0 filas con `email <> lower(trim(email))` y 0 duplicados por correo normalizado + carrera (153 filas). Migración `0023_normalizar_email_newsletter.sql` aplicada: normaliza existentes, agrega índice único sobre `(lower(trim(email)), ifnull(carrera_id,0))` y triggers que rechazan `email` sin normalizar en INSERT/UPDATE. Prueba nueva en `tests/newsletter.test.mjs`.
+
 - Ubicación: `cloudflare/migrations/0005.sql:47` (CHECK del email) y `cloudflare/migrations/0005.sql:61-62` (índice único sobre `email, ifnull(carrera_id, 0)`); comparar con `cloudflare/migrations/0001.sql:46` (`reservas_mail_precio`, que sí exige `email = lower(trim(email))`).
 - Qué está mal: el alta normaliza en código (`correo()`, `cloudflare/src/datos/newsletter.ts:31-39`), pero la base acepta cualquier capitalización. Si hay filas viejas con mayúsculas, el índice único no las une con la fila nueva del mismo correo: quedan dos suscripciones para la misma persona y carrera, el cron manda el mismo mail dos veces y `idParaBaja` no encuentra la fila que el envío usa. **A confirmar**: depende de los datos de producción, que no consulté (requiere autorización de D1); el esquema local y los tests no tienen esos casos.
 - Cómo se dispara: una fila importada de la etapa anterior con `Ana@Example.com` convive con `ana@example.com` creada por un formulario para la misma carrera; ambas quedan `activo = 1` y reciben el envío semanal.

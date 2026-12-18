@@ -56,10 +56,34 @@ test('el alta rechaza un correo sin forma de correo, aunque venga de una fila vi
   await assert.rejects(suscribirNewsletter(null, { email: 'a@b.com\r\nBcc: x@y.com', carrera: null }), /Mail inválido/);
 });
 
+test('newsletter: el correo se guarda normalizado y no admite duplicados por mayúsculas', async t => {
+  const { db } = await crearD1(t);
+  const primera = await suscribirNewsletter(db, {
+    email: '  Persona@Example.INVALID  ', carrera: null, ahora: '2026-10-25T12:00:00.000Z',
+  });
+  const segunda = await suscribirNewsletter(db, {
+    email: 'persona@example.invalid', carrera: null, ahora: '2026-10-26T12:00:00.000Z',
+  });
+  assert.equal(segunda, primera);
+  const filas = (await db.prepare('SELECT email FROM suscripciones_newsletter').all()).results;
+  assert.deepEqual(filas, [{ email: 'persona@example.invalid' }]);
+
+  await assert.rejects(
+    db.prepare(`INSERT INTO suscripciones_newsletter(id,email) VALUES (?,?)`)
+      .bind(crypto.randomUUID(), 'Mayus@Example.invalid').run(),
+    /email no normalizado/,
+  );
+  await assert.rejects(
+    db.prepare(`INSERT INTO suscripciones_newsletter(id,email) VALUES (?,?)`)
+      .bind(crypto.randomUUID(), 'persona@example.invalid').run(),
+    /UNIQUE/,
+  );
+});
+
 test('newsletter: una suscripción importada con correo inválido se saltea sin reclamar', async t => {
   const { db } = await crearD1(t);
   await carreraTeclab(db);
-  await suscripcion(db, { email: 'a@b.com\r\nBcc: x@example.invalid' });
+  await suscripcion(db, { email: 'a@b.com\r\nbcc: x@example.invalid' });
 
   let enviados = 0;
   const r = await manejarNewsletter(
@@ -83,7 +107,7 @@ test('newsletter: el cursor saltea filas trabadas al frente y llega a las siguie
   const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
   // 51 filas con correo inválido ordenadas antes que la válida.
   for (let n = 0; n <= 50; n += 1) {
-    await suscripcion(db, { id: id(n), email: `mal${n}@example.invalid\r\nBcc: x@y.invalid` });
+    await suscripcion(db, { id: id(n), email: `mal${n}@example.invalid\r\nbcc: x@y.invalid` });
   }
   const valida = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
   await suscripcion(db, { id: valida, email: 'ok@example.invalid' });
