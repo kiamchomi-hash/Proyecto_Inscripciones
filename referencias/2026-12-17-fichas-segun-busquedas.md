@@ -24,3 +24,4 @@ el mismo día: es una carrera de Teclab, no de la universidad. Medir a los 28 d�
 
 - Las fichas de Teclab sin articulación con Siglo 21 (y los cursos) dejan de llevar «Siglo 21» en el título; las que articulan lo conservan (`articulaConSiglo21` en `components/index/teclab.ts`). Corrección del usuario del mismo día.
 - Quedan en `sql/` para cargar en D1, aprobados por el usuario: `2026-12-17-faq-escribania.sql` (siete preguntas frecuentes) y `2026-12-17-duracion-martillero.sql` (2 años y medio).
+- Marketing Digital, Relaciones Laborales, Data Science, Cloud Administration y Gestión Contable (articulan, con título propio) suman « · Siglo 21», a pedido del usuario.

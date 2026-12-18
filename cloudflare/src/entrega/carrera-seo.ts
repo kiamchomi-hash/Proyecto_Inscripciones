@@ -24,7 +24,7 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
   // marketing-digital-teclab-design.md); la descripción abre con «tecnicatura
   // en marketing digital», que estaba en posición 10,5 en noviembre de 2026.
   'Tecnicatura Superior en Marketing Digital': {
-    title: 'Tecnicatura Superior en Marketing Digital | Teclab',
+    title: 'Tecnicatura Superior en Marketing Digital | Teclab · Siglo 21',
     description: 'Tecnicatura en marketing digital cocreada con Google: recibite de Técnico Superior en Marketing Digital en 2 años, 100% online. Publicidad, contenidos y e-commerce.',
   },
   'Tecnicatura Superior en Diseño de Producto Digital': {
@@ -36,18 +36,18 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     description: 'Estudiá gestión de residuos, economía circular y evaluación de impacto ambiental. Tecnicatura de 2 años, 100% online, con certificado intermedio.',
   },
   'Tecnicatura Superior en Relaciones Laborales': {
-    title: 'Tecnicatura Superior en Relaciones Laborales | Teclab',
+    title: 'Tecnicatura Superior en Relaciones Laborales | Teclab · Siglo 21',
     description: 'Estudiá normativa laboral y gestión de personal en Teclab. En 2 años obtenés el título de Técnico Superior en Relaciones Laborales, con cursada online.',
   },
   'Tecnicatura Superior en Data Science': {
-    title: 'Tecnicatura en Data Science (Ciencia de Datos) | Teclab',
+    title: 'Tecnicatura en Data Science (Ciencia de Datos) | Teclab · Siglo 21',
     description: 'Aprendé a programar en Python, analizar datos y evaluar modelos de machine learning. Tecnicatura online de 2 años de Teclab en alianza con AWS Academy.',
   },
   // 13/12/2026: posición 9 para «tecnico en cloud administration» sin clics
   // (Search Console, 13/11 al 10/12). El título y la descripción nombran la
   // alianza con AWS Academy, que es lo que la distingue y ya dice la ficha.
   'Tecnicatura Superior en Cloud Administration': {
-    title: 'Técnico en Cloud Administration con AWS online | Teclab',
+    title: 'Técnico en Cloud Administration con AWS online | Teclab · Siglo 21',
     description: 'Tecnicatura en Cloud Administration creada con AWS Academy: prepara para certificaciones de AWS, con Azure y Google Cloud. 2 años, 100% online, título oficial.',
   },
   // 13/12/2026: posición 4,3 para «tecnicatura superior en seguros» con 0 clics
@@ -66,7 +66,7 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     title: 'Tecnicatura Superior en Administración de Empresas | Teclab',
   },
   'Tecnicatura Superior en Gestión Contable': {
-    title: 'Tecnicatura en Gestión Contable Online | Teclab',
+    title: 'Tecnicatura en Gestión Contable Online | Teclab · Siglo 21',
     description: 'Título oficial en 2 años, 100% online, con certificación intermedia de Auxiliar Contable. Estudiá contabilidad, impuestos y estados contables en Teclab.',
   },
   'Tecnicatura Superior en Gestión Hotelera': {

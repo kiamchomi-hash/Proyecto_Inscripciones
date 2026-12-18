@@ -100,12 +100,15 @@ test('las excepciones SEO de Teclab conservan sus títulos', () => {
   // se fijan los valores para que un cambio accidental siga fallando acá.
   const fuente = readFileSync(new URL('../src/entrega/carrera-seo.ts', import.meta.url), 'utf8');
   const esperados = [
-    "Tecnicatura en Data Science (Ciencia de Datos) | Teclab",
+    // 18/12/2026: las que articulan con Siglo 21 llevan la marca en el título.
+    "Tecnicatura en Data Science (Ciencia de Datos) | Teclab · Siglo 21",
     "Tecnicatura en Diseño de Producto Digital | Teclab",
     "Tecnicatura en Gestión Ambiental a distancia | Teclab",
-    "Tecnicatura Superior en Relaciones Laborales | Teclab",
+    "Tecnicatura Superior en Relaciones Laborales | Teclab · Siglo 21",
+    "Tecnicatura Superior en Marketing Digital | Teclab · Siglo 21",
+    "Tecnicatura en Gestión Contable Online | Teclab · Siglo 21",
     // 13/12/2026: nombran AWS y la matrícula de PAS, que las distinguen.
-    "Técnico en Cloud Administration con AWS online | Teclab",
+    "Técnico en Cloud Administration con AWS online | Teclab · Siglo 21",
     // Sin «Siglo 21»: es una carrera de Teclab (17/12/2026).
     "Tecnicatura Superior en Seguros y matrícula PAS | Teclab",
     "Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21",
