@@ -31,6 +31,28 @@ function textos(valor: Json, id: string, ruta: string): string[] | null {
   });
 }
 
+// Fotos aprobadas de las clases de apoyo: la base guarda las URLs originales
+// de Unsplash y acá se traducen a las copias locales (con derivados webp) para
+// que la ficha no dependa de un tercero ni baje originales de 1000 px. El mapa
+// es explícito por id de foto: si mañana `materias.imagenes` en D1 se actualiza
+// a estas rutas, la traducción simplemente deja de hacer falta.
+const FOTOS_CLASES_APOYO: Record<string, string> = {
+  'photo-1513364776144-60967b0f800f': '/imagenes/clases-apoyo/arte-1.jpg',
+  'photo-1783115259399-3a5a3e0e4592': '/imagenes/clases-apoyo/computacion-1.jpg',
+  'photo-1758612898258-398a43e7fd65': '/imagenes/clases-apoyo/computacion-2.jpg',
+  'photo-1628863353691-0071c8c1874c': '/imagenes/clases-apoyo/fisica-1.jpg',
+  'photo-1456513080510-7bf3a84b82f8': '/imagenes/clases-apoyo/lengua-1.jpg',
+  'photo-1455390582262-044cdead277a': '/imagenes/clases-apoyo/lengua-2.jpg',
+  'photo-1509228468518-180dd4864904': '/imagenes/clases-apoyo/matematica-1.jpg',
+  'photo-1635070041078-e363dbe005cb': '/imagenes/clases-apoyo/matematica-2.jpg',
+};
+
+/** Traduce una URL de Unsplash conocida a su copia local; el resto queda igual. */
+export function imagenMateriaLocal(url: string): string {
+  const coincidencia = /^https:\/\/images\.unsplash\.com\/(photo-[0-9]+-[a-f0-9]+)/i.exec(url);
+  return (coincidencia && FOTOS_CLASES_APOYO[coincidencia[1]]) || url;
+}
+
 export function materiaACard(fila: FilaCard): MateriaCard {
   return {
     id: fila.id, slug: fila.slug, label: fila.label, en_construccion: fila.en_construccion,
@@ -42,7 +64,7 @@ export function materiaANavegacion(fila: FilaNav): MateriaOtra {
   const imagenes = textos(fila.imagenes, fila.id, 'imagenes');
   return {
     id: fila.id, slug: fila.slug, label: fila.label, en_construccion: fila.en_construccion,
-    foto: imagenes?.[0] ?? null,
+    foto: imagenes?.[0] ? imagenMateriaLocal(imagenes[0]) : null,
   };
 }
 
@@ -54,7 +76,7 @@ export function materiaAFichaBasica(fila: FilaBasica): MateriaFicha {
     telefono_display: fila.telefono_display,
     // Los consumidores ya tratan null como una colección sin contenido.
     descripcion: textos(fila.descripcion, fila.id, 'descripcion') ?? [],
-    imagenes: textos(fila.imagenes, fila.id, 'imagenes') ?? [],
+    imagenes: (textos(fila.imagenes, fila.id, 'imagenes') ?? []).map(imagenMateriaLocal),
     orden: fila.orden,
     modo_manana: fila.modo_manana,
     dias_bloqueados: textos(fila.dias_bloqueados, fila.id, 'dias_bloqueados') ?? [],

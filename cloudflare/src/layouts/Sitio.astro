@@ -3,11 +3,9 @@ import { env } from 'cloudflare:workers';
 import { jsonLdScript } from '@/lib/json-ld';
 import { MARCA_MODAL } from '@/components/index/types';
 import { EMAIL_CONTACTO, GEO, MAPS_URL, ORGANIZACION_ID, POSTAL_ADDRESS, TELEFONO_E164 } from '@/lib/sede';
-import NavbarIsla from '../entrega/NavbarIsla';
+import Navbar from '../entrega/Navbar.astro';
 import { configTurnstile } from '../entrega/entorno-publico.ts';
 import { ACCION_FORMULARIOS } from '../entrega/turnstile.ts';
-import AnalyticsInteractions from '@/components/analytics-interactions';
-import WhatsappReparto from '@/components/whatsapp-reparto';
 import '@/estilos/globals.css';
 import '@/estilos/navbar.css';
 import '@/estilos/fuentes.css';
@@ -287,14 +285,19 @@ const beaconAnalytics = /(^|\.)siglo21sur\.com$/.test(Astro.url.hostname) ? BEAC
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-[#00c7b1] focus:text-black focus:rounded focus:font-bold">
       Saltar al contenido principal
     </a>
-    <NavbarIsla ruta={ruta} client:load />
-    <AnalyticsInteractions client:load />
-    {/* Mide el clic a WhatsApp y reparte el número si algún día hay más de un
-        asesor. En Next vivía en `app/layout.tsx`; acá faltaba, así que desde el
-        corte no se registraba un solo clic ni salía ningún aviso. */}
-    <WhatsappReparto client:load />
+    {/* Navbar, medición de CTAs y de WhatsApp como HTML/scripts livianos, sin
+        islas React: así las páginas sin isla de contenido no bajan React ni
+        ReactDOM. El clic a WhatsApp y su reparto (antes `WhatsappReparto`,
+        client:load) siguen activos en todas las páginas. */}
+    <Navbar ruta={ruta} />
     <div id="main-content">
       <slot />
     </div>
+    <script>
+      import { iniciarAnalyticsInteractions } from '@/components/shell/analytics-interactions';
+      import { iniciarWhatsappReparto } from '@/components/shell/whatsapp-reparto';
+      iniciarAnalyticsInteractions();
+      iniciarWhatsappReparto();
+    </script>
   </body>
 </html>

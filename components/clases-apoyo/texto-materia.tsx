@@ -1,6 +1,6 @@
-import { sanitizeContent } from '@/lib/sanitize-content';
-
 // El texto propio de cada materia, renderizado en el servidor debajo de la app.
+// Los párrafos ya llegan saneados por `cloudflare/src/datos/materias.ts`: este
+// componente no importa `sanitize-html` para no llevarlo al bundle del cliente.
 // Es lo único que distingue de verdad una URL de otra: sin esto las seis
 // páginas son la misma pantalla con otra pestaña activa. Va aparte del
 // componente cliente para que no viaje en el payload de React.
@@ -27,9 +27,9 @@ export default function TextoMateria({ label, parrafos }: { label: string; parra
           // <p> seria HTML invalido: el parser cierra el parrafo al ver el <h3>
           // y la maqueta queda partida. Va en un <div> y se estila aparte.
           esBloque(p) ? (
-            <div key={i} className="ca-seo-bloque" dangerouslySetInnerHTML={{ __html: sanitizeContent(p) }} />
+            <div key={i} className="ca-seo-bloque" dangerouslySetInnerHTML={{ __html: p }} />
           ) : (
-            <p key={i} dangerouslySetInnerHTML={{ __html: sanitizeContent(p) }} />
+            <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
           )
         )}
       </div>

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { sanitizeContent } from '@/lib/sanitize-content';
 import { MAPS_URL } from '@/lib/sede';
 import ImagenResponsiva from '@/components/imagenes/imagen-responsiva';
 import LandingAnalytics from './landing-analytics';
@@ -50,7 +49,10 @@ function Materia({ materia }: { materia: MateriaCard }) {
       <span className="ca-materia-contenido">
         <span className="ca-materia-titulo">{materia.label}</span>
         {!materia.en_construccion && materia.descripcion?.[0] && (
-          <span className="ca-materia-descripcion" dangerouslySetInnerHTML={{ __html: sanitizeContent(materia.descripcion[0]) }} />
+          // `descripcion` llega sana desde el loader del servidor
+          // (`cloudflare/src/datos/materias.ts`): el cliente no importa
+          // `sanitize-html`.
+          <span className="ca-materia-descripcion" dangerouslySetInnerHTML={{ __html: materia.descripcion[0] }} />
         )}
       </span>
       {materia.en_construccion ? (
@@ -83,7 +85,7 @@ export default function ClasesApoyoLanding({ materias }: { materias: MateriaCard
 
       <section className="ca-ubicacion" aria-labelledby="ca-ubicacion-titulo">
         <div className="ca-ubicacion-imagen">
-          <ImagenResponsiva ruta="/imagenes/imagenes_cau/Foto-entrada.webp" alt="Entrada del CAU Villa Lugano en Guaminí 4876" fill sizes="(max-width: 760px) 100vw, 44vw" />
+          <ImagenResponsiva ruta="/imagenes/imagenes_cau/Foto-entrada.webp" alt="Entrada del CAU Villa Lugano en Guaminí 4876" fill sizes="(max-width: 760px) 100vw, 44vw" loading="lazy" />
         </div>
         <div className="ca-ubicacion-contenido">
           <span className="ca-eyebrow">Estamos cerca</span>

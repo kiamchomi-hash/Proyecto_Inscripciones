@@ -1,9 +1,17 @@
 import type { CSSProperties } from 'react';
+import { encodeImagePath } from '@/lib/imagenes/rutas';
+import { srcSetDe } from '@/lib/imagenes/responsivas';
 
-// Reemplazo mínimo de `next/image`: un <img> servido tal cual desde `publicDir`.
-// No hay optimizador de imágenes en este paquete (`imageService: 'passthrough'`),
-// así que `src` no se reescribe y `srcset` desaparece. Los props exclusivos de
-// Next se aceptan y se descartan para no bifurcar los componentes compartidos.
+// Reemplazo de `next/image` sobre el paquete de Cloudflare (`imageService:
+// 'passthrough'`): no hay optimizador, así que usa los derivados webp que
+// genera `herramientas/derivar-imagenes.mjs` (`lib/imagenes/derivadas.ts`) con
+// la misma lógica que `ImagenResponsiva`. Si la ruta no tiene derivados (o es
+// externa), sale el `<img>` normal contra el original.
+//
+// Las imágenes no prioritarias quedan `loading="lazy"` y todas
+// `decoding="async"`; `priority`/`loading`/`decoding` explícitos mandan. Los
+// props exclusivos de Next se aceptan y se descartan para no bifurcar los
+// componentes compartidos.
 
 type Props = {
   src: string;
@@ -13,6 +21,7 @@ type Props = {
   fill?: boolean;
   priority?: boolean;
   loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
   quality?: number;
   sizes?: string;
   className?: string;
@@ -27,7 +36,7 @@ type Props = {
 };
 
 export default function Image({
-  src, alt, width, height, fill, priority, loading, sizes, className, style,
+  src, alt, width, height, fill, priority, loading, decoding, sizes, className, style,
   unoptimized: _unoptimized, quality: _quality, placeholder: _placeholder,
   blurDataURL: _blurDataURL, fetchPriority, ...resto
 }: Props) {
@@ -42,16 +51,29 @@ export default function Image({
   for (const clave of ['id', 'role', 'aria-hidden', 'aria-label', 'title']) {
     if (resto[clave] !== undefined) props[clave] = resto[clave];
   }
-  return (
+  const url = encodeImagePath(src);
+  const candidatos = srcSetDe(src);
+  const respaldo = (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={url}
       alt={alt}
       className={className}
       style={relleno}
       sizes={sizes}
-      loading={loading ?? (priority ? 'eager' : undefined)}
+      loading={loading ?? (priority ? 'eager' : 'lazy')}
+      decoding={decoding ?? 'async'}
       fetchPriority={fetchPriority ?? (priority ? 'high' : undefined)}
       {...props}
     />
+  );
+
+  if (!candidatos) return respaldo;
+
+  return (
+    <picture>
+      <source type="image/webp" srcSet={candidatos} sizes={sizes} />
+      {respaldo}
+    </picture>
   );
 }

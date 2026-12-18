@@ -52,6 +52,7 @@ export default function ImagenResponsiva({
       width={!fill && width !== undefined ? width : undefined}
       height={!fill && height !== undefined ? height : undefined}
       loading={loading ?? (priority ? 'eager' : undefined)}
+      decoding="async"
       fetchPriority={fetchPriority ?? (priority ? 'high' : undefined)}
     />
   );

@@ -115,11 +115,13 @@ export default function PaginaTeclab(
                 </a>
               </div>
               <div className="teclab-hero-logo">
-                <Image src="/imagenes/teclab/logo-teclab-oficial.svg" alt="Teclab, Instituto Técnico Superior" width={147} height={51} />
+                {/* Las marcas del hero quedan eager; el resto de la página usa el
+                    lazy por defecto del shim. */}
+                <Image src="/imagenes/teclab/logo-teclab-oficial.svg" alt="Teclab, Instituto Técnico Superior" width={147} height={51} loading="eager" />
                 <svg aria-hidden="true" viewBox="0 0 20 20" className="teclab-hero-logo-mas">
                   <path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" strokeWidth="3" />
                 </svg>
-                <Image src="/imagenes/imagenes_cau/siglo21-ilumno-blanco.svg" alt="Universidad Siglo 21" width={192} height={82} />
+                <Image src="/imagenes/imagenes_cau/siglo21-ilumno-blanco.svg" alt="Universidad Siglo 21" width={192} height={82} loading="eager" />
               </div>
             </div>
 

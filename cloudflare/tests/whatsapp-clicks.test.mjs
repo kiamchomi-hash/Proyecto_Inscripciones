@@ -115,10 +115,14 @@ test('registrarClickWhatsapp rechaza un origen que no es ruta', async t => {
   assert.deepEqual(await filas(db), []);
 });
 
-test('el layout monta el componente que dispara el clic', async () => {
+test('el layout monta el script que dispara el clic', async () => {
   // En Next vivía en `app/layout.tsx`. Al portar a Astro se perdió y el sitio
   // quedó sin medir un solo clic y sin mandar el aviso de Telegram del móvil.
+  // Desde el 18/12/2026 es un módulo liviano sin React (isla global).
   const layout = readFileSync(new URL('../src/layouts/Sitio.astro', import.meta.url), 'utf8');
-  assert.match(layout, /import WhatsappReparto from '@\/components\/whatsapp-reparto'/);
-  assert.match(layout, /<WhatsappReparto client:load \/>/);
+  assert.match(layout, /import \{ iniciarWhatsappReparto \} from '@\/components\/shell\/whatsapp-reparto'/);
+  assert.match(layout, /iniciarWhatsappReparto\(\)/);
+  const shell = readFileSync(new URL('../../components/shell/whatsapp-reparto.ts', import.meta.url), 'utf8');
+  assert.match(shell, /trackWhatsapp\(/);
+  assert.match(shell, /addEventListener\('click'/);
 });

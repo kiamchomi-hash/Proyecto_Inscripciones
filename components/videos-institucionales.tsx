@@ -94,7 +94,10 @@ function Folletos({ video }: { video: VideoInstitucional }) {
           <span className="vi-folleto-ampliar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg></span>
         </span>
         <span className="vi-folleto-imagen">
-          <Image src={folleto.preview} alt={folleto.alt} width={folleto.ancho} height={folleto.alto} sizes="(max-width: 767px) 100vw, 50vw" />
+          {/* Los folletos están bajo el pliegue: el shim de `next/image` los deja
+              lazy y con `decoding="async"`; se explicita el lazy para que no se
+              bajen ~208 KiB cada uno en la carga inicial. */}
+          <Image src={folleto.preview} alt={folleto.alt} width={folleto.ancho} height={folleto.alto} sizes="(max-width: 767px) 100vw, 50vw" loading="lazy" />
         </span>
       </a>
       {carrusel && <div className="vi-carrusel-controles">
@@ -143,11 +146,14 @@ function Reproductor({ video }: { video: VideoInstitucional }) {
             onClick={() => setActivo(true)}
             aria-label={`Reproducir el video de ${video.titulo}`}
           >
+            {/* Póster externo de YouTube: queda lazy (bajo el pliegue) para no
+                pedir la miniatura hasta que la ficha se acerque al viewport. */}
             <Image
               src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
               alt=""
               fill
               sizes="(max-width: 767px) 100vw, 50vw"
+              loading="lazy"
               className="vi-poster"
             />
             <span className="vi-velo" aria-hidden="true" />

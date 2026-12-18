@@ -297,8 +297,15 @@ function fuzzyMatch(query: string, haystack: string): boolean {
 
 /* ── Accordion Item ───────────────────────────────────── */
 
-function FaqAccordionItem({ item, index, isOpen, onToggle }: {
+function FaqAccordionItem({ item, index, isOpen, onToggle, abiertaEnSsr }: {
   item: FaqItem; index: number; isOpen: boolean; onToggle: () => void;
+  /**
+   * Primer ítem abierto ya en el HTML del servidor (escritorio). Mientras sea
+   * true, las clases muestran la respuesta sin esperar a que el efecto mida el
+   * alto; en móvil un media query la vuelve a cerrar antes del primer pintado.
+   * Evita el salto de layout que antes provocaba abrir tras hidratar.
+   */
+  abiertaEnSsr?: boolean;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -374,7 +381,11 @@ function FaqAccordionItem({ item, index, isOpen, onToggle }: {
           )}
           <ChevronDownIcon className="faq-chevron w-5 h-5 md:w-6 md:h-6 flex-shrink-0" style={{ color: 'var(--color-highlight)', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
         </div>
-        <div id={panelId} ref={contentRef} className="faq-content">
+        <div
+          id={panelId}
+          ref={contentRef}
+          className={`faq-content${abiertaEnSsr ? ' max-h-none! opacity-100! max-lg:max-h-0! max-lg:opacity-0!' : ''}`}
+        >
           {item.content}
         </div>
       </div>
@@ -388,9 +399,13 @@ function FaqAccordionItem({ item, index, isOpen, onToggle }: {
         <span className="font-semibold flex-1 min-w-0 leading-snug text-sm md:text-lg" style={{ color: '#fff' }}>
           {questionLines.map((line, i) => <span key={i}>{line}{i < questionLines.length - 1 && <br />}</span>)}
         </span>
-        <ChevronDownIcon className="faq-chevron w-5 h-5 md:w-6 md:h-6 flex-shrink-0" style={{ color: 'var(--color-highlight)', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+        <ChevronDownIcon className={`faq-chevron w-5 h-5 md:w-6 md:h-6 flex-shrink-0${abiertaEnSsr ? ' max-lg:[transform:rotate(0deg)]!' : ''}`} style={{ color: 'var(--color-highlight)', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
       </button>
-      <div id={panelId} ref={contentRef} className="faq-content">
+      <div
+        id={panelId}
+        ref={contentRef}
+        className={`faq-content${abiertaEnSsr ? ' max-h-none! opacity-100! max-lg:max-h-0! max-lg:opacity-0!' : ''}`}
+      >
         {item.content}
       </div>
     </div>
@@ -856,9 +871,11 @@ interface UserQuestion {
 }
 
 export default function FaqPage({ initialQuestions = [] }: { initialQuestions?: UserQuestion[] }) {
-  const [openItems, setOpenItems] = useState<Set<number>>(new Set());
-
-  // Open first item on first visit (client-only to avoid hydration mismatch).
+  // El primer ítem se pinta abierto ya en el servidor. En escritorio (>=1024px)
+  // queda abierto desde el primer pintado y no hay salto al hidratar; en móvil
+  // el media query lo mantiene cerrado y el efecto de abajo corrige el estado
+  // sin cambiar el alto. Antes se abría en un `useEffect` tras hidratar, lo que
+  // producía una CLS de 0,2273 en /faq de escritorio (auditoría 18/12/2026).
   //
   // Sólo de 1024px para arriba, que es donde el `<aside>` se vuelve una columna
   // sticky al costado (`lg:w-80 lg:sticky`) y el listado de preguntas se ve
@@ -866,12 +883,26 @@ export default function FaqPage({ initialQuestions = [] }: { initialQuestions?: 
   // acompaña: la respuesta de la dirección lleva el mapa embebido y ocupa la
   // pantalla entera, así que en el teléfono el visitante veía una sola
   // pregunta y ninguna pista de que hubiera más. Un FAQ sirve por la lista.
+  const [openItems, setOpenItems] = useState<Set<number>>(() => new Set([0]));
+  const [primerItemAbiertoEnSsr, setPrimerItemAbiertoEnSsr] = useState(true);
+
   useEffect(() => {
-    if (!window.matchMedia('(min-width: 1024px)').matches) return;
-    if (!localStorage.getItem('faq-visited')) {
-      localStorage.setItem('faq-visited', '1');
-      setOpenItems(new Set([0]));
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      // En móvil el CSS ya lo tenía colapsado (clase max-lg): se fija el inline
+      // antes de sacar la clase para que no se pinte abierto ni un instante.
+      const contenido = document.querySelector<HTMLElement>('#faq-list .faq-content');
+      if (contenido) {
+        contenido.style.maxHeight = '0';
+        contenido.style.opacity = '0';
+      }
+      setOpenItems(prev => {
+        if (!prev.has(0)) return prev;
+        const next = new Set(prev);
+        next.delete(0);
+        return next;
+      });
     }
+    setPrimerItemAbiertoEnSsr(false);
   }, []);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -961,6 +992,7 @@ export default function FaqPage({ initialQuestions = [] }: { initialQuestions?: 
                       item={item as FaqItem}
                       index={index}
                       isOpen={openItems.has(index)}
+                      abiertaEnSsr={index === 0 && primerItemAbiertoEnSsr && openItems.has(0)}
                       onToggle={() => toggleItem(index)}
                     />
                   </div>

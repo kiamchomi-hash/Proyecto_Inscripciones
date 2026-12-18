@@ -2,6 +2,7 @@ import {
   COLUMNAS_MATERIA_CARD, COLUMNAS_MATERIA_NAV, COLUMNAS_MATERIA_FICHA,
   materiaACard, materiaANavegacion, materiaAFicha,
 } from '../../../lib/datos/materia.ts';
+import { sanitizeContent } from '../../../lib/sanitize-content.ts';
 import type { Json, Tables } from '../../../lib/tipos-datos.ts';
 
 type Materia = Tables<'materias'>;
@@ -22,9 +23,14 @@ const jsonDe = (valor: string | null): Json => valor === null ? null : JSON.pars
 export async function listarMateriasPublicas(db: D1Database) {
   const filas = await db.prepare(`SELECT ${COLUMNAS_MATERIA_CARD} FROM materias
     WHERE activa = 1 ORDER BY orden, id`).all<Fila<Card>>();
-  return filas.results.map(f => materiaACard({
-    ...f, en_construccion: f.en_construccion === 1, descripcion: jsonDe(f.descripcion),
-  }));
+  return filas.results.map(f => {
+    const card = materiaACard({
+      ...f, en_construccion: f.en_construccion === 1, descripcion: jsonDe(f.descripcion),
+    });
+    // El HTML de la base se sanea acá, en servidor: las islas cliente reciben
+    // contenido ya seguro y así `sanitize-html` no entra al bundle del navegador.
+    return { ...card, descripcion: card.descripcion?.map(sanitizeContent) ?? null };
+  });
 }
 
 export async function listarNavegacionMaterias(db: D1Database) {
@@ -39,10 +45,16 @@ export async function leerMateriaPublica(db: D1Database, slug: string) {
   const fila = await db.prepare(`SELECT ${COLUMNAS_MATERIA_FICHA} FROM materias
     WHERE activa = 1 AND slug = ?1`).bind(slug).first<Fila<Ficha>>();
   if (!fila) return null;
-  return materiaAFicha({
+  const ficha = materiaAFicha({
     ...fila, en_construccion: fila.en_construccion === 1, modo_manana: fila.modo_manana === 1,
     descripcion: jsonDe(fila.descripcion), imagenes: jsonDe(fila.imagenes),
     dias_bloqueados: jsonDe(fila.dias_bloqueados), horarios_bloqueados: jsonDe(fila.horarios_bloqueados),
     texto_seo: jsonDe(fila.texto_seo),
   });
+  // Saneamiento en servidor, antes de pasar la ficha a la isla cliente.
+  return {
+    ...ficha,
+    descripcion: ficha.descripcion.map(sanitizeContent),
+    texto_seo: ficha.texto_seo?.map(sanitizeContent) ?? null,
+  };
 }

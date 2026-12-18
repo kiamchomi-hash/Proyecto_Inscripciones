@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ImagenResponsiva from '@/components/imagenes/imagen-responsiva';
 import Link from 'next/link';
 import { MAPS_URL, MAPS_EMBED_SRC, MAPS_TITLE } from '@/lib/sede';
 import SiteFooter from '@/components/footer';
@@ -88,8 +88,8 @@ export default function SobreNosotrosPage() {
             style={{ border: '1px solid rgba(0,199,177,0.12)' }}
           >
             <div className="absolute inset-0 z-[1] pointer-events-none rounded-2xl" style={{ background: 'linear-gradient(to top, rgba(6,23,22,0.4) 0%, transparent 30%)' }} />
-            <Image
-              src="/imagenes/imagenes_cau/Foto-entrada.webp"
+            <ImagenResponsiva
+              ruta="/imagenes/imagenes_cau/Foto-entrada.webp"
               alt="Entrada del Centro de Capacitación Villa Lugano"
               width={358}
               height={483}
@@ -115,8 +115,8 @@ export default function SobreNosotrosPage() {
                   <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#00c7b1' }}>Nuestra sede</p>
                   <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Villa Lugano, CABA</h2>
                 </div>
-                <Image
-                  src="/imagenes/imagenes_cau/logo_cau-160.webp"
+                <ImagenResponsiva
+                  ruta="/imagenes/imagenes_cau/logo_cau-160.webp"
                   alt="Logo CAU"
                   width={64}
                   height={64}
@@ -127,8 +127,8 @@ export default function SobreNosotrosPage() {
               <div className="flex gap-3 items-stretch">
                 <div className="md:hidden flex-shrink-0 rounded-xl overflow-hidden relative" style={{ width: '130px', border: '1px solid rgba(0,199,177,0.12)' }}>
                   <div className="absolute inset-0 z-[1] pointer-events-none rounded-xl" style={{ background: 'linear-gradient(to top, rgba(6,23,22,0.4) 0%, transparent 30%)' }} />
-                  <Image
-                    src="/imagenes/imagenes_cau/Foto-entrada.webp"
+                  <ImagenResponsiva
+                    ruta="/imagenes/imagenes_cau/Foto-entrada.webp"
                     alt="Entrada del Centro de Capacitación Villa Lugano"
                     width={130}
                     height={200}
@@ -223,11 +223,13 @@ export default function SobreNosotrosPage() {
           ].map((img) => (
             <div key={img.src} className="sn-img-container rounded-xl" style={{ border: '1px solid rgba(0,199,177,0.08)', height: '200px' }}>
               <div className="absolute inset-0 z-[1] pointer-events-none rounded-xl" style={{ background: 'linear-gradient(to top, rgba(6,23,22,0.5) 0%, transparent 40%)' }} />
-              <Image
-                src={img.src}
+              <ImagenResponsiva
+                ruta={img.src}
                 alt={img.alt}
                 width={500}
                 height={300}
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 33vw, 360px"
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
               <p className="absolute bottom-3 left-3 z-10 text-xs font-semibold text-white/80">{img.label}</p>
@@ -298,11 +300,12 @@ export default function SobreNosotrosPage() {
             {/* Left: logo + checklist */}
             <div className="flex-1">
               <div className="flex items-center gap-4 mb-6">
-                <Image
-                  src="/imagenes/imagenes_cau/logo_cau-160.webp"
+                <ImagenResponsiva
+                  ruta="/imagenes/imagenes_cau/logo_cau-160.webp"
                   alt="Logo Centro Educativo Villa Lugano"
                   width={64}
                   height={64}
+                  loading="lazy"
                   className="rounded-xl brightness-0 invert"
                 />
                 <div>
@@ -342,11 +345,12 @@ export default function SobreNosotrosPage() {
               className="flex flex-col items-center text-center p-8 rounded-2xl w-full md:w-[320px] flex-shrink-0"
               style={{ background: 'rgba(0,199,177,0.08)', border: '1px solid rgba(0,199,177,0.2)', backdropFilter: 'blur(8px)' }}
             >
-              <Image
-                src="/imagenes/imagenes_cau/logo_cau-160.webp"
+              <ImagenResponsiva
+                ruta="/imagenes/imagenes_cau/logo_cau-160.webp"
                 alt="Logo Centro Educativo Villa Lugano"
                 width={72}
                 height={72}
+                loading="lazy"
                 className="rounded-xl mb-4 brightness-0 invert"
               />
               <p className="text-lg font-bold text-white mb-2">¿Tenés dudas?</p>

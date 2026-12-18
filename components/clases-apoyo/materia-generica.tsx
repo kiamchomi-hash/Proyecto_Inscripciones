@@ -1,4 +1,3 @@
-import { sanitizeContent } from '@/lib/sanitize-content';
 import Carousel from '@/components/clases-apoyo/carrusel-materia';
 import WhatsappClase from '@/components/clases-apoyo/whatsapp-clase';
 import type { MateriaDB } from '@/components/clases-apoyo/tipos';
@@ -28,8 +27,11 @@ function DescriptionPanel({ desc }: { desc: string[] }) {
     <div className="flex flex-col h-full overflow-hidden" style={{ background: 'var(--ca-bg-temas)' }}>
       <div className="flex-1 flex flex-col justify-center rounded-xl m-[1.5vh_20px] p-[1vh_25px]" style={{ background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(0,199,177,0.1)' }}>
         <ul className="list-none flex flex-col h-full justify-evenly">
+          {/* `desc` ya viene saneada por el loader del servidor
+              (`cloudflare/src/datos/materias.ts`); no se importa
+              `sanitize-html` en el cliente. */}
           {desc.map((item, i) => (
-            <li key={i} className="ca-desc-item" dangerouslySetInnerHTML={{ __html: sanitizeContent(item) }} />
+            <li key={i} className="ca-desc-item" dangerouslySetInnerHTML={{ __html: item }} />
           ))}
         </ul>
       </div>
