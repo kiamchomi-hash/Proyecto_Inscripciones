@@ -31,6 +31,7 @@ import { consultar } from './d1-consulta.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { acceso as accesoGsc, consultar as consultarGsc } from './gsc.mjs';
+import { clasificarCanal, ETIQUETAS_CANAL, GRUPO_CANAL } from '../lib/canal-referente.ts';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
 
@@ -85,7 +86,7 @@ const avisos = [];
 // ── D1: los clics a WhatsApp ────────────────────────────────────────────────
 
 async function leerClicksWhatsapp() {
-  return consultar(`SELECT fecha, origen, movil, clicks
+  return consultar(`SELECT fecha, origen, movil, canal, clicks
     FROM whatsapp_clicks
     WHERE fecha BETWEEN '${DESDE}' AND '${HASTA}'
     ORDER BY fecha, clicks DESC`);
@@ -186,11 +187,16 @@ function tokenAnalytics() {
 
 const CONSULTA_VISITAS = `query Visitas($cuenta: String!, $sitio: String!, $desde: Date!, $hasta: Date!) {
   viewer { accounts(filter: { accountTag: $cuenta }) {
-    rumPageloadEventsAdaptiveGroups(limit: 200, filter: { siteTag: $sitio, date_geq: $desde, date_leq: $hasta },
+    porDia: rumPageloadEventsAdaptiveGroups(limit: 200, filter: { siteTag: $sitio, date_geq: $desde, date_leq: $hasta },
       orderBy: [date_ASC]) {
       count
       sum { visits }
       dimensions { date }
+    }
+    porOrigen: rumPageloadEventsAdaptiveGroups(limit: 100, filter: { siteTag: $sitio, date_geq: $desde, date_leq: $hasta },
+      orderBy: [sum_visits_DESC]) {
+      sum { visits }
+      dimensions { refererHost }
     }
   } }
 }`;
@@ -220,13 +226,17 @@ async function leerVisitas() {
   if (!respuesta.ok) throw new Error(`graphql ${respuesta.status}`);
 
   const cuerpo = await respuesta.json();
-  const grupos = cuerpo?.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups;
+  const cuenta = cuerpo?.data?.viewer?.accounts?.[0];
+  const grupos = cuenta?.porDia;
   if (!Array.isArray(grupos)) {
     const detalle = cuerpo?.errors?.[0]?.message ?? 'respuesta sin datos';
     throw new Error(detalle.slice(0, 120));
   }
   const porDia = grupos.map(g => ({ dia: g.dimensions.date, visitas: g.sum?.visits ?? 0 }));
-  return { porDia, total: porDia.reduce((a, d) => a + d.visitas, 0) };
+  const origenes = Array.isArray(cuenta?.porOrigen)
+    ? cuenta.porOrigen.map(g => ({ host: g.dimensions?.refererHost ?? '', visitas: g.sum?.visits ?? 0 }))
+    : [];
+  return { porDia, total: porDia.reduce((a, d) => a + d.visitas, 0), origenes };
 }
 
 // ── Search Console ──────────────────────────────────────────────────────────
@@ -316,6 +326,21 @@ if (clicks instanceof Error) {
   console.log('\n  Desde que paginas');
   for (const [origen, n] of [...porOrigen].sort((a, b) => b[1] - a[1]).slice(0, 8)) {
     console.log(`    ${String(n).padStart(3)}  ${limpio(origen)}`);
+  }
+
+  const porCanal = new Map();
+  for (const fila of clicks) {
+    const canal = fila.canal ?? 'desconocido';
+    const cuenta = porCanal.get(canal) ?? { clicks: 0, movil: 0 };
+    cuenta.clicks += fila.clicks;
+    if (fila.movil === 1) cuenta.movil += fila.clicks;
+    porCanal.set(canal, cuenta);
+  }
+  console.log('\n  Desde que canal');
+  console.log('   canal           clics   movil');
+  for (const [canal, c] of [...porCanal].sort((a, b) => b[1].clicks - a[1].clicks)) {
+    const etiqueta = ETIQUETAS_CANAL[canal] ?? limpio(canal);
+    console.log(`  ${etiqueta.padEnd(16)}${String(c.clicks).padStart(6)}${String(c.movil).padStart(8)}`);
   }
   console.log('  El escritorio abre WhatsApp Web y el que no tiene la sesion iniciada se');
   console.log('  queda ahi: el numero que predice mensajes recibidos es el del movil.');
@@ -519,6 +544,33 @@ if (google instanceof Error) {
       console.log(`    ${String(fila.clicks).padStart(3)}  ${new URL(fila.keys[0]).pathname}`);
     }
   }
+}
+
+// ── 5 bis. De donde llegan las visitas ──────────────────────────────────────
+
+titulo('De donde llegan las visitas', `Cloudflare, ${dm(DESDE)} al ${dm(HASTA)}`);
+
+if (visitas instanceof Error) {
+  noDisponible(visitas);
+} else {
+  const porGrupo = new Map();
+  for (const o of visitas.origenes ?? []) {
+    const host = String(o.host ?? '').toLowerCase().replace(/^www\./, '');
+    // Los enlaces internos no son un origen externo.
+    const canal = !host || host === 'siglo21sur.com' ? 'directo' : clasificarCanal(host);
+    const grupo = GRUPO_CANAL[canal] ?? 'otros';
+    porGrupo.set(grupo, (porGrupo.get(grupo) ?? 0) + Number(o.visitas));
+  }
+  const totalOrigenes = [...porGrupo.values()].reduce((a, b) => a + b, 0);
+  if (totalOrigenes === 0) {
+    console.log('  Sin visitas por origen en la ventana.');
+  } else {
+    for (const [grupo, n] of [...porGrupo].sort((a, b) => b[1] - a[1])) {
+      console.log(`  ${String(num(n)).padStart(5)}  ${grupo}  (${pct(n, totalOrigenes)})`);
+    }
+  }
+  console.log('  «IA» suma chatgpt, gemini, perplexity, copilot y claude. Cloudflare');
+  console.log('  redondea los origenes con pocas visitas: una visita suelta puede no figurar.');
 }
 
 // ── 6. El embudo ────────────────────────────────────────────────────────────

@@ -177,11 +177,15 @@ Contesta una sola pregunta, la que aparece cuando el teléfono está callado: **
 está entrando nadie, o está entrando y se pierde en el camino?** Junta en una
 pantalla las tres cosas que hoy viven en tres paneles distintos:
 
-- **clics a WhatsApp** día por día, con el desglose por dispositivo y desde qué
-  páginas se toca (D1, tabla `whatsapp_clicks`);
+- **clics a WhatsApp** día por día, con el desglose por dispositivo, desde qué
+  páginas se toca y **desde qué canal** —Google, Bing, ChatGPT, Gemini, otras
+  IA, redes, directo o sin dato— (D1, tabla `whatsapp_clicks`);
 - **las consultas que entraron de verdad** al formulario (D1, tabla `consultas`);
 - **el tráfico que llega desde Google**, contra el período anterior (Search
-  Console).
+  Console);
+- **de dónde llegan las visitas** según Cloudflare Web Analytics: Google, Bing,
+  IA, otros buscadores, redes y directo. Cloudflare redondea los orígenes con
+  pocas visitas.
 
 Y abajo el embudo: cuántas personas entraron, cuántas tocaron WhatsApp, cuántas
 de ésas desde el móvil y cuántas dejaron el formulario.

@@ -11,7 +11,7 @@
 //   otro (basta descomentar una línea en lib/whatsapp.ts).
 // * El sorteo se guarda una vez por visitante en `localStorage` (`cau-asesor`).
 
-import { esDispositivoMovil, trackWhatsapp } from '@/lib/analytics';
+import { esDispositivoMovil, referenteDeEntrada, trackWhatsapp } from '@/lib/analytics';
 import { ASESORES, NUMERO_CAU } from '@/lib/whatsapp';
 import { matrizQr, numeroLegible, trazoQr } from '@/lib/whatsapp-qr';
 
@@ -135,6 +135,9 @@ function mostrarQr(enlace: string, teclab: boolean): void {
 export function iniciarWhatsappReparto(): void {
   const asesor = ASESORES[asesorDelVisitante()];
   const reparte = asesor.numero !== NUMERO_CAU;
+  // Se captura al cargar la página, no al hacer clic: si la persona llegó a la
+  // home y después abrió una ficha, el referrer de la ficha ya es el sitio.
+  const referente = referenteDeEntrada();
 
   const alHacerClic = (evento: MouseEvent) => {
     // Algo más arriba ya canceló el clic: WhatsApp no se va a abrir.
@@ -150,7 +153,7 @@ export function iniciarWhatsappReparto(): void {
     const href = enlace.getAttribute('href') ?? '';
     if (!href.includes(`wa.me/${NUMERO_CAU}`)) return;
 
-    trackWhatsapp(window.location.pathname);
+    trackWhatsapp(window.location.pathname, referente);
 
     // Ctrl/Cmd/rueda abren en otra pestaña por su cuenta: medirlos sí, interceptarlos no.
     if (evento.button !== 0 || evento.metaKey || evento.ctrlKey

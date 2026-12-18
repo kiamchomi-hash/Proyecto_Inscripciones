@@ -1088,6 +1088,17 @@ salió un solo aviso de Telegram del móvil.
   Cloudflare Web Analytics con `CF_ANALYTICS_TOKEN` o con el archivo privado
   `cloudflare/.local/produccion/cf-analytics.key`. La conciliación de envíos
   ahora compara las consultas con los avisos del outbox.
+- **Canal del clic (18/12/2026):** `migrations/0025_whatsapp_clicks_canal.sql`
+  suma `canal` a la clave de `whatsapp_clicks` (día, página, móvil, canal). La
+  lista cerrada y la clasificación viven en `lib/canal-referente.ts`: Google,
+  Bing, ChatGPT, Gemini, Perplexity, Copilot, Claude, Yahoo, DuckDuckGo,
+  Ecosia, Instagram, Facebook, `directo`, `otro` y `desconocido` (los clics
+  anteriores a la migración). El navegador guarda en `sessionStorage`
+  (`cau-referente`) el host del referrer o el `utm_source` de la primera página
+  de la sesión y lo manda como `referente` en el evento `whatsapp`; el servidor
+  lo clasifica y el aviso de Telegram suma la línea `Canal: ...`. Si el Worker
+  nuevo sale antes que la migración, `registrarClickWhatsapp` usa la sentencia
+  anterior para no perder el clic.
 
 **La base de producción no tiene historial de migraciones.** Se cargó con un
 import y `d1_migrations` quedó con cero filas, así que `wrangler d1 migrations

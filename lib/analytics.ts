@@ -207,13 +207,66 @@ export function tipoFalloTecnicoFormulario(estadoRespuesta: number | null): 'red
  * El evento viaja al servidor en los dos dispositivos: ahi se cuenta en
  * `whatsapp_clicks` y cada clic avisa por Telegram, sea del dispositivo que sea.
  */
-export function trackWhatsapp(origen: string) {
+export function trackWhatsapp(origen: string, referente = '') {
   track('whatsapp', { origen });
   // Se manda siempre y el servidor decide: suma el clic al agregado de D1 en
   // cualquier dispositivo y avisa por Telegram cada vez que entra al contador.
   // El dispositivo se envía sólo para el informe de leads, no para filtrar el
-  // aviso.
-  enviarEventoServidor('whatsapp', { origen, movil: esDispositivoMovil() ? 1 : 0 });
+  // aviso. `referente` es el dominio de la primera página de la sesión o el
+  // `utm_source` de entrada; el servidor lo clasifica en un canal cerrado.
+  enviarEventoServidor('whatsapp', {
+    origen,
+    movil: esDispositivoMovil() ? 1 : 0,
+    referente,
+  });
+}
+
+const CLAVE_REFERENTE = 'cau-referente';
+
+function hostDeUrl(valor: string): string {
+  try {
+    const url = new URL(valor);
+    return /^https?:$/.test(url.protocol) ? url.hostname.toLowerCase().replace(/^www\./, '') : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Dominio desde el que llegó la visita, guardado en la sesión para que el clic
+ * a WhatsApp de una página interna conserve el origen de la primera página.
+ * Devuelve '' para una visita directa. Sólo es un nombre de dominio (o un
+ * `utm_source` acotado), nunca la URL completa ni la búsqueda.
+ */
+export function referenteDeEntrada(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const guardado = window.sessionStorage?.getItem?.(CLAVE_REFERENTE);
+    if (typeof guardado === 'string') return guardado;
+  } catch {
+    // Navegación privada o almacenamiento bloqueado: se calcula sin guardar.
+  }
+  let referente = '';
+  try {
+    const doc = (window as Window & { document?: Document }).document;
+    const actual = (doc?.location?.hostname ?? window.location?.hostname ?? '')
+      .toLowerCase().replace(/^www\./, '');
+    const externo = doc?.referrer ? hostDeUrl(doc.referrer) : '';
+    if (externo && externo !== actual) referente = externo;
+    if (!referente) {
+      const params = new URLSearchParams(doc?.location?.search ?? window.location?.search ?? '');
+      const utm = (params.get('utm_source') ?? '').trim().toLowerCase();
+      if (utm && utm.length <= 120) referente = utm;
+    }
+  } catch {
+    // Sin documento (pruebas o entorno recortado): queda como directo.
+  }
+  try {
+    window.sessionStorage?.setItem?.(CLAVE_REFERENTE, referente);
+  } catch {
+    // Sin almacenamiento: la próxima página se comporta como directa.
+  }
+  return referente;
 }
 
 /**

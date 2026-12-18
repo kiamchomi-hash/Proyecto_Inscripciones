@@ -1,7 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
-import { esDispositivoMovil, trackWhatsapp } from '@/lib/analytics';
+import { esDispositivoMovil, referenteDeEntrada, trackWhatsapp } from '@/lib/analytics';
 import { ASESORES, NUMERO_CAU } from '@/lib/whatsapp';
 
 /**
@@ -71,6 +71,7 @@ export default function WhatsappReparto() {
   useEffect(() => {
     const asesor = ASESORES[asesorDelVisitante()];
     const reparte = asesor.numero !== NUMERO_CAU;
+    const referente = referenteDeEntrada();
 
     const alHacerClic = (evento: MouseEvent) => {
       // Algo más arriba ya canceló el clic: WhatsApp no se va a abrir, así que
@@ -85,7 +86,7 @@ export default function WhatsappReparto() {
       const href = enlace.getAttribute('href') ?? '';
       if (!href.includes(`wa.me/${NUMERO_CAU}`)) return;
 
-      trackWhatsapp(window.location.pathname);
+      trackWhatsapp(window.location.pathname, referente);
 
       // Ctrl/Cmd/rueda abren en otra pestaña por su cuenta: interceptarlos
       // rompería lo que el visitante pidió. Medirlos sí, que arriba ya pasó:

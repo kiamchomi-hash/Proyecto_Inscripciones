@@ -49,7 +49,7 @@ test('los eventos de conversión conservan origen y los avisos no llevan datos p
   ]);
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(avisos.filter(aviso => ['whatsapp', 'clase-whatsapp', 'formulario-fallo'].includes(aviso.cuerpo.evento)), [
-    { url: '/api/alertas-analytics', cuerpo: { evento: 'whatsapp', datos: { origen: '/teclab', movil: 1 } } },
+    { url: '/api/alertas-analytics', cuerpo: { evento: 'whatsapp', datos: { origen: '/teclab', movil: 1, referente: '' } } },
     { url: '/api/alertas-analytics', cuerpo: { evento: 'clase-whatsapp', datos: { materia: 'matematica' } } },
     { url: '/api/alertas-analytics', cuerpo: { evento: 'formulario-fallo', datos: { origen: 'contacto', motivo: 'servidor' } } },
   ]);
@@ -82,9 +82,56 @@ test('el aviso de WhatsApp viaja en los dos dispositivos y sólo marca si es mó
 
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(avisos, [
-    { evento: 'whatsapp', datos: { origen: '/escritorio', movil: 0 } },
-    { evento: 'whatsapp', datos: { origen: '/movil-sin-client-hints', movil: 1 } },
+    { evento: 'whatsapp', datos: { origen: '/escritorio', movil: 0, referente: '' } },
+    { evento: 'whatsapp', datos: { origen: '/movil-sin-client-hints', movil: 1, referente: '' } },
   ]);
+});
+
+test('el referente de entrada se guarda una vez por sesión: host del referrer o utm_source', t => {
+  const ventanaAnterior = globalThis.window;
+  t.after(() => { globalThis.window = ventanaAnterior; });
+  const guardado = new Map();
+  const sessionStorage = {
+    getItem: clave => (guardado.has(clave) ? guardado.get(clave) : null),
+    setItem: (clave, valor) => { guardado.set(clave, valor); },
+  };
+  const analytics = cargarTypescript('lib/analytics.ts', { '@/lib/analytics-destino': { track: () => {} } });
+
+  globalThis.window = {
+    sessionStorage,
+    location: { hostname: 'www.siglo21sur.com', search: '' },
+    document: {
+      referrer: 'https://www.bing.com/search?q=martillero',
+      location: { hostname: 'www.siglo21sur.com', search: '' },
+    },
+  };
+  assert.equal(analytics.referenteDeEntrada(), 'bing.com');
+  assert.equal(guardado.get('cau-referente'), 'bing.com');
+  // En la página siguiente el referrer ya es interno: se conserva el primero.
+  globalThis.window.document = {
+    referrer: 'https://www.siglo21sur.com/carreras/x',
+    location: { hostname: 'www.siglo21sur.com', search: '' },
+  };
+  assert.equal(analytics.referenteDeEntrada(), 'bing.com');
+
+  guardado.clear();
+  globalThis.window.document = {
+    referrer: '',
+    location: { hostname: 'www.siglo21sur.com', search: '?utm_source=chatgpt.com&utm_medium=referral' },
+  };
+  assert.equal(analytics.referenteDeEntrada(), 'chatgpt.com');
+
+  guardado.clear();
+  globalThis.window.document = {
+    referrer: 'https://www.siglo21sur.com/',
+    location: { hostname: 'www.siglo21sur.com', search: '' },
+  };
+  assert.equal(analytics.referenteDeEntrada(), '');
+  // Almacenamiento bloqueado: no rompe ni inventa un origen.
+  globalThis.window.sessionStorage = { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } };
+  guardado.clear();
+  globalThis.window.document = { referrer: 'https://www.google.com/', location: { hostname: 'www.siglo21sur.com', search: '' } };
+  assert.equal(analytics.referenteDeEntrada(), 'google.com');
 });
 
 test('sólo una falla de red o del servidor cuenta como fallo técnico del formulario', () => {

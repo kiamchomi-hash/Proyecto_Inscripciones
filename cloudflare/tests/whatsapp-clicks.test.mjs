@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { crearD1 } from './helpers/d1.mjs';
 import { manejarAlertaAnalytics } from '../src/api/alertas-analytics.ts';
 import { normalizarOrigen, registrarClickWhatsapp } from '../src/datos/whatsapp.ts';
+import { CANALES, clasificarCanal, ETIQUETAS_CANAL } from '../../lib/canal-referente.ts';
 
 // El clic a WhatsApp es la conversión más transitada del sitio y desde el corte
 // a Cloudflare no la medía nadie. Estos tests fijan las tres reglas que la
@@ -20,7 +21,7 @@ const pedirAlerta = (cuerpo, headers = {}) => new Request('https://local.test/ap
   body: JSON.stringify(cuerpo),
 });
 
-const filas = db => db.prepare('SELECT fecha, origen, movil, clicks FROM whatsapp_clicks ORDER BY origen, movil')
+const filas = db => db.prepare('SELECT fecha, origen, movil, canal, clicks FROM whatsapp_clicks ORDER BY origen, movil, canal')
   .all().then(r => r.results);
 
 const telegram = () => {
@@ -43,8 +44,8 @@ test('el clic se cuenta desde móvil y desde escritorio, con el día de Argentin
 
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
   assert.deepEqual(await filas(db), [
-    { fecha: hoy, origen: '/carreras/x', movil: 0, clicks: 1 },
-    { fecha: hoy, origen: '/carreras/x', movil: 1, clicks: 2 },
+    { fecha: hoy, origen: '/carreras/x', movil: 0, canal: 'desconocido', clicks: 1 },
+    { fecha: hoy, origen: '/carreras/x', movil: 1, canal: 'desconocido', clicks: 2 },
   ]);
 
   // Tres clics, tres avisos: el de escritorio también avisa.
@@ -77,6 +78,69 @@ test('el origen se normaliza: sin query ni hash, y sólo rutas del sitio', async
   );
   assert.equal(r.status, 400);
   assert.equal((await filas(db)).length, 1);
+});
+
+test('el canal se clasifica, entra en la clave y viaja al aviso de Telegram', async t => {
+  const { db } = await crearD1(t);
+  const { enviados, fn } = telegram();
+  const ip = n => ({ 'cf-connecting-ip': `203.0.113.${n}` });
+  const casos = [
+    ['www.google.com', 'google', 'Google'],
+    ['www.google.com.ar', 'google', 'Google'],
+    ['com.google.android.googlequicksearchbox', 'google', 'Google'],
+    ['www.bing.com', 'bing', 'Bing'],
+    ['chatgpt.com', 'chatgpt', 'ChatGPT'],
+    ['gemini.google.com', 'gemini', 'Gemini'],
+    ['www.perplexity.ai', 'perplexity', 'Perplexity'],
+    ['copilot.microsoft.com', 'copilot', 'Copilot'],
+    ['claude.ai', 'claude', 'Claude'],
+    ['ar.search.yahoo.com', 'yahoo', 'Yahoo'],
+    ['duckduckgo.com', 'duckduckgo', 'DuckDuckGo'],
+    ['www.ecosia.org', 'ecosia', 'Ecosia'],
+    ['l.instagram.com', 'instagram', 'Instagram'],
+    ['www.facebook.com', 'facebook', 'Facebook'],
+    ['', 'directo', 'directo'],
+    ['sitio-desconocido.example', 'otro', 'otro'],
+    [null, 'desconocido', 'sin dato'],
+  ];
+
+  let n = 1;
+  for (const [referente, canal, etiqueta] of casos) {
+    assert.equal(clasificarCanal(referente), canal, String(referente));
+    const datos = { origen: '/carreras/x', movil: 1 };
+    if (referente !== null) datos.referente = referente;
+    const r = await manejarAlertaAnalytics(
+      pedirAlerta({ evento: 'whatsapp', datos }, ip(n++)), db, { telegram: fn },
+    );
+    assert.equal(r.status, 200);
+    assert.match(enviados.at(-1), new RegExp(`Canal: ${etiqueta}$`), String(referente));
+  }
+
+  // Misma página, mismo día y mismo dispositivo: cada canal es una fila propia.
+  const rows = await db.prepare('SELECT canal, clicks FROM whatsapp_clicks ORDER BY canal').all().then(r => r.results);
+  const esperados = new Map();
+  for (const [, canal] of casos) esperados.set(canal, (esperados.get(canal) ?? 0) + 1);
+  assert.deepEqual(Object.fromEntries(rows.map(r => [r.canal, r.clicks])), Object.fromEntries(esperados));
+});
+
+test('el canal desconocido y el directo no se mezclan; la clasificación es cerrada', async t => {
+  const { db } = await crearD1(t);
+  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
+  await manejarAlertaAnalytics(
+    pedirAlerta({ evento: 'whatsapp', datos: { origen: '/x', movil: 1 } }, { 'cf-connecting-ip': '203.0.113.70' }),
+    db, { telegram: async () => true },
+  );
+  await manejarAlertaAnalytics(
+    pedirAlerta({ evento: 'whatsapp', datos: { origen: '/x', movil: 1, referente: '' } }, { 'cf-connecting-ip': '203.0.113.71' }),
+    db, { telegram: async () => true },
+  );
+  assert.deepEqual(await filas(db), [
+    { fecha: hoy, origen: '/x', movil: 1, canal: 'desconocido', clicks: 1 },
+    { fecha: hoy, origen: '/x', movil: 1, canal: 'directo', clicks: 1 },
+  ]);
+  // El CHECK de la migración y la lista del código no pueden separarse.
+  const migracion = readFileSync(new URL('../migrations/0025_whatsapp_clicks_canal.sql', import.meta.url), 'utf8');
+  for (const canal of CANALES) assert.match(migracion, new RegExp(`'${canal}'`), canal);
 });
 
 test('el cupo por IP corta el lazo sin devolver error al navegador', async t => {

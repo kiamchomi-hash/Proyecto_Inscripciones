@@ -1,3 +1,4 @@
+import { clasificarCanal, type Canal } from '../../../lib/canal-referente.ts';
 import { comprobarCupo, fechaClicksDesdeUTC } from './control.ts';
 import { leerRelojBase } from './reloj.ts';
 
@@ -7,7 +8,7 @@ import { leerRelojBase } from './reloj.ts';
  * Es el mismo patrón que `registrarApertura` de `control.ts`: primero el cupo
  * por IP (que además garantiza que la IP nunca se guarde en claro) y después el
  * UPSERT que suma un clic al agregado del día. La tabla no tiene filas por
- * visita: sólo (día, página, móvil).
+ * visita: sólo (día, página, móvil, canal).
  *
  * El cupo es más alto que el de las alertas de Telegram a propósito: acá se
  * cuenta todo clic, también los de escritorio, y una persona puede tocar el
@@ -19,6 +20,11 @@ const MAXIMO_POR_IP = 60;
 const VENTANA_SEGUNDOS = 600;
 
 export const SQL_CLICK_WHATSAPP = `
+  INSERT INTO whatsapp_clicks(fecha, origen, movil, canal, clicks) VALUES (?1, ?2, ?3, ?4, 1)
+  ON CONFLICT (fecha, origen, movil, canal) DO UPDATE SET clicks = whatsapp_clicks.clicks + 1`;
+
+/** UPSERT anterior a la migración 0025: sólo mientras el deploy y la migración se cruzan. */
+const SQL_CLICK_WHATSAPP_SIN_CANAL = `
   INSERT INTO whatsapp_clicks(fecha, origen, movil, clicks) VALUES (?1, ?2, ?3, 1)
   ON CONFLICT (fecha, origen, movil) DO UPDATE SET clicks = whatsapp_clicks.clicks + 1`;
 
@@ -51,13 +57,20 @@ async function claveIp(ip: string): Promise<string> {
  * porque la telemetría no puede romper la navegación.
  */
 export async function registrarClickWhatsapp(
-  db: D1Database, origen: unknown, movil: boolean, ip: string,
+  db: D1Database, origen: unknown, movil: boolean, ip: string, referente?: unknown,
 ): Promise<boolean> {
   const ruta = normalizarOrigen(origen);
   if (!ruta) return false;
   if (!await comprobarCupo(db, await claveIp(ip), MAXIMO_POR_IP, VENTANA_SEGUNDOS)) return false;
   const dia = fechaClicksDesdeUTC(await leerRelojBase(db));
-  await db.prepare(SQL_CLICK_WHATSAPP).bind(dia, ruta, movil ? 1 : 0).run();
+  const canal = clasificarCanal(referente);
+  try {
+    await db.prepare(SQL_CLICK_WHATSAPP).bind(dia, ruta, movil ? 1 : 0, canal).run();
+  } catch {
+    // Si el Worker nuevo llega antes que la migración 0025, la tabla todavía no
+    // tiene `canal`: el clic se cuenta igual con la sentencia anterior.
+    await db.prepare(SQL_CLICK_WHATSAPP_SIN_CANAL).bind(dia, ruta, movil ? 1 : 0).run();
+  }
   return true;
 }
 
@@ -65,14 +78,15 @@ export interface ClicksWhatsapp {
   fecha: string;
   origen: string;
   movil: number;
+  canal: Canal;
   clicks: number;
 }
 
-/** Lectura para el informe de leads: una fila por (día, página, dispositivo). */
+/** Lectura para el informe de leads: una fila por (día, página, dispositivo, canal). */
 export async function leerClicksWhatsapp(db: D1Database, desde: string, hasta: string): Promise<ClicksWhatsapp[]> {
   const fechaValida = (valor: string) => /^\d{4}-\d{2}-\d{2}$/.test(valor)
     && Number.isFinite(Date.parse(`${valor}T00:00:00Z`));
   if (!fechaValida(desde) || !fechaValida(hasta)) throw new TypeError('Fecha inválida.');
-  return (await db.prepare(`SELECT fecha, origen, movil, clicks FROM whatsapp_clicks
-    WHERE fecha BETWEEN ?1 AND ?2 ORDER BY fecha, clicks DESC, origen, movil`).bind(desde, hasta).all<ClicksWhatsapp>()).results;
+  return (await db.prepare(`SELECT fecha, origen, movil, canal, clicks FROM whatsapp_clicks
+    WHERE fecha BETWEEN ?1 AND ?2 ORDER BY fecha, clicks DESC, origen, movil, canal`).bind(desde, hasta).all<ClicksWhatsapp>()).results;
 }

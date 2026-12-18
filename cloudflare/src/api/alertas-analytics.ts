@@ -3,6 +3,7 @@ import { registrarSalidaCalendario } from '../datos/calendario.ts';
 import { registrarEventoVocacional } from '../datos/vocacional-embudo.ts';
 import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
+import { clasificarCanal, ETIQUETAS_CANAL } from '../../../lib/canal-referente.ts';
 import { catalogoLiviano, carreraPorSlug } from '../datos/carreras.ts';
 import { esCursoTeclab, esTeclab } from '../../../components/index/teclab.ts';
 import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
@@ -76,7 +77,11 @@ export function prepararAlerta(evento: string, datos: Record<string, unknown>): 
 
   if (evento === 'whatsapp') {
     if (!origen.startsWith('/')) return null;
-    return { texto: ['Clic a WhatsApp', `Página: ${origen}`].join('\n'), maximo: 5, tema: 'clics' };
+    const canal = clasificarCanal(datos.referente);
+    return {
+      texto: ['Clic a WhatsApp', `Página: ${origen}`, `Canal: ${ETIQUETAS_CANAL[canal]}`].join('\n'),
+      maximo: 5, tema: 'clics',
+    };
   }
   if (evento === 'clase-whatsapp') {
     const materia = textoSeguro(datos.materia);
@@ -192,7 +197,7 @@ export async function manejarAlertaAnalytics(
     // antes de mirar el cupo de los avisos: si el aviso de Telegram se saltea
     // —porque ya se mandaron cinco en diez minutos—, el dato igual queda.
     if (evento === 'whatsapp') {
-      const contado = await registrarClickWhatsapp(db, cuerpo.datos.origen, movil, ip);
+      const contado = await registrarClickWhatsapp(db, cuerpo.datos.origen, movil, ip, cuerpo.datos.referente);
       // Todo clic que entra al contador avisa, sea del dispositivo que sea: el
       // aviso no depende de la clasificación del dispositivo. Tampoco se avisa
       // de un clic que no entró al contador (cupo agotado): alertar de algo que
