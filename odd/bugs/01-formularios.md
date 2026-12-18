@@ -4,6 +4,8 @@ Revisión de sólo lectura sobre `cloudflare/src/api/formularios.ts`, `filas.ts`
 
 ## Hallazgo 1 — media — El alta de newsletter de «Ver precio» pierde la carrera
 
+- **Arreglado (07/12/2026).** El efecto `newsletter-alta` de `registrarPrecio` y `efectoNewsletter` incluye `detalle: { carreraId }`; la suscripción conserva la carrera.
+
 - Ubicación: cloudflare/src/api/formularios.ts:~243 (efectos de `registrarPrecio`); consumidores.ts:~190 (rama `newsletter-alta`)
 - Qué está mal: en `kind: 'precio'` el efecto `newsletter-alta` se encola sin `detalle` (`{ tipo: 'newsletter-alta' }`), a diferencia de `registrarConsulta`, que sí manda `{ detalle: { carreraId } }`. El consumidor lee `detalle.carreraId` y, al faltar, guarda la suscripción como general (`carrera_id = NULL`). La carrera ya existe en el payload validado (`datos.carreraId`) y en la fila (`carrera.nombre`), así que el dato se descarta al encolar. Además, cuando el mismo pedido lleva `newsletter: true`, el efecto `mail-precio` sí suscribe con la carrera (Teclab) vía `detalle.newsletter`, con lo que la misma persona puede quedar con una fila general y otra por carrera.
 - Cómo se dispara: POST `{"kind":"precio","token":"...","payload":{"carreraId":1,"email":"a@b.co","telefono":"11 5555 5555","newsletter":true}}` sobre una carrera Teclab con precio vigente. Se crean dos suscripciones: la general (efecto `newsletter-alta`) y la de la carrera (efecto `mail-precio` con `newsletter: true`).

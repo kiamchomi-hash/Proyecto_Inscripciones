@@ -68,7 +68,7 @@ Sector revisado: `cloudflare/src/worker.ts`, `cloudflare/src/middleware.ts`, `cl
 - Qué está mal: esos endpoints exportan sólo `GET`; un `POST`/`PUT` no tiene una respuesta 405 declarada. Sólo `cloudflare/src/entrega/assets-r2.ts:150-153` lo maneja bien (405 con `Allow: GET, HEAD`). No se confirmó el comportamiento del matcher de Astro 7 para métodos no exportados sin levantar el servidor.
 - Cómo se dispara: `curl -X POST https://www.siglo21sur.com/robots.txt` (o cualquier `.md`).
 - Arreglo mínimo propuesto: exportar un `ALL` que devuelva 405 con `Allow: GET, HEAD` en esos endpoints, o verificar y documentar que Astro ya responde 405.
-- Estado: a confirmar.
+- **Arreglado (17/12/2026).** Las 17 rutas públicas GET-only (`*.md`, `robots.txt`, `sitemap.xml`, `llms.txt`, licencias) exportan `ALL` con 405 y `Allow: GET, HEAD`; prueba de integración en `tests/entrega.test.mjs` y verificado en producción con POST/PUT → 405 y GET → 200.
 
 ## Recuento por severidad
 - Crítica: 0

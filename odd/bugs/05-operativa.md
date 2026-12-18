@@ -50,7 +50,7 @@ Sólo lectura: no se ejecutó código, no se tocó la red, D1 ni producción.
 
 ## Hallazgo 6 — baja — «Usuarios activos» cruza el día argentino con las fechas UTC de Cloudflare RUM
 
-- **No aplicado.** La API de RUM sólo filtra por fecha; medir el día argentino exacto exige agrupar por hora y multiplica el costo de la consulta.
+- **Arreglado (17/12/2026).** `usuariosActivos` consulta RUM por la ventana UTC del día argentino (`03:00Z` a `03:00Z` del día siguiente) con `date_geq/date_leq` + `datetime_geq/datetime_leq`, y el rótulo usa `dd/mm/aaaa`. Prueba actualizada en `tests/produccion-operativa.test.mjs`.
 
 - Ubicación: `cloudflare/src/operativa/analytics.ts` (`variables: { … desde: fecha, hasta: fecha }`, ≈ 55-63) · `cloudflare/src/operativa/digest.ts` (`usuariosActivos(dia)` y `Usuarios activos del ${dia}`)
 - Qué está mal: el digest le pasa el día civil argentino (`fechaArgentina(-1)`), pero `rumPageloadEventsAdaptiveGroups` filtra por fecha UTC; el número corresponde al día UTC, no al argentino, y la línea igual lo rotula con el día AR. Desfase de hasta 3 h en los bordes del día. La fecha además se imprime como `YYYY-MM-DD` en vez de `dd/mm/aaaa`.

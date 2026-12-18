@@ -1,8 +1,7 @@
-# Bugs del código — índice y estado (actualizado 07/12/2026)
+# Bugs del código — índice y estado (actualizado 18/12/2026)
 
-Diez sesiones `deepseek_flash` partieron el repo en unidades con superficie exclusiva.
-Cada hijo escribió un solo informe; ningún hijo tocó código.
-El coordinador cotejó cada hallazgo contra el archivo real, arregló lo que correspondía y lo verificó con las pruebas del área.
+Diez sesiones exploraron el repo por sectores; los hallazgos viven en los informes `01` a `10`.
+Cada hallazgo cerrado lleva su línea de estado dentro del informe; el coordinador cotejó cada arreglo contra el código, corrió las pruebas del área y lo publicó.
 
 ## Informes
 
@@ -23,23 +22,27 @@ El coordinador cotejó cada hallazgo contra el archivo real, arregló lo que cor
 
 ## Estado
 
-- **Arreglados: 55.** Cada uno lleva su línea «Estado: arreglado» dentro del informe, con qué cambió y con qué prueba se verificó. Incluye las 10 altas y el hallazgo 4 de `05` (raíz del bucle de transportes).
-- **Refutados: 3.** `07#1` (CSP duplicada), `09#1` (`unescapeHTML`) y `01#6` (marca de agua). La evidencia está dentro de cada informe.
-- **Parciales: 4.** `01#8` (remoteip sí, `action` no), `02#5` (comentario sí, límite de tasa no), `03#4` (reconciliación documentada en `sql/`, sin automatizar) y `08#9` (timer del hash sí, scroll de la FAQ no).
-- **No aplicados: 16**, con el motivo escrito en cada hallazgo. Los tres grupos:
-  - **Piden una decisión de producto o de datos:** idempotencia de formularios (`01#2`), teléfono obligatorio (`01#5`), validación de contenido (`01#4`), token de baja por consentimiento (`03#2`), dedupe del digest (`05#5`), aviso cada 6 h (`04#6`).
-  - **Piden una migración o un cambio de esquema:** cursor del newsletter (`03#3`), índice del catálogo (`06#6`), idempotencia de un `sql/` histórico (`06#5`), marca durable del digest (`05#5`).
-  - **No se pueden cerrar sin verificar afuera:** `07#5` (topykly `index.md`), `07#7` (405 de Astro), `01#9` (remontaje del script), `10#12` (texto de wrangler), `08#3` (componente sin uso), `02#6` (diagnóstico del operador).
+- **Arreglados: 70.** Verificación local y despliegue según el área; los cambios de datos/D1 tienen migración aplicada en producción (`0019` a `0024`).
+- **Refutados: 4.** `01#6` (marca de agua), `07#1` (CSP duplicada), `07#5` (Oratoria `.md`, verificado que topykly redirige `/index.md` a `/`) y `09#1` (`unescapeHTML`).
+- **No aplicados por decisión: 2.** `01#5` (el contacto de Siglo 21 mantiene celular obligatorio y teléfono mal escrito rebota) y `02#6` (el estado de configuración de la alerta se conserva).
+- **Cerrados como política/histórico: 2.** `04#6` (el cron de vigilancia repite el aviso cada 6 h a propósito; comentario alineado con `docs/herramientas.md`) y `06#5` (SQL histórico de altas Teclab marcado «NO re-ejecutar»).
 
-## Cómo se verificó
+No quedan hallazgos abiertos en los informes.
 
-- `npm run check` de la raíz: **358/358**, con skills, lint y typecheck.
-- Paquete `cloudflare`: `tsc --noEmit` limpio, `npm run build` completo y **158/158** pruebas en las suites tocadas (`api`, `crons`, `newsletter`, `formularios`, `envios`, `operativa`, `programados`, `novedades`, `markdown`, `indexnow-cron`, `alerta-cloudflare`, `revalidar`, `runtime`, `produccion-operativa`, `limpieza`, `turnstile`, `cuerpo`, `apoyo-faq-baja`, `contadores`, `analitica`), más `recuperacion` con workerd real y `SIGKILL`.
-- Pruebas nuevas para lo arreglado: reserva de 168 h, reclamos huérfanos, baja por correo, días/horarios del aviso de clase, listas y tablas del markdown, entidades fuera de rango, teléfono con `+`, calendario con barra final, umbral de 24 h de precios, indexación con más de 100 URLs.
-- Sólo lectura contra producción: `curl -I` de la home y de `/calendario-academico/`.
-- `git status`: la flota sólo creó archivos en `odd/bugs/`; los arreglos son del coordinador.
+## Migraciones aplicadas en D1 producción
 
-## Fallos previos, ajenos a este trabajo
+- `0019_digest_envios.sql`: marca de bloques enviados del digest.
+- `0020_indice_catalogo_nullslast.sql`: índice de expresión para `ORDER BY ifnull(orden, 2147483647), id`.
+- `0021_baja_token.sql`: token de baja renovable con vencimiento (90 días) y ventana legada.
+- `0022_newsletter_barrido.sql`: cursor rotativo del barrido del newsletter.
+- `0023_normalizar_email_newsletter.sql`: normalización, índice único case-insensitive y triggers de email.
+- `0024_formularios_idempotencia.sql`: claves de idempotencia por intento de envío.
 
-- `cloudflare/tests/publicacion.test.mjs` («sin la credencial R2») falla también con el archivo de `HEAD`: el script lee el `.env.local` real del repo, así que la prueba no puede simular la ausencia de la credencial.
-- `cloudflare/tests/vigilancia.test.mjs` («los fallos se explican») espera el mensaje «mapa de páginas del sitio está vacío», que el código ya no emite; falla igual con `HEAD`.
+## Cómo consultar los hallazgos
+
+```bash
+ls odd/bugs
+rg -n '^## Hallazgo|Arreglado|No aplicado|Refutado|Parcial|Cerrado|Estado:' odd/bugs
+```
+
+Los hallazgos no tienen el mismo formato de estado en todos los archivos (algunos usan `- **Estado: arreglado …**` y otros `- **Arreglado …**`). Si surge uno nuevo: reproducirlo, agregar `## Hallazgo N` en el informe del sector con ubicación/qué falla/cómo se dispara/arreglo propuesto, y al cerrarlo actualizar la línea de estado y este resumen.

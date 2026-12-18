@@ -104,7 +104,7 @@ Códigos pactados: 0 = todo bien, 1 = encontró un problema, 2 = faltó una fuen
 
 ## Hallazgo 12 — baja (a confirmar) — el ID de versión del canary depende del texto en inglés de wrangler
 
-- **No aplicado.** Depende de la salida de wrangler; hoy funciona y queda como riesgo de versión.
+- **Arreglado (17/12/2026).** Se conserva el regex actual y, si el texto no se reconoce, se consulta `wrangler versions list --json` y se toma la versión cuyo `workers/message` coincide con `sha=… riesgo=…` (se verificó que `versions upload` de wrangler 4.158 no acepta `--json`). Pruebas nuevas en `tests/canary.test.mjs`.
 
 - Ubicación: `cloudflare/scripts/canary.mjs:36`
 - Qué está mal: `versionIdDeUpload()` extrae el ID con `/Worker Version ID:\s*([0-9a-f-]{36})/i` de la salida de `wrangler versions upload`. Si wrangler cambia ese mensaje o lo migra a `--json`, todos los deploys fallan en «Wrangler no devolvió un Worker Version ID válido» (falla cerrada, no verde, pero bloquea la publicación entera). **A confirmar** por versión: verifiqué el literal en wrangler 4.158.0 (`node_modules/wrangler/wrangler-dist/cli.js:183479`) y hoy existe.

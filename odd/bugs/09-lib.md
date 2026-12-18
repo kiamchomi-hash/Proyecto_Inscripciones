@@ -62,7 +62,7 @@ incluye `lib/datos/` y `lib/imagenes/`.
 
 ## Hallazgo 7 — baja — `plan-pdf.ts`: encabezado de año sin chequeo de página y texto sin ancho
 
-- **Arreglado (07/12/2026).** `checkPage` antes del rótulo y `maxWidth` en el nombre. máximo
+- **Arreglado (completado 17/12/2026).** `checkPage` antes del rótulo y el título se parte con `splitTextToSize(carreraNombre, contentW)`, avanzando `y` por la cantidad de líneas para no superponer «PLAN DE ESTUDIOS». Prueba nueva en `tests/plan-pdf.test.mjs`.
 - Ubicación: `lib/plan-pdf.ts:52-60` (banda del año) y `lib/plan-pdf.ts:40` (título).
 - Qué está mal: `renderYear` pinta la banda del año con `doc.rect(...)` y `doc.text(anio.anio…)` sin llamar a `checkPage`, así que cuando la página está casi llena el rótulo del año queda huérfano al pie y las materias arrancan en la página siguiente; y `doc.text(carreraNombre.toUpperCase(), marginL, y)` no pasa `maxWidth`, así que un nombre largo se sale del margen derecho.
 - Cómo se dispara: un plan con un año de muchas materias (la página se llena antes del año siguiente) o una carrera de nombre largo al generar el PDF.

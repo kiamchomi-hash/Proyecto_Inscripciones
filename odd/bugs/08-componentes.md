@@ -22,7 +22,7 @@ Revisión de bugs reales en el sector de componentes y páginas del sitio. Cada 
 
 ## Hallazgo 3 — media — Años del calendario de fecha calculados en el módulo (a confirmar)
 
-- **No aplicado.** El componente no se usa hoy; se deja anotado para cuando se conecte.
+- **Arreglado (17/12/2026).** Los años se calculan al montar (`useState`/`useEffect` + `useMemo` con `aniosHasta`) y no al importar el módulo; prueba nueva en `tests/calendario-fecha.test.mjs`.
 
 - Ubicación: components/formularios/calendario-fecha.tsx:11-14
 - Qué está mal: `ANIOS` se construye una sola vez, al importar el módulo, con `new Date().getFullYear()`. En un componente que puede renderizarse en servidor y cliente, el listado de años depende del reloj del proceso que lo evalúa y del día en que se evalúa. El propio archivo aclara que hoy no se monta en ningún formulario, así que el bug está latente y no se puede confirmar en producción.
@@ -76,7 +76,7 @@ Revisión de bugs reales en el sector de componentes y páginas del sitio. Cada 
 
 ## Hallazgo 9 — baja — Temporizadores sin cleanup al mostrar el éxito y al saltar a una pregunta
 
-- **Parcial.** El timer del hash ya se cancela; el del scroll de la FAQ sigue pendiente.
+- **Arreglado (17/12/2026).** El timer de contacto (`contacto-page.tsx`) y el del scroll de la FAQ (`faq-page.tsx`) se guardan en refs y se limpian al desmontar; el de la FAQ usa actualización funcional. Pruebas en `tests/contacto-aviso.test.mjs` y `tests/faq-acordeon.test.mjs`.
 
 - Ubicación: components/contacto/contacto-page.tsx:149-155 y components/faq-page.tsx:867-874
 - Qué está mal: el formulario de contacto programa un `setTimeout` de 4 s que apaga el cartel de éxito y limpia los campos, y el atajo de la columna de la FAQ programa otro de 300 ms para abrir la pregunta, sin guardar el id ni cancelarlos en un cleanup. Además el de la FAQ lee `openItems` del render en el que se hizo el clic, así que la decisión de abrir se toma con un estado de hace 300 ms.

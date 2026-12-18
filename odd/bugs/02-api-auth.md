@@ -31,7 +31,7 @@ Sector revisado: `cloudflare/src/api/{auth,seguro,runtime,revalidar,indexnow,cor
 
 ## Hallazgo 4 — baja — Cuerpo JSON `null` en `/api/revalidar` devuelve 500 en vez de 400
 
-- **Arreglado (07/12/2026).** Un `null` es cuerpo inválido: 400.
+- **Arreglado (07/12/2026).** Un `null` es cuerpo inválido: 400. Prueba de contrato actualizada el 17/12/2026 (`tests/telemetria.test.mjs`): `null` y escalares dan 400 `{ error: 'body invalido' }`.
 
 - Ubicación: `cloudflare/src/api/revalidar.ts:101-105`.
 - Qué está mal: un cuerpo que parsea a `null` es un error de validación del cliente y se responde **500** `{ error: 'Error interno' }`. El comentario reconoce que imita un 500 del handler vigente, pero el código de estado es incorrecto: mezcla el fallo del cliente con una falla del servidor y ensucia los registros y las alertas.
