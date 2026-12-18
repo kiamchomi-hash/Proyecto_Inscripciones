@@ -1,6 +1,6 @@
 import type { Carrera } from '@/components/index/types';
 import { carreraFullName, carreraToSlug } from '@/components/index/types';
-import { esCursoTeclab, esTeclab, getFamiliaTeclab, getFichaTeclab, parseEnfoqueTeclab } from '@/components/index/teclab';
+import { articulaConSiglo21, esCursoTeclab, esTeclab, getFamiliaTeclab, getFichaTeclab, parseEnfoqueTeclab } from '@/components/index/teclab';
 import { tienePlanDeEstudios } from '@/components/carreras/career-content';
 import ogTeclab from '@/components/carreras/og-teclab.json';
 
@@ -70,7 +70,7 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     description: 'Título oficial en 2 años, 100% online, con certificación intermedia de Auxiliar Contable. Estudiá contabilidad, impuestos y estados contables en Teclab.',
   },
   'Tecnicatura Superior en Gestión Hotelera': {
-    title: 'Tecnicatura Superior en Gestión Hotelera | Teclab',
+    title: 'Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21',
     description: 'Estudiá hotelería y gestión hotelera a distancia: reservas, recepción, eventos y administración de alojamientos. Título oficial de Teclab en 2 años, online.',
   },
   'Tecnicatura en Marketing y Publicidad Digital': {
@@ -158,11 +158,14 @@ const POR_SLUG: Record<string, { title?: string; description?: string }> = {
 export function tituloCarrera(carrera: Carrera) {
   const completo = carreraFullName(carrera);
   const teclab = esTeclab(carrera) || esCursoTeclab(carrera);
-  // Las fichas de Teclab no llevan «Siglo 21» en el título: son carreras de
-  // Teclab (pedido del usuario, 18/12/2026). El presupuesto sigue siendo el que
-  // tenían con « · Siglo 21», así cada ficha conserva el nombre que ya mostraba.
-  const sufijos = teclab ? [' | Teclab'] : [' a Distancia | Siglo 21', ' | Siglo 21'];
-  const presupuesto = teclab ? 61 - ' · Siglo 21'.length : 61;
+  // «Siglo 21» queda sólo en las tecnicaturas de Teclab que articulan con una
+  // licenciatura de la universidad; las demás y los cursos terminan en «| Teclab»
+  // (pedido del usuario, 18/12/2026). Las que pierden la marca conservan el
+  // presupuesto que tenían con ella, así cada ficha muestra el mismo nombre.
+  const articula = teclab && articulaConSiglo21(carrera);
+  const sufijos = !teclab ? [' a Distancia | Siglo 21', ' | Siglo 21']
+    : articula ? [' | Teclab · Siglo 21'] : [' | Teclab'];
+  const presupuesto = teclab && !articula ? 61 - ' · Siglo 21'.length : 61;
   const minimo = teclab ? ' | Teclab' : sufijos.at(-1)!;
   const tecnico = teclab && completo.startsWith('Tecnicatura Superior en ')
     ? completo.replace('Tecnicatura Superior en ', 'Tecnicatura en ') : null;

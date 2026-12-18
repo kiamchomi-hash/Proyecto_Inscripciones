@@ -108,19 +108,18 @@ test('las excepciones SEO de Teclab conservan sus títulos', () => {
     "Técnico en Cloud Administration con AWS online | Teclab",
     // Sin «Siglo 21»: es una carrera de Teclab (17/12/2026).
     "Tecnicatura Superior en Seguros y matrícula PAS | Teclab",
-    // 18/12/2026: ninguna ficha de Teclab lleva «Siglo 21» en el título.
-    "Tecnicatura Superior en Gestión Hotelera | Teclab",
+    "Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21",
     // Sin «Siglo 21»: atraía búsquedas de la licenciatura de la universidad.
     "Tecnicatura Superior en Administración de Empresas | Teclab",
   ];
   for (const titulo of esperados) assert.ok(fuente.includes(`title: '${titulo}'`), titulo);
 });
 
-test('los títulos de Teclab no nombran a Siglo 21', () => {
-  // 18/12/2026: son carreras de Teclab, no de la universidad.
+test('sólo las fichas de Teclab con articulación nombran a Siglo 21 en el título', () => {
+  // 18/12/2026: las que articulan con una licenciatura conservan «Siglo 21»;
+  // las demás (Seguros, por ejemplo) y los cursos terminan en «| Teclab».
   const fuente = readFileSync(new URL('../src/entrega/carrera-seo.ts', import.meta.url), 'utf8');
-  assert.ok(!/title: '[^']*Teclab[^']*Siglo 21/.test(fuente));
-  assert.ok(fuente.includes("const sufijos = teclab ? [' | Teclab']"));
+  assert.ok(fuente.includes("articula ? [' | Teclab · Siglo 21'] : [' | Teclab']"));
 });
 
 test('los títulos y descripciones por slug de Siglo 21 entran en Google', () => {
