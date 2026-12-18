@@ -312,7 +312,11 @@ para mirar los reels.
   definitiva.
 - **Sincronizar dashboard** → baja el Dashboard Comercial de Agentes de Teclab (HTML público) y
   actualiza `carreras/teclab/dashboard-comercial.json` con `sincronizar-dashboard.mjs`; la app
-  muestra el resumen (bloques actualizados y cantidad de carreras).
+  muestra el resumen (bloques actualizados y cantidad de carreras). Desde el 18/12/2026 también
+  guarda el bloque `RSP` (fecha, huella, planes y carreras), la guía `rsp-2027-guia.html` y los
+  metadatos de `carreras/teclab/rsp-2027.json`, el resumen curado que leen el agente y los
+  marcadores del bot. La automation semanal de OpenCode `Teclab · novedades RSP 2027` (lunes
+  9:00, Argentina) revisa la huella y avisa cambios en la sesión.
 - Servidor local sólo en `127.0.0.1`, puerto al azar, con soporte de rangos para que los videos
   busquen. `--servidor` lo corre sin ventana e imprime la URL.
 - Detalle y decisiones: `herramientas/app-teclab/LEER.md`.

@@ -22,6 +22,10 @@ sincronizador del dashboard. La **ventana** es el navegador instalado en modo ap
   nada de forma definitiva.
 - **Sincronizar dashboard:** baja el Dashboard Comercial de Agentes de Teclab (HTML público) y
   actualiza `carreras/teclab/dashboard-comercial.json` con `sincronizar-dashboard.mjs` (bloques
-  `DATA`, `GUIAS`, `CONV`, `MATERIAS`…). La app muestra el resumen de la corrida.
+  `DATA`, `GUIAS`, `CONV`, `MATERIAS`…). Desde el 18/12/2026 también guarda el bloque `RSP`
+  (`actualizacion`, `huella`, `planes`, `carreras`, `completo`), la guía decodificada en
+  `carreras/teclab/rsp-2027-guia.html` y actualiza la cabecera de metadatos de
+  `carreras/teclab/rsp-2027.json` sin pisar el resumen curado. La app muestra el resumen de la
+  corrida. Es la base que usa la automation semanal de OpenCode para avisar cambios de RSP.
 - Dependencias: `wry` + `tao` (sólo para el modo `--webview`; usan webkit2gtk del sistema) y
   `serde_json`. El perfil del navegador queda en `~/.cache/app-teclab`, separado del personal.
