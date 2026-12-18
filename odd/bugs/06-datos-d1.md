@@ -91,7 +91,7 @@ sin ejecutar nada contra D1: sólo lectura de archivos.
 
 ## Hallazgo 5 — baja — Alta de Teclab no idempotente en `sql/`
 
-- **No aplicado.** Es un script histórico ya ejecutado; reescribir sus dos `INSERT` a `SELECT … WHERE NOT EXISTS` sobre literales multilínea es más riesgoso que el duplicado que evita.
+- **Cerrado como histórico documentado (17/12/2026).** Script ya ejecutado el 30/10/2026: se agregó en el encabezado la advertencia de NO re-ejecutar y usar SQL fechado con `WHERE`/`NOT EXISTS` para cambios nuevos. No se reescribieron los `INSERT` multilínea por riesgo mayor que el beneficio.
 
 - Ubicación: sql/2026-10-30-altas-teclab-bloque4.sql:14 y :63
 - Qué está mal: los dos `INSERT INTO carreras ... VALUES (...)` van sin `WHERE NOT EXISTS`,

@@ -1,3 +1,7 @@
+-- HISTÓRICO — ya ejecutado en D1 el 30/10/2026. NO re-ejecutar: los dos INSERT
+-- no son idempotentes y volverían a crear ambas carreras duplicadas. Para
+-- cambios de datos nuevos usar un SQL fechado con WHERE / NOT EXISTS.
+--
 -- Altas de Teclab, bloque 4 (30/10/2026): las dos que faltaban del catálogo
 -- oficial. Desarrollo de Videojuegos (247) ya estaba cargada.
 --
