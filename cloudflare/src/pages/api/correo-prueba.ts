@@ -3,7 +3,7 @@ import { manejarCorreoPrueba } from '../../api/correo-prueba.ts';
 import {
   bindingCorreo, bindingDb, destinoCorreoPrueba, secretoCorreoPrueba,
 } from '../../api/runtime.ts';
-import { idParaBaja } from '../../datos/newsletter.ts';
+import { idParaBaja, tokenDeBaja } from '../../datos/newsletter.ts';
 import { enviarCorreoDePrueba } from '../../operativa/transportes.ts';
 
 export const prerender = false;
@@ -16,6 +16,7 @@ export const POST: APIRoute = ({ request }) => {
     destino: destinoCorreoPrueba(),
     db,
     idBaja: db ? email => idParaBaja(db, email) : undefined,
+    tokenBaja: db ? id => tokenDeBaja(db, id) : undefined,
     mail: binding ? (para, bajaUrl) => enviarCorreoDePrueba(binding, para, bajaUrl) : undefined,
   });
 };

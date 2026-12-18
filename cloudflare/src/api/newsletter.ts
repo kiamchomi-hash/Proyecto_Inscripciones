@@ -5,6 +5,7 @@ import {
 import { esCarreraVisible } from '../../../components/index/types.ts';
 import { BASE_PROD } from '../../../lib/vigilancia-esperado.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
+import { tokenDeBaja } from '../datos/newsletter.ts';
 import {
   confirmarEnvio, contarEnviosTrabados, liberarReclamo, liberarReclamosVencidos,
   marcarAmbiguo, marcarLlamado, marcarRechazo, reclamarEnvio,
@@ -139,10 +140,13 @@ async function suscripcionesCandidatas(db: D1Database, limite: string, hoy: stri
 }
 
 /** Encabezados de baja de un clic (RFC 8058), como el handler vigente. */
-const encabezadosBaja = (id: string) => [
-  { header: 'List-Unsubscribe', value: `<${BASE_PROD}/api/newsletter/baja?id=${encodeURIComponent(id)}>` },
-  { header: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click' },
-];
+const encabezadosBaja = (id: string, token: string) => {
+  const consulta = `id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}`;
+  return [
+    { header: 'List-Unsubscribe', value: `<${BASE_PROD}/api/newsletter/baja?${consulta}>` },
+    { header: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click' },
+  ];
+};
 
 export async function manejarNewsletter(
   request: Request, db: D1Database | null, entorno: EntornoNewsletter,
@@ -229,7 +233,16 @@ export async function manejarNewsletter(
       continue;
     }
 
-    const bajaUrl = `${BASE_PROD}/newsletter/baja?id=${encodeURIComponent(suscripcion.id)}`;
+    let tokenBaja: string;
+    try {
+      tokenBaja = await tokenDeBaja(db, suscripcion.id, marca);
+    } catch (error) {
+      console.error('[newsletter] No se pudo preparar el token de baja', { code: codigoDe(error) });
+      resumen.fallidos += 1;
+      continue;
+    }
+    const consultaBaja = `id=${encodeURIComponent(suscripcion.id)}&token=${encodeURIComponent(tokenBaja)}`;
+    const bajaUrl = `${BASE_PROD}/newsletter/baja?${consultaBaja}`;
     const pedido: PedidoMail = {
       para: suscripcion.email,
       carrera: {
@@ -239,7 +252,7 @@ export async function manejarNewsletter(
       },
       precio: { estado: 'vigente', precio: datos.precio },
       limitar: false,
-      newsletter: { bajaUrl, encabezados: encabezadosBaja(suscripcion.id) },
+      newsletter: { bajaUrl, encabezados: encabezadosBaja(suscripcion.id, tokenBaja) },
     };
 
     // A partir de acá se cruza la frontera externa: si el proceso muere, queda

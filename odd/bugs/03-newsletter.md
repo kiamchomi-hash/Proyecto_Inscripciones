@@ -20,7 +20,7 @@ Sector revisado: `cloudflare/src/api/newsletter.ts`, `cloudflare/src/api/newslet
 
 ## Hallazgo 2 — media — el id de baja no expira ni cambia al renovar el consentimiento (enlace viejo sigue vigente)
 
-- **No aplicado.** Un token por consentimiento cambia el esquema y la baja de los mails ya enviados; requiere decisión de producto.
+- **Arreglado (18/12/2026).** Migración `0021_baja_token.sql` aplicada en D1: columnas `baja_token` (32 hex), `baja_token_expira_at` y `baja_token_legacy_hasta` (90 días para enlaces viejos). `suscribirNewsletter` rota el token y borra la ventana legada al renovar; `tokenDeBaja` lo renueva si falta o venció; las URLs de baja (mail de precio, newsletter semanal, correo de prueba) llevan `id` + `token`; `manejarBaja`/`darDeBaja` exigen token vigente (o ventana legada sin token). Pruebas en `apoyo-faq-baja.test.mjs`, `newsletter.test.mjs` y `paridad.test.mjs`.
 
 - Ubicación: `cloudflare/src/datos/newsletter.ts:21-28` (`SQL_SUSCRIBIR`) y `cloudflare/src/datos/newsletter.ts:76-83` (`darDeBaja`).
 - Qué está mal: el upsert del alta no reemplaza `id` y devuelve el existente (`RETURNING id` sin tocar la columna), y la baja es una capacidad opaca que se valida sólo por ese UUID, sin token por consentimiento ni expiración. Un enlace de un mail viejo sigue dando de baja a quien volvió a suscribirse después. El comportamiento está fijado por el test `cloudflare/tests/apoyo-faq-baja.test.mjs` («alta posterior renueva consentimiento», que espera el mismo `SUSCRIPCION_ID` después de la baja y la re-alta).

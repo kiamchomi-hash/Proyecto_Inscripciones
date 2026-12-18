@@ -63,6 +63,42 @@ test('baja: UUID mayúscula, concurrencia e idempotencia; alta posterior renueva
   assert.deepEqual(fila, { activo: 1, consentimiento_at: '2026-10-26T00:00:00.000Z' });
 });
 
+test('baja: el token rota al renovar, el legado se corta y vence a los 90 días', async t => {
+  const { db } = await crearD1(t);
+  await insertarApoyoFaq(db);
+  const pedirToken = (token) => new Request(
+    `http://127.0.0.1/api/newsletter/baja?id=${SUSCRIPCION_ID}${token ? `&token=${token}` : ''}`,
+    { method: 'POST' },
+  );
+  const activo = () => db.prepare('SELECT activo FROM suscripciones_newsletter WHERE id = ?1')
+    .bind(SUSCRIPCION_ID).first('activo');
+
+  // Renovar el consentimiento rota el token y elimina la ventana legada.
+  await suscribirNewsletter(db, { email: 'baja@example.invalid', carrera: null, ahora: '2026-10-26T00:00:00.000Z' });
+  const renovada = await db.prepare('SELECT baja_token, baja_token_legacy_hasta FROM suscripciones_newsletter').first();
+  assert.match(renovada.baja_token, /^[0-9a-f]{32}$/);
+  assert.equal(renovada.baja_token_legacy_hasta, null);
+  assert.equal((await manejarBaja(pedirToken(null), db)).status, 200);
+  assert.equal(await activo(), 1, 'el enlace sin token ya no sirve tras renovar');
+
+  // Si el token venció, tampoco baja.
+  await db.prepare("UPDATE suscripciones_newsletter SET baja_token_expira_at='2000-01-01T00:00:00.000Z'").run();
+  assert.equal((await manejarBaja(pedirToken(renovada.baja_token), db)).status, 200);
+  assert.equal(await activo(), 1);
+
+  // Un alta posterior genera otro token y el anterior queda invalidado.
+  const otraVez = await suscribirNewsletter(db, {
+    email: 'baja@example.invalid', carrera: null, ahora: '2026-10-27T00:00:00.000Z',
+  });
+  const segundo = (await db.prepare('SELECT baja_token FROM suscripciones_newsletter').first()).baja_token;
+  assert.equal(otraVez, SUSCRIPCION_ID);
+  assert.notEqual(segundo, renovada.baja_token);
+  await manejarBaja(pedirToken(renovada.baja_token), db);
+  assert.equal(await activo(), 1);
+  assert.equal((await manejarBaja(pedirToken(segundo), db)).status, 200);
+  assert.equal(await activo(), 0, 'el token vigente sí da de baja');
+});
+
 test('baja: error D1 no informa éxito ni filtra token, email o SQL en respuesta/log', async t => {
   const mensajes = [];
   t.mock.method(console, 'error', (...args) => mensajes.push(args));

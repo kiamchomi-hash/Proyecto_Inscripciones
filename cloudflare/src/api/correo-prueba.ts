@@ -30,6 +30,8 @@ export interface EntornoCorreoPrueba {
   db?: D1Database | null;
   /** Id de baja válido para el destinatario fijo; ningún correo sale sin él. */
   idBaja?: (email: string) => Promise<string>;
+  /** Token vigente para ese id (si falta, se arma el enlace legado). */
+  tokenBaja?: (id: string) => Promise<string>;
   mail?: (para: string, bajaUrl: string) => Promise<ResultadoTransporte>;
 }
 
@@ -67,7 +69,8 @@ export async function manejarCorreoPrueba(
   try {
     if (!entorno.idBaja) return respuesta({ error: 'baja sin configurar' }, 503);
     const id = await entorno.idBaja(entorno.destino);
-    bajaUrl = `${BASE_PROD}/newsletter/baja?id=${encodeURIComponent(id)}`;
+    const token = entorno.tokenBaja ? await entorno.tokenBaja(id) : null;
+    bajaUrl = `${BASE_PROD}/newsletter/baja?id=${encodeURIComponent(id)}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
   } catch {
     return respuesta({ error: 'No se pudo preparar la baja del correo' }, 503);
   }

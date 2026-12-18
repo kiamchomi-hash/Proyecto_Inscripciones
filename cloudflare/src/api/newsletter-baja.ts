@@ -1,4 +1,4 @@
-import { esIdSuscripcion } from '@/components/formularios/mail-precio';
+import { esIdSuscripcion, esTokenBaja } from '@/components/formularios/mail-precio';
 import { darDeBaja } from '../datos/newsletter.ts';
 
 // Paridad del POST Next: el UUID es una capacidad opaca, no se consulta email.
@@ -31,9 +31,12 @@ async function cuerpoLimitado(request: Request, maximo: number): Promise<FormDat
   }
 }
 export async function manejarBaja(request: Request, db: D1Database | null): Promise<Response> {
-  const enQuery = new URL(request.url).searchParams.get('id');
+  const parametros = new URL(request.url).searchParams;
+  const enQuery = parametros.get('id');
+  const tokenQuery = parametros.get('token');
   const desdeFormulario = !enQuery;
   let id: unknown = enQuery;
+  let token: unknown = tokenQuery ?? undefined;
   if (enQuery === null) {
     const declarado = request.headers.get('content-length');
     if (declarado !== null && Number(declarado) > MAXIMO_CUERPO) {
@@ -42,13 +45,20 @@ export async function manejarBaja(request: Request, db: D1Database | null): Prom
     // Sin `content-length` (cuerpo chunked) el tope se aplica leyendo el stream.
     const cuerpo = await cuerpoLimitado(request, MAXIMO_CUERPO);
     if (cuerpo === 'excedido') return Response.json({ error: 'Solicitud inválida' }, { status: 413 });
-    try { id = cuerpo === null ? null : cuerpo.get('id'); } catch { id = null; }
+    try {
+      id = cuerpo === null ? null : cuerpo.get('id');
+      const tokenCuerpo = cuerpo === null ? null : cuerpo.get('token');
+      if (tokenCuerpo !== null) token = tokenCuerpo;
+    } catch { id = null; token = undefined; }
   }
   if (!esIdSuscripcion(id)) return Response.json({ error: 'Solicitud inválida' }, { status: 400 });
+  if (token !== undefined && !esTokenBaja(token)) {
+    return Response.json({ error: 'Solicitud inválida' }, { status: 400 });
+  }
   if (!db) return Response.json({ error: 'No se pudo procesar la baja' }, { status: 503 });
   try {
     // Inexistente y repetida son indistinguibles de una baja aplicada.
-    await darDeBaja(db, id);
+    await darDeBaja(db, id, token);
   } catch {
     // Ni el token ni el mensaje del driver (que puede incluir SQL/datos) salen.
     console.error('[newsletter] No se pudo dar de baja', { code: 'error-base' });

@@ -126,10 +126,14 @@ test('newsletter: consentimiento, baja, siete días, plantilla y reclamo confirm
   assert.deepEqual(await primera.json(), { candidatas: 1, enviados: 1, salteados: 0, fallidos: 0 });
   assert.equal(enviados.length, 1);
   assert.equal(enviados[0].para, 'fixture@example.invalid');
-  assert.equal(enviados[0].newsletter.bajaUrl, `https://www.siglo21sur.com/newsletter/baja?id=${UUID_A}`);
+  assert.match(
+    enviados[0].newsletter.bajaUrl,
+    new RegExp(`^https://www\\.siglo21sur\\.com/newsletter/baja\\?id=${UUID_A}&token=[0-9a-f]{32}$`),
+  );
+  const consultaBaja = enviados[0].newsletter.bajaUrl.split('?')[1];
   assert.deepEqual(enviados[0].newsletter.encabezados[0], {
     header: 'List-Unsubscribe',
-    value: `<https://www.siglo21sur.com/api/newsletter/baja?id=${UUID_A}>`,
+    value: `<https://www.siglo21sur.com/api/newsletter/baja?${consultaBaja}>`,
   });
   assert.deepEqual(enviados[0].newsletter.encabezados[1], {
     header: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click',

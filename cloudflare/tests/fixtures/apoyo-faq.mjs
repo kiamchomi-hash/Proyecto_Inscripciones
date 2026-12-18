@@ -24,7 +24,17 @@ function valor(v) {
 }
 export function sqlApoyoFaq() {
   const lineas = [];
-  for (const [tabla, filas] of [['materias', MATERIAS], ['faq_preguntas', FAQS], ['suscripciones_newsletter', [{ id: SUSCRIPCION_ID, email: 'baja@example.invalid' }]]]) {
+  for (const [tabla, filas] of [
+    ['materias', MATERIAS],
+    ['faq_preguntas', FAQS],
+    ['suscripciones_newsletter', [{
+      id: SUSCRIPCION_ID,
+      email: 'baja@example.invalid',
+      baja_token: 'a'.repeat(32),
+      baja_token_expira_at: '2099-01-01T00:00:00.000Z',
+      baja_token_legacy_hasta: '2099-01-01T00:00:00.000Z',
+    }]],
+  ]) {
     for (const fila of filas) lineas.push(`INSERT INTO ${tabla} (${Object.keys(fila).join(',')}) VALUES (${Object.values(fila).map(valor).join(',')});`);
   }
   return lineas.join('\n');

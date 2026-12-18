@@ -1,7 +1,7 @@
 import { pedidoLeadSede, resultadoPrecio, type ResultadoPrecio } from '../../../components/formularios/casas.ts';
 import { leerPrecioPrivado, liberarReservaMailPrecio, reservarMailPrecio } from '../datos/repositorio.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
-import { idParaBaja, suscribirNewsletter } from '../datos/newsletter.ts';
+import { idParaBaja, suscribirNewsletter, tokenDeBaja } from '../datos/newsletter.ts';
 import { payloadCompletoDesdeConsulta, diaArgentino } from '../api/filas.ts';
 import { BASE_PROD } from '../../../lib/vigilancia-esperado.ts';
 import {
@@ -199,6 +199,7 @@ async function prepararEfecto(db: D1Database, fila: FilaOutbox, ahora: string): 
       // novedades: si no hay suscripción, se crea una fila inactiva sólo para
       // tener un id de baja válido, sin dar consentimiento de novedades.
       let idBaja: string;
+      let tokenBaja: string;
       try {
         idBaja = detalle.newsletter === true && carrera.nivel.startsWith('Teclab')
           ? await suscribirNewsletter(db, {
@@ -207,13 +208,15 @@ async function prepararEfecto(db: D1Database, fila: FilaOutbox, ahora: string): 
             ahora: fila.created_at,
           })
           : await idParaBaja(db, email);
+        tokenBaja = await tokenDeBaja(db, idBaja, fila.created_at);
       } catch (error) {
         // Una fila vieja con un mail que no tiene forma de correo no se manda:
         // omitirla es preferible a reintentar el outbox para siempre.
         if (error instanceof TypeError) return { tipo: 'omitido', motivo: 'email-invalido' };
         throw error;
       }
-      const bajaUrl = `${BASE_PROD}/newsletter/baja?id=${encodeURIComponent(idBaja)}`;
+      const consultaBaja = `id=${encodeURIComponent(idBaja)}&token=${encodeURIComponent(tokenBaja)}`;
+      const bajaUrl = `${BASE_PROD}/newsletter/baja?${consultaBaja}`;
       return {
         tipo: 'pedido', transporte: 'mail',
         pedido: {
@@ -222,7 +225,7 @@ async function prepararEfecto(db: D1Database, fila: FilaOutbox, ahora: string): 
             tipo: 'resumen' as const,
             bajaUrl,
             encabezados: [
-              { header: 'List-Unsubscribe', value: `<${BASE_PROD}/api/newsletter/baja?id=${encodeURIComponent(idBaja)}>` },
+              { header: 'List-Unsubscribe', value: `<${BASE_PROD}/api/newsletter/baja?${consultaBaja}>` },
               { header: 'List-Unsubscribe-Post', value: 'List-Unsubscribe=One-Click' },
             ],
           },

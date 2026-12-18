@@ -18,14 +18,23 @@ export interface AltaNewsletter {
 }
 
 export const SQL_SUSCRIBIR = `
-  INSERT INTO suscripciones_newsletter(id, email, carrera_id, carrera_nombre, activo, consentimiento_at)
-  VALUES (?1, ?2, ?3, ?4, 1, COALESCE(?5, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')))
+  INSERT INTO suscripciones_newsletter(id, email, carrera_id, carrera_nombre, activo,
+    consentimiento_at, baja_token, baja_token_expira_at, baja_token_legacy_hasta)
+  VALUES (?1, ?2, ?3, ?4, 1, COALESCE(?5, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    ?6, strftime('%Y-%m-%dT%H:%M:%fZ', COALESCE(?5, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), '+90 days'), NULL)
   ON CONFLICT(email, ifnull(carrera_id, 0)) DO UPDATE SET
     activo = 1,
     consentimiento_at = excluded.consentimiento_at,
     carrera_nombre = excluded.carrera_nombre,
-    updated_at = excluded.consentimiento_at
+    updated_at = excluded.consentimiento_at,
+    baja_token = excluded.baja_token,
+    baja_token_expira_at = excluded.baja_token_expira_at,
+    baja_token_legacy_hasta = NULL
   RETURNING id`;
+
+const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TOKEN_BAJA = /^[0-9a-f]{32}$/;
+const nuevoTokenBaja = () => crypto.randomUUID().replaceAll('-', '');
 
 /** El mail, en minúsculas y sin espacios: así lo guarda y lo busca el cron. */
 function correo(valor: unknown): string {
@@ -47,10 +56,33 @@ export async function suscribirNewsletter(db: D1Database, alta: AltaNewsletter):
   }
   const id = crypto.randomUUID();
   const fila = await db.prepare(SQL_SUSCRIBIR)
-    .bind(id, email, carreraId, alta.carrera?.nombre ?? null, alta.ahora ?? null)
+    .bind(id, email, carreraId, alta.carrera?.nombre ?? null, alta.ahora ?? null, nuevoTokenBaja())
     .first<{ id: string }>();
   if (!fila) throw new Error('No se pudo guardar la suscripción.');
   return fila.id;
+}
+
+/**
+ * Token de baja vigente de una suscripción. Si falta o venció (90 días), se
+ * rota antes de armar el enlace; el token anterior deja de servir.
+ */
+export async function tokenDeBaja(db: D1Database, id: string, ahora?: string): Promise<string> {
+  if (typeof id !== 'string' || !UUID_ID.test(id)) throw new TypeError('ID de suscripción inválido.');
+  const fila = await db.prepare(`SELECT baja_token, baja_token_expira_at,
+    CASE WHEN ?2 IS NOT NULL THEN baja_token_expira_at >= ?2
+         ELSE baja_token_expira_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END AS vigente
+    FROM suscripciones_newsletter WHERE id = ?1`)
+    .bind(id.toLowerCase(), ahora ?? null)
+    .first<{ baja_token: string | null; vigente: number | null }>();
+  if (!fila) throw new Error('No se pudo preparar la baja.');
+  if (fila.baja_token && TOKEN_BAJA.test(fila.baja_token) && fila.vigente === 1) return fila.baja_token;
+  const token = nuevoTokenBaja();
+  await db.prepare(`UPDATE suscripciones_newsletter
+    SET baja_token = ?2,
+        baja_token_expira_at = strftime('%Y-%m-%dT%H:%M:%fZ', COALESCE(?3, 'now'), '+90 days'),
+        baja_token_legacy_hasta = NULL
+    WHERE id = ?1`).bind(id.toLowerCase(), token, ahora ?? null).run();
+  return token;
 }
 
 /**
@@ -63,11 +95,12 @@ export async function idParaBaja(db: D1Database, email: string): Promise<string>
   const correoNormalizado = correo(email);
   const id = crypto.randomUUID();
   const fila = await db.prepare(`
-    INSERT INTO suscripciones_newsletter(id, email, carrera_id, carrera_nombre, activo)
-    VALUES (?1, ?2, NULL, NULL, 0)
+    INSERT INTO suscripciones_newsletter(id, email, carrera_id, carrera_nombre, activo,
+      baja_token, baja_token_expira_at, baja_token_legacy_hasta)
+    VALUES (?1, ?2, NULL, NULL, 0, ?3, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+90 days'), NULL)
     ON CONFLICT(email, ifnull(carrera_id, 0)) DO UPDATE SET id = suscripciones_newsletter.id
     RETURNING id`)
-    .bind(id, correoNormalizado).first<{ id: string }>();
+    .bind(id, correoNormalizado, nuevoTokenBaja()).first<{ id: string }>();
   if (!fila) throw new Error('No se pudo preparar la baja del correo.');
   return fila.id;
 }
@@ -79,13 +112,23 @@ export async function idParaBaja(db: D1Database, email: string): Promise<string>
  * mail puede traer el id de la general, así que mirar sólo ese id dejaba la
  * suscripción viva.
  */
-export async function darDeBaja(db: D1Database, id: unknown): Promise<boolean> {
-  if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+export async function darDeBaja(db: D1Database, id: unknown, token?: unknown): Promise<boolean> {
+  if (typeof id !== 'string' || !UUID_ID.test(id)) {
     throw new TypeError('ID de suscripción inválido.');
   }
-  const fila = await db.prepare(`UPDATE suscripciones_newsletter SET activo = 0,
+  if (token !== undefined && (typeof token !== 'string' || !TOKEN_BAJA.test(token))) {
+    throw new TypeError('Token de baja inválido.');
+  }
+  const fila = await db.prepare(`SELECT email FROM suscripciones_newsletter
+    WHERE id = ?1 AND (
+      (?2 IS NOT NULL AND baja_token = ?2
+        AND baja_token_expira_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      OR (?2 IS NULL AND baja_token_legacy_hasta IS NOT NULL
+        AND baja_token_legacy_hasta >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    )`).bind(id.toLowerCase(), token ?? null).first<{ email: string }>();
+  if (!fila) return false;
+  const resultado = await db.prepare(`UPDATE suscripciones_newsletter SET activo = 0,
     updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-    WHERE email = (SELECT email FROM suscripciones_newsletter WHERE id = ?1)
-    RETURNING id`).bind(id.toLowerCase()).first();
-  return fila !== null;
+    WHERE email = ?1 RETURNING id`).bind(fila.email).first();
+  return resultado !== null;
 }

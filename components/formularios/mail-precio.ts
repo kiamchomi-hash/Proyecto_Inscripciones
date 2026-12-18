@@ -62,6 +62,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const esIdSuscripcion = (valor: unknown): valor is string =>
   typeof valor === 'string' && UUID.test(valor);
 
+/** Token vigente de la baja: 32 hex, rota al renovar el consentimiento. */
+export const esTokenBaja = (valor: unknown): valor is string =>
+  typeof valor === 'string' && /^[0-9a-f]{32}$/.test(valor);
+
 const escapar = (valor: string) =>
   valor
     .replace(/&/g, '&amp;')

@@ -1,10 +1,11 @@
 ---
 import Sitio from '../../layouts/Sitio.astro';
-import { esIdSuscripcion } from '@/components/formularios/mail-precio';
+import { esIdSuscripcion, esTokenBaja } from '@/components/formularios/mail-precio';
 import '@/estilos/newsletter/baja/baja.css';
 // Next recibe string[] ante parámetros repetidos: no tomamos el primero.
 const unico = (clave: string) => { const valores = Astro.url.searchParams.getAll(clave); return valores.length === 1 ? valores[0] : undefined; };
 const id = unico('id');
+const token = unico('token');
 const listo = unico('listo') === '1';
 // `listo=1` es sólo presentación heredada, no prueba ni dispara una escritura.
 ---
@@ -16,7 +17,7 @@ const listo = unico('listo') === '1';
       {listo ? <>
         <h1 class="bn-titulo">Listo, no vas a recibir más novedades.</h1>
         <p class="bn-texto">Si cambiás de idea, podés volver a suscribirte desde cualquier formulario del sitio.</p>
-      </> : !esIdSuscripcion(id) ? <>
+      </> : !esIdSuscripcion(id) || (token !== undefined && !esTokenBaja(token)) ? <>
         <h1 class="bn-titulo">El enlace no es válido</h1>
         <p class="bn-texto">Usá el enlace «Anular suscripción» que llega al pie de cada mail.</p>
       </> : <>
@@ -24,6 +25,7 @@ const listo = unico('listo') === '1';
         <p class="bn-texto">No te vamos a mandar más los mails de novedades de esta carrera.</p>
         <form method="post" action="/api/newsletter/baja">
           <input type="hidden" name="id" value={id} />
+          {token !== undefined && <input type="hidden" name="token" value={token} />}
           <button type="submit" class="bn-boton">Anular suscripción</button>
         </form>
       </>}

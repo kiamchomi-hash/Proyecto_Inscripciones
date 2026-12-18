@@ -20,7 +20,8 @@ test('baja compilada: GET/HEAD no escriben, POST confirma D1, inválidos y fallo
   await worker.applyD1Migrations('DB');
   const { DB } = await worker.getEnv();
   const id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-  await DB.prepare('INSERT INTO suscripciones_newsletter(id,email) VALUES (?,?)').bind(id, 'baja@example.invalid').run();
+  await DB.prepare(`INSERT INTO suscripciones_newsletter(id,email,baja_token,baja_token_expira_at,baja_token_legacy_hasta)
+    VALUES (?,?,'${'b'.repeat(32)}','2099-01-01T00:00:00.000Z','2099-01-01T00:00:00.000Z')`).bind(id, 'baja@example.invalid').run();
   assert.equal((await astro.fetch(`/newsletter/baja?id=${id}`)).status, 200);
   assert.equal((await astro.fetch('/newsletter/baja?listo=1')).status, 200);
   for (const method of ['GET', 'HEAD', 'PUT', 'DELETE']) {
@@ -58,7 +59,9 @@ test('baja compilada: en producción escribe en D1 y no queda en 503', async t =
   await worker.applyD1Migrations('DB');
   const { DB } = await worker.getEnv();
   const id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-  await DB.prepare('INSERT INTO suscripciones_newsletter(id,email) VALUES (?,?)').bind(id, 'baja-produccion@example.invalid').run();
+  await DB.prepare(`INSERT INTO suscripciones_newsletter(id,email,baja_token,baja_token_expira_at,baja_token_legacy_hasta)
+    VALUES (?,?,'${'c'.repeat(32)}','2099-01-01T00:00:00.000Z','2099-01-01T00:00:00.000Z')`)
+    .bind(id, 'baja-produccion@example.invalid').run();
   const r = await astro.fetch(`/api/newsletter/baja?id=${id}`, { method: 'POST', body: 'List-Unsubscribe=One-Click' });
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { ok: true });
