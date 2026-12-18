@@ -15,7 +15,7 @@ export async function listarCatalogoPublico(db: D1Database): Promise<CarreraCata
   // COLUMNAS_CATALOGO es una constante del código, nunca texto recibido por API.
   const filas = await db.prepare(`SELECT ${COLUMNAS_CATALOGO},
     CASE WHEN json_type(slides) = 'array' AND json_array_length(slides) > 0 THEN 1 ELSE 0 END AS tieneSlides
-    FROM carreras WHERE activa = 1 ORDER BY orden NULLS LAST, id`).all<FilaCatalogo>();
+    FROM carreras WHERE activa = 1 ORDER BY ifnull(orden, 2147483647), id`).all<FilaCatalogo>();
   return filas.results.filter(esCarreraVisible).map(fila => ({
     ...fila, activa: fila.activa === 1, destacada: fila.destacada === 1,
     nueva: fila.nueva === 1, proximamente: fila.proximamente === 1,

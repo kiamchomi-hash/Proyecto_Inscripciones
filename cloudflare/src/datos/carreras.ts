@@ -12,9 +12,9 @@ export type CarreraLista = Pick<Carrera, 'id' | 'nombre' | 'nivel' | 'prefix' | 
 type FilaLista = Pick<Fila, 'id' | 'nombre' | 'nivel' | 'prefix' | 'duracion' | 'proximamente'>;
 
 const SQL_PUBLICAS = `SELECT ${COLUMNAS_CARRERA_PUBLICA} FROM carreras
-  WHERE activa=1 ORDER BY orden NULLS LAST, id`;
+  WHERE activa=1 ORDER BY ifnull(orden, 2147483647), id`;
 const SQL_LISTA = `SELECT id, nombre, nivel, prefix, duracion, proximamente FROM carreras
-  WHERE activa=1 ORDER BY orden NULLS LAST, id`;
+  WHERE activa=1 ORDER BY ifnull(orden, 2147483647), id`;
 
 function aPublica(f: Fila): Carrera {
   return carreraAPublica({

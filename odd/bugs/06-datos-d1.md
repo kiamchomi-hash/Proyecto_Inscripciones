@@ -111,7 +111,7 @@ sin ejecutar nada contra D1: sólo lectura de archivos.
 
 ## Hallazgo 6 — baja — Índice del catálogo no usable por `NULLS LAST`
 
-- **No aplicado.** Es rendimiento, no corrección; requiere un índice de expresión y una migración.
+- **Arreglado (17/12/2026).** Migración `0020_indice_catalogo_nullslast.sql` con índice de expresión `carreras(ifnull(orden, 2147483647), id) WHERE activa = 1`, aplicada en D1 producción. Las 7 consultas del catálogo ordenan por la misma expresión; prueba `tests/indice-catalogo.test.mjs` verifica por `EXPLAIN QUERY PLAN` que usa el índice sin `TEMP B-TREE` y que los `NULL` siguen al final.
 
 - Ubicación: cloudflare/migrations/0001.sql:29 (índice) contra cloudflare/src/datos/repositorio.ts:18 y cloudflare/src/datos/carreras.ts:12
 - Qué está mal: el índice es `carreras_catalogo_orden ON carreras(orden, id) WHERE activa = 1`

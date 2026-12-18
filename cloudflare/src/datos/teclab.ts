@@ -31,7 +31,7 @@ export async function carrerasDeTeclab(db: D1Database): Promise<CarreraCatalogo[
   const filas = await db.prepare(`SELECT ${COLUMNAS_CATALOGO},
     CASE WHEN json_type(slides) = 'array' AND json_array_length(slides) > 0 THEN 1 ELSE 0 END AS tieneSlides
     FROM carreras WHERE activa = 1 AND nivel IN (?1, ?2, ?3)
-    ORDER BY orden NULLS LAST, id`).bind(...NIVELES_TECLAB).all<FilaCatalogo>();
+    ORDER BY ifnull(orden, 2147483647), id`).bind(...NIVELES_TECLAB).all<FilaCatalogo>();
   return filas.results
     .filter(fila => esCarreraVisible(fila) && (esTeclab(fila) || esCursoTeclab(fila)))
     .map(fila => ({
@@ -51,7 +51,7 @@ export async function carrerasDeTeclab(db: D1Database): Promise<CarreraCatalogo[
  */
 export async function opcionesInscripcionTeclab(db: D1Database): Promise<CarreraOpcion[]> {
   const filas = await db.prepare(`SELECT id, nombre, nivel, duracion, proximamente FROM carreras
-    WHERE activa = 1 ORDER BY orden NULLS LAST, id`).all<{
+    WHERE activa = 1 ORDER BY ifnull(orden, 2147483647), id`).all<{
     id: number; nombre: string; nivel: string; duracion: string | null; proximamente: number;
   }>();
   return filas.results
