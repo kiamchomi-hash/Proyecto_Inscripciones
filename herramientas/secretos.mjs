@@ -35,6 +35,7 @@ const ENLACES_SKILLS_PUBLICOS = Object.freeze({
   '.agents/skills/google-design-ia': '../../.claude/skills/google-design-ia',
   '.agents/skills/locucion': '../../.claude/skills/locucion',
   '.agents/skills/pista-musical': '../../.claude/skills/pista-musical',
+  '.agents/skills/folletos-carrera-teclab': '../../.claude/skills/folletos-carrera-teclab',
 });
 
 /**

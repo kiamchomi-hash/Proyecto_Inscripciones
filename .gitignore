@@ -66,6 +66,7 @@ DOCUMENTACION_PROYECTO.md
 # archivos de referencia que se leen entre sí, no un SKILL.md suelto.
 !/.agents/skills/security-audit
 !/.agents/skills/modelos-tear
+!/.agents/skills/folletos-carrera-teclab
 /.agents/skills/*/**
 # Lo genera `npx skills add`; no se versiona con los enlaces selectivos.
 skills-lock.json
