@@ -115,17 +115,55 @@ interface Suscripcion {
   id: string;
   email: string;
   carrera_id: number;
+  ultimo_envio_at: string | null;
+}
+
+interface CursorNewsletter {
+  ultimo_envio_at: string | null;
+  ultimo_id: string | null;
+}
+
+async function leerCursorNewsletter(db: D1Database): Promise<CursorNewsletter | null> {
+  const fila = await db.prepare(`SELECT ultimo_envio_at, ultimo_id FROM newsletter_barrido WHERE id = 1`)
+    .first<CursorNewsletter>();
+  return fila?.ultimo_id ? fila : null;
+}
+
+async function guardarCursorNewsletter(db: D1Database, fila: Suscripcion): Promise<void> {
+  await db.prepare(`INSERT INTO newsletter_barrido(id, ultimo_envio_at, ultimo_id, actualizado_at)
+    VALUES (1, ?1, ?2, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    ON CONFLICT(id) DO UPDATE SET
+      ultimo_envio_at = excluded.ultimo_envio_at,
+      ultimo_id = excluded.ultimo_id,
+      actualizado_at = excluded.actualizado_at`).bind(fila.ultimo_envio_at, fila.id).run();
 }
 
 /**
  * Candidatas con la misma regla que el handler vigente, resuelta en SQL para no
  * traer suscripciones que no pueden salir. El orden es el de Next: primero las
- * que nunca recibieron, después por fecha ascendente.
+ * que nunca recibieron, después por fecha ascendente; el id desempata y sirve
+ * de clave para el cursor rotativo.
  */
-async function suscripcionesCandidatas(db: D1Database, limite: string, hoy: string) {
+async function suscripcionesCandidatas(
+  db: D1Database, limite: string, hoy: string, cursor: CursorNewsletter | null,
+) {
   const niveles = CASAS_CON_PRECIO.flatMap(casa => CASAS[casa].niveles);
   const marcadores = niveles.map((_, i) => `?${i + 1}`).join(',');
-  const filas = await db.prepare(`SELECT s.id, s.email, s.carrera_id
+  const base: Array<string | number | null> = [...niveles, hoy, limite];
+  let condicionCursor = '';
+  if (cursor?.ultimo_id) {
+    const env = cursor.ultimo_envio_at ? 1 : 0;
+    condicionCursor = `AND (
+      (s.ultimo_envio_at IS NOT NULL) > ?${base.length + 1}
+      OR ((s.ultimo_envio_at IS NOT NULL) = ?${base.length + 1} AND (
+        COALESCE(s.ultimo_envio_at, '') > COALESCE(?${base.length + 2}, '')
+        OR (COALESCE(s.ultimo_envio_at, '') = COALESCE(?${base.length + 2}, '')
+          AND s.id > ?${base.length + 3})
+      ))
+    )`;
+    base.push(env, cursor.ultimo_envio_at, cursor.ultimo_id);
+  }
+  const filas = await db.prepare(`SELECT s.id, s.email, s.carrera_id, s.ultimo_envio_at
     FROM suscripciones_newsletter s
     JOIN carreras c ON c.id = s.carrera_id
     JOIN precios_privados p ON p.carrera_id = c.id
@@ -133,9 +171,10 @@ async function suscripcionesCandidatas(db: D1Database, limite: string, hoy: stri
       AND c.nivel IN (${marcadores})
       AND p.vigente_hasta >= ?${niveles.length + 1}
       AND (s.ultimo_envio_at IS NULL OR s.ultimo_envio_at <= ?${niveles.length + 2})
-    ORDER BY (s.ultimo_envio_at IS NOT NULL), s.ultimo_envio_at ASC
+      ${condicionCursor}
+    ORDER BY (s.ultimo_envio_at IS NOT NULL), s.ultimo_envio_at ASC, s.id ASC
     LIMIT ${POR_CORRIDA}`)
-    .bind(...niveles, hoy, limite).all<Suscripcion>();
+    .bind(...base).all<Suscripcion>();
   return filas.results;
 }
 
@@ -194,9 +233,16 @@ export async function manejarNewsletter(
   }
   if (vigentes.size === 0) return respuesta(resumen);
 
+  let cursor: CursorNewsletter | null = null;
   let candidatas: Suscripcion[];
   try {
-    candidatas = await suscripcionesCandidatas(db, limite, hoy);
+    cursor = await leerCursorNewsletter(db);
+    candidatas = await suscripcionesCandidatas(db, limite, hoy, cursor);
+    if (candidatas.length === 0 && cursor) {
+      // Se agotó la ventana después del cursor: se da la vuelta al principio.
+      cursor = null;
+      candidatas = await suscripcionesCandidatas(db, limite, hoy, null);
+    }
   } catch (error) {
     console.error('[newsletter] No se pudieron leer las suscripciones', { code: codigoDe(error) });
     return respuesta({ error: 'No se pudo leer la base', ...resumen }, 500);
@@ -206,9 +252,12 @@ export async function manejarNewsletter(
   const reloj = entorno.ahora ? async () => (entorno.ahora!().toISOString()) : () => leerRelojBase(db);
 
   // De a uno: el proveedor de correo limita la tasa y un fallo no frena al resto.
+  let ultimaProcesada: Suscripcion | null = null;
   for (const suscripcion of candidatas) {
+    if (Date.now() - arranque > PLAZO_MS) break;
+    ultimaProcesada = suscripcion;
     const datos = vigentes.get(suscripcion.carrera_id);
-    if (!datos || Date.now() - arranque > PLAZO_MS) {
+    if (!datos) {
       resumen.salteados += 1;
       continue;
     }
@@ -323,6 +372,13 @@ export async function manejarNewsletter(
     }
   }
 
+  if (ultimaProcesada) {
+    try {
+      await guardarCursorNewsletter(db, ultimaProcesada);
+    } catch (error) {
+      console.error('[newsletter] No se pudo guardar el cursor', { code: codigoDe(error) });
+    }
+  }
   console.info('[newsletter] Corrida terminada', resumen);
   // Si no salió ninguno y hubo intentos fallidos, el cron tiene que verlo: un
   // 200 acá deja la corrida como exitosa aunque no llegue nada a nadie.

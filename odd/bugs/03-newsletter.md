@@ -29,7 +29,7 @@ Sector revisado: `cloudflare/src/api/newsletter.ts`, `cloudflare/src/api/newslet
 
 ## Hallazgo 3 — media — el `LIMIT 50` sin cursor deja filas trabadas al frente y puede frenar todo el envío
 
-- **No aplicado.** La solución correcta es el mismo cursor durable del outbox (`outbox_barrido`), y eso pide una migración nueva.
+- **Arreglado (18/12/2026).** Migración `0022_newsletter_barrido.sql` (tabla `newsletter_barrido` con cursor clave `(ultimo_envio_at, id)`), aplicada en D1 producción. El barrido pide 50 después del cursor, guarda la última fila procesada y da la vuelta al principio si no quedan más; así las filas trabadas al frente no bloquean a las siguientes. Prueba nueva en `tests/newsletter.test.mjs` con 51 inválidas y una válida al final.
 
 - Ubicación: `cloudflare/src/api/newsletter.ts:121-134` (consulta de candidatas y el `LIMIT` de `POR_CORRIDA`), `cloudflare/src/api/newsletter.ts:184-207` (salteos sin reclamar), `cloudflare/src/api/newsletter.ts:29` (`POR_CORRIDA = 50`).
 - Qué está mal: la consulta ordena por `(s.ultimo_envio_at IS NOT NULL), s.ultimo_envio_at ASC` y corta en 50 sin cursor ni rotación. Las filas que se saltean antes de reclamar (correo con forma inválida importado, `:192-193`, o carrera sin entrada en `vigentes`, `:207`) conservan `ultimo_envio_at NULL`, así que vuelven a ocupar las primeras posiciones en cada corrida y nunca salen de la ventana. Con 50 o más de esas, ninguna otra suscripción recibe nada. El proyecto ya resolvió ese problema para el outbox con `outbox_barrido` (`cloudflare/src/operativa/outbox.ts:151`), pero no para el newsletter.

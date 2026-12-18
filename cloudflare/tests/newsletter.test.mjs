@@ -77,6 +77,28 @@ async function estadoClaim(db, id = UUID_A) {
     .bind(id).first();
 }
 
+test('newsletter: el cursor saltea filas trabadas al frente y llega a las siguientes', async t => {
+  const { db } = await crearD1(t);
+  await carreraTeclab(db);
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  // 51 filas con correo inválido ordenadas antes que la válida.
+  for (let n = 0; n <= 50; n += 1) {
+    await suscripcion(db, { id: id(n), email: `mal${n}@example.invalid\r\nBcc: x@y.invalid` });
+  }
+  const valida = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  await suscripcion(db, { id: valida, email: 'ok@example.invalid' });
+  const enviados = [];
+  const mail = async pedido => { enviados.push(pedido.para); return 'enviado'; };
+
+  const primera = await manejarNewsletter(pedir({ authorization: 'Bearer secreto-sintetico' }), db, entorno(mail));
+  assert.deepEqual(await primera.json(), { candidatas: 50, enviados: 0, salteados: 50, fallidos: 0 });
+  assert.equal((await db.prepare('SELECT ultimo_id FROM newsletter_barrido WHERE id=1').first()).ultimo_id, id(49));
+
+  const segunda = await manejarNewsletter(pedir({ authorization: 'Bearer secreto-sintetico' }), db, entorno(mail));
+  assert.deepEqual(await segunda.json(), { candidatas: 2, enviados: 1, salteados: 1, fallidos: 0 });
+  assert.deepEqual(enviados, ['ok@example.invalid']);
+});
+
 test('newsletter: autenticación, configuración ausente y base caída fallan cerrado', async t => {
   const { db } = await crearD1(t);
   let llamadas = 0;
