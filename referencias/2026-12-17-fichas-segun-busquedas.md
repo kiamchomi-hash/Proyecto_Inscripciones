@@ -19,3 +19,8 @@ el mismo día: es una carrera de Teclab, no de la universidad. Medir a los 28 d�
 - https://21.edu.ar/carreras-y-programas (duración vigente de Martillero)
 - Fichas publicadas en https://www.siglo21sur.com/carreras/ (duración, título y enfoque de cada carrera)
 - https://www.siglo21sur.com/sitemap.xml (slugs)
+
+## 18/12/2026
+
+- Las fichas de Teclab dejan de llevar «Siglo 21» en el título (plantilla y Gestión Hotelera), a pedido del usuario.
+- Quedan en `sql/` para cargar en D1, aprobados por el usuario: `2026-12-17-faq-escribania.sql` (siete preguntas frecuentes) y `2026-12-17-duracion-martillero.sql` (2 años y medio).

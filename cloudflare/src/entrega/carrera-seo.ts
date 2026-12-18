@@ -70,7 +70,7 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     description: 'Título oficial en 2 años, 100% online, con certificación intermedia de Auxiliar Contable. Estudiá contabilidad, impuestos y estados contables en Teclab.',
   },
   'Tecnicatura Superior en Gestión Hotelera': {
-    title: 'Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21',
+    title: 'Tecnicatura Superior en Gestión Hotelera | Teclab',
     description: 'Estudiá hotelería y gestión hotelera a distancia: reservas, recepción, eventos y administración de alojamientos. Título oficial de Teclab en 2 años, online.',
   },
   'Tecnicatura en Marketing y Publicidad Digital': {
@@ -158,14 +158,18 @@ const POR_SLUG: Record<string, { title?: string; description?: string }> = {
 export function tituloCarrera(carrera: Carrera) {
   const completo = carreraFullName(carrera);
   const teclab = esTeclab(carrera) || esCursoTeclab(carrera);
-  const sufijos = teclab ? [' | Teclab · Siglo 21'] : [' a Distancia | Siglo 21', ' | Siglo 21'];
+  // Las fichas de Teclab no llevan «Siglo 21» en el título: son carreras de
+  // Teclab (pedido del usuario, 18/12/2026). El presupuesto sigue siendo el que
+  // tenían con « · Siglo 21», así cada ficha conserva el nombre que ya mostraba.
+  const sufijos = teclab ? [' | Teclab'] : [' a Distancia | Siglo 21', ' | Siglo 21'];
+  const presupuesto = teclab ? 61 - ' · Siglo 21'.length : 61;
   const minimo = teclab ? ' | Teclab' : sufijos.at(-1)!;
   const tecnico = teclab && completo.startsWith('Tecnicatura Superior en ')
     ? completo.replace('Tecnicatura Superior en ', 'Tecnicatura en ') : null;
   const nombres = [completo, tecnico, carrera.nombre_corto]
     .filter((n): n is string => Boolean(n)).filter((n, i, arr) => arr.indexOf(n) === i);
   for (const nombre of nombres) for (const sufijo of sufijos) {
-    if (nombre.length + sufijo.length <= 61) return `${nombre}${sufijo}`;
+    if (nombre.length + sufijo.length <= presupuesto) return `${nombre}${sufijo}`;
   }
   const corto = `${nombres.at(-1)}${minimo}`;
   return corto.length <= 66 ? corto : completo;
