@@ -238,7 +238,11 @@ export async function manejarProgramado(
       ...(contexto.db ? { precios: lectorDePrecios(contexto.db) } : {}),
     })
     : tarea === 'newsletter'
-      ? await manejarNewsletter(request, contexto.db, { secretoCron: contexto.secretoCron, mail: contexto.mail })
+      ? await manejarNewsletter(request, contexto.db, {
+        secretoCron: contexto.secretoCron,
+        mail: contexto.mail,
+        ...(telegram ? { avisar: (texto: string) => telegram(texto) } : {}),
+      })
       : await manejarRecordatorio(request, contexto.db, { secretoCron: contexto.secretoCron, telegram });
 
   const cuerpo = await respuesta.json().catch(() => null);

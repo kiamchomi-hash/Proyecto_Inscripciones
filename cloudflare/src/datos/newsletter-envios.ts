@@ -4,8 +4,10 @@
  * que aquella no puede sola:
  *
  * - dos corridas simultáneas no mandan el mismo mail;
- * - un envío que quedó en duda no se repite a ciegas. `en-curso` y `ambiguo`
- *   sólo se resuelven a mano, como el reclamo del outbox.
+ * - un envío que quedó en duda no se repite a ciegas. Al reclamar queda
+ *   `en-curso` (todavía no se llamó al proveedor); justo antes del envío pasa a
+ *   `ambiguo` para marcar que ya cruzó la frontera externa. Un `en-curso`
+ *   vencido sin llamada se libera solo; un `ambiguo` espera revisión manual.
  *
  * Un rechazo conocido (`error`) sí se puede reintentar: el proveedor dijo que
  * no aceptó y el siguiente barrido vuelve a reclamar la fila.
@@ -57,9 +59,45 @@ export async function reclamarEnvio(
 export async function liberarReclamo(db: D1Database, suscripcionId: string, token: string): Promise<boolean> {
   validar(suscripcionId, token);
   const fila = await db.prepare(`DELETE FROM newsletter_envios
-    WHERE suscripcion_id = ?1 AND token = ?2 AND estado = 'en-curso' RETURNING suscripcion_id`)
+    WHERE suscripcion_id = ?1 AND token = ?2 AND estado IN ('en-curso', 'ambiguo') RETURNING suscripcion_id`)
     .bind(suscripcionId, token).first();
   return fila !== null;
+}
+
+/**
+ * Marca la frontera externa: a partir de acá el mail pudo haber salido. Si el
+ * proceso muere, la fila queda `ambiguo` (no se reintenta sola).
+ */
+export async function marcarLlamado(db: D1Database, suscripcionId: string, token: string, ahora: string): Promise<boolean> {
+  validar(suscripcionId, token);
+  const fila = await db.prepare(`UPDATE newsletter_envios
+    SET estado = 'ambiguo', ultimo_error = NULL, updated_at = ?3
+    WHERE suscripcion_id = ?1 AND token = ?2 AND estado = 'en-curso' RETURNING suscripcion_id`)
+    .bind(suscripcionId, token, ahora).first();
+  return fila !== null;
+}
+
+/**
+ * Libera reclamos `en-curso` vencidos: como todavía no pasaron a `ambiguo`,
+ * no se llamó al proveedor y la próxima corrida los puede tomar de nuevo.
+ */
+export async function liberarReclamosVencidos(db: D1Database, ahora: Date, minutos = 15): Promise<number> {
+  const corte = new Date(ahora.getTime() - minutos * 60_000).toISOString();
+  const { results } = await db.prepare(`DELETE FROM newsletter_envios
+    WHERE estado = 'en-curso' AND updated_at <= ?1 RETURNING suscripcion_id`)
+    .bind(corte).all<{ suscripcion_id: string }>();
+  return results.length;
+}
+
+/** Cuenta filas en duda o en curso con más de `horas` sin resolverse. */
+export async function contarEnviosTrabados(db: D1Database, ahora: Date, horas = 24) {
+  const corte = new Date(ahora.getTime() - horas * 60 * 60 * 1000).toISOString();
+  const { results } = await db.prepare(`SELECT estado, COUNT(*) AS n FROM newsletter_envios
+    WHERE estado IN ('en-curso', 'ambiguo') AND updated_at <= ?1 GROUP BY estado`)
+    .bind(corte).all<{ estado: string; n: number }>();
+  const enCurso = results.find(fila => fila.estado === 'en-curso')?.n ?? 0;
+  const ambiguo = results.find(fila => fila.estado === 'ambiguo')?.n ?? 0;
+  return { total: enCurso + ambiguo, enCurso, ambiguo };
 }
 
 /**
@@ -73,7 +111,7 @@ export async function confirmarEnvio(
   validar(suscripcionId, token);
   const resultados = await db.batch([
     db.prepare(`UPDATE newsletter_envios SET estado = 'enviado', ultimo_error = NULL,
-      updated_at = ?3 WHERE suscripcion_id = ?1 AND token = ?2 AND estado = 'en-curso'`)
+      updated_at = ?3 WHERE suscripcion_id = ?1 AND token = ?2 AND estado IN ('en-curso', 'ambiguo')`)
       .bind(suscripcionId, token, ahora),
     db.prepare(`UPDATE suscripciones_newsletter SET ultimo_envio_at = ?2, updated_at = ?2
       WHERE id = ?1 AND changes() = 1`).bind(suscripcionId, ahora),
@@ -91,7 +129,7 @@ async function marcar(
     ? String(codigo).replace(/[^\w.-]+/g, '-').slice(0, 120) || null
     : null;
   const fila = await db.prepare(`UPDATE newsletter_envios SET estado = ?3, ultimo_error = ?4,
-    updated_at = ?5 WHERE suscripcion_id = ?1 AND token = ?2 AND estado = 'en-curso'
+    updated_at = ?5 WHERE suscripcion_id = ?1 AND token = ?2 AND estado IN ('en-curso', 'ambiguo')
     RETURNING suscripcion_id`)
     .bind(suscripcionId, token, estado, limpio, ahora).first();
   return fila !== null;

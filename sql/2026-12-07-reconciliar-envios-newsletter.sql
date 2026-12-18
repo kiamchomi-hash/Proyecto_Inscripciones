@@ -1,9 +1,11 @@
 -- Reconciliación manual de los envíos del newsletter que quedaron en duda.
 --
--- `newsletter_envios` no se resuelve solo: `en-curso` y `ambiguo` pueden
--- corresponder a un mail que el proveedor aceptó, y reintentarlo duplicaría el
--- envío. Este script documenta las dos salidas posibles; elegir una es una
--- decisión de quien operó.
+-- `newsletter_envios` no se resuelve solo: `ambiguo` puede corresponder a un
+-- mail que el proveedor aceptó, y reintentarlo duplicaría el envío. Los
+-- `en-curso` vencidos sin llamada se liberan solos en la corrida del cron; los
+-- `ambiguo` con más de 24 h avisan por Telegram y esperan esta revisión manual.
+-- Este script documenta las dos salidas posibles; elegir una es una decisión
+-- de quien operó.
 --
 -- 1) Se comprobó en el proveedor que el mail salió: marcar como enviado y
 --    actualizar el último envío de la suscripción.

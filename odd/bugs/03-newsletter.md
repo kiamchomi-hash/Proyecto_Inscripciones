@@ -38,7 +38,7 @@ Sector revisado: `cloudflare/src/api/newsletter.ts`, `cloudflare/src/api/newslet
 
 ## Hallazgo 4 — media — un reclamo `en-curso` o `ambiguo` queda trabado para siempre y no hay forma de reconciliarlo
 
-- **Parcial.** Se documentó la reconciliación en `sql/2026-12-07-reconciliar-envios-newsletter.sql`, con las dos salidas posibles. La automatización sigue pendiente a propósito: no se puede reintentar a ciegas.
+- **Arreglado (17/12/2026).** Al reclamar queda `en-curso`; justo antes de llamar al proveedor pasa a `ambiguo` (`marcarLlamado`), así un `en-curso` sin llamada se puede liberar solo si venció (>15 min) al inicio de cada corrida. Un `ambiguo` nunca se reenvía a ciegas: si lleva >24 h se avisa por Telegram (`entorno.avisar`) y queda para reconciliación manual (SQL documentado). Pruebas nuevas en `tests/newsletter.test.mjs`.
 
 - Ubicación: `cloudflare/src/datos/newsletter-envios.ts:25-46` (`SQL_RECLAMAR`), `cloudflare/src/datos/newsletter-envios.ts:5-11` (comentario del contrato), `cloudflare/src/api/newsletter.ts:196-208`.
 - Qué está mal: el upsert del reclamo sólo permite volver a tomarlo en `error`, o en `enviado` cuando ya pasaron los siete días; `en-curso` y `ambiguo` no tienen vencimiento ni reintento. Si el isolate muere después de `reclamarEnvio` y antes de llamar al transporte, la suscripción no vuelve a recibir nunca más, y la corrida sólo lo cuenta como «salteado» (`cloudflare/src/api/newsletter.ts:207`). Busqué en `cloudflare/src`, `herramientas` y `cloudflare/scripts` una ruta o un script que resetee esos estados: no existe; el outbox sí tiene el suyo (`cloudflare/src/operativa/outbox.ts:177`).

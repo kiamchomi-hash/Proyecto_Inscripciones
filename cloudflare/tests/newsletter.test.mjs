@@ -247,12 +247,69 @@ test('newsletter: si falla la confirmación local el reclamo no se libera', asyn
     pedir({ authorization: 'Bearer secreto-sintetico' }), db, entorno(mail),
   );
   assert.equal((await primera.json()).fallidos, 1);
-  assert.equal((await estadoClaim(db)).estado, 'en-curso');
+  assert.equal((await estadoClaim(db)).estado, 'ambiguo');
   const segunda = await manejarNewsletter(
     pedir({ authorization: 'Bearer secreto-sintetico' }), db, entorno(mail),
   );
   assert.equal((await segunda.json()).salteados, 1);
   assert.equal(llamadas, 1, 'el mail ya salió: no se repite a ciegas');
+});
+
+test('newsletter: un reclamo en-curso vencido sin llamada se libera y se reenvía', async t => {
+  const { db } = await crearD1(t);
+  await carreraTeclab(db);
+  await suscripcion(db);
+  await db.prepare(`INSERT INTO newsletter_envios(suscripcion_id, token, estado, updated_at)
+    VALUES (?1, '22222222-2222-4222-8222-222222222222', 'en-curso', '2026-10-25T10:00:00.000Z')`)
+    .bind(UUID_A).run();
+  let llamadas = 0;
+  const r = await manejarNewsletter(
+    pedir({ authorization: 'Bearer secreto-sintetico' }), db,
+    entorno(async () => { llamadas += 1; return 'enviado'; }),
+  );
+  assert.equal((await r.json()).enviados, 1);
+  assert.equal(llamadas, 1);
+  assert.equal((await estadoClaim(db)).estado, 'enviado');
+});
+
+test('newsletter: un en-curso reciente no se libera mientras puede estar en curso', async t => {
+  const { db } = await crearD1(t);
+  await carreraTeclab(db);
+  await suscripcion(db);
+  await db.prepare(`INSERT INTO newsletter_envios(suscripcion_id, token, estado, updated_at)
+    VALUES (?1, '22222222-2222-4222-8222-222222222222', 'en-curso', '2026-10-25T11:55:00.000Z')`)
+    .bind(UUID_A).run();
+  let llamadas = 0;
+  const r = await manejarNewsletter(
+    pedir({ authorization: 'Bearer secreto-sintetico' }), db,
+    entorno(async () => { llamadas += 1; return 'enviado'; }),
+  );
+  assert.equal((await r.json()).salteados, 1);
+  assert.equal(llamadas, 0);
+  assert.equal((await estadoClaim(db)).estado, 'en-curso');
+});
+
+test('newsletter: un ambiguo de más de 24 h avisa sin reenviarlo', async t => {
+  const { db } = await crearD1(t);
+  await carreraTeclab(db);
+  await suscripcion(db);
+  await db.prepare(`INSERT INTO newsletter_envios(suscripcion_id, token, estado, updated_at)
+    VALUES (?1, '22222222-2222-4222-8222-222222222222', 'ambiguo', '2026-10-23T10:00:00.000Z')`)
+    .bind(UUID_A).run();
+  const avisos = [];
+  let llamadas = 0;
+  const r = await manejarNewsletter(
+    pedir({ authorization: 'Bearer secreto-sintetico' }), db,
+    entorno(async () => { llamadas += 1; return 'enviado'; }, {
+      avisar: async texto => { avisos.push(texto); return 'enviado'; },
+    }),
+  );
+  assert.equal((await r.json()).salteados, 1);
+  assert.equal(llamadas, 0, 'un ambiguo no se reenvía');
+  assert.equal(avisos.length, 1);
+  assert.match(avisos[0], /1 envío\(s\) trabado/);
+  assert.match(avisos[0], /ambiguo: 1/);
+  assert.equal((await estadoClaim(db)).estado, 'ambiguo');
 });
 
 test('recordatorio de Teclab: autenticación, filtro y fallo de base avisado', async t => {

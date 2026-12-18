@@ -6,7 +6,8 @@ import { esCarreraVisible } from '../../../components/index/types.ts';
 import { BASE_PROD } from '../../../lib/vigilancia-esperado.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
 import {
-  confirmarEnvio, liberarReclamo, marcarAmbiguo, marcarRechazo, reclamarEnvio,
+  confirmarEnvio, contarEnviosTrabados, liberarReclamo, liberarReclamosVencidos,
+  marcarAmbiguo, marcarLlamado, marcarRechazo, reclamarEnvio,
 } from '../datos/newsletter-envios.ts';
 import { ErrorAmbiguo, ErrorRechazo, type PedidoMail, type Transportes } from '../operativa/consumidores.ts';
 import { rechazoBearer } from './auth.ts';
@@ -55,6 +56,8 @@ interface FilaCarreraPrecio {
 export interface EntornoNewsletter {
   secretoCron?: string;
   mail?: Transportes['mail'];
+  /** Aviso opcional (Telegram en producción) para filas trabadas > 24 h. */
+  avisar?: (texto: string) => Promise<unknown>;
   /** Sólo para pruebas de frontera; en runtime se usa el reloj normal. */
   ahora?: () => Date;
 }
@@ -160,6 +163,24 @@ export async function manejarNewsletter(
   const limite = new Date(ahora.getTime() - DIAS_ENTRE_ENVIOS * DIA_MS).toISOString();
   const hoy = fechaArgentina(ahora);
 
+  try {
+    const liberados = await liberarReclamosVencidos(db, ahora);
+    if (liberados > 0) console.warn('[newsletter] Reclamos vencidos liberados', { liberados });
+    const trabados = await contarEnviosTrabados(db, ahora);
+    if (trabados.total > 0) {
+      console.warn('[newsletter] Envíos trabados para reconciliar', trabados);
+      if (entorno.avisar) {
+        try {
+          await entorno.avisar(`⚠️ Newsletter: ${trabados.total} envío(s) trabado(s) hace más de 24 h (en-curso: ${trabados.enCurso}, ambiguo: ${trabados.ambiguo}).`);
+        } catch (error) {
+          console.error('[newsletter] No se pudo avisar de los envíos trabados', { code: codigoDe(error) });
+        }
+      }
+    }
+  } catch (error) {
+    console.error('[newsletter] No se pudieron reconciliar los reclamos', { code: codigoDe(error) });
+  }
+
   let vigentes: Map<number, Vigente>;
   try {
     vigentes = await carrerasConPrecioVigente(db, ahora);
@@ -220,6 +241,19 @@ export async function manejarNewsletter(
       limitar: false,
       newsletter: { bajaUrl, encabezados: encabezadosBaja(suscripcion.id) },
     };
+
+    // A partir de acá se cruza la frontera externa: si el proceso muere, queda
+    // `ambiguo` para reconciliación manual y no se reenvía a ciegas.
+    try {
+      if (!await marcarLlamado(db, suscripcion.id, token, marca)) {
+        resumen.salteados += 1;
+        continue;
+      }
+    } catch (error) {
+      console.error('[newsletter] No se pudo marcar el inicio del envío', { code: codigoDe(error) });
+      resumen.fallidos += 1;
+      continue;
+    }
 
     let resultado: Awaited<ReturnType<NonNullable<Transportes['mail']>>>;
     try {
