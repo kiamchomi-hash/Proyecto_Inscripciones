@@ -16,6 +16,9 @@ const { default: FaqPage } = cargarTypescript('components/faq-page.tsx', {
   '@/components/turnstile-widget': { default: () => null, __esModule: true },
   '@/lib/sede': { MAPS_URL: 'https://example.test/mapa', MAPS_EMBED_SRC: 'https://example.test/embed', MAPS_TITLE: 'Mapa' },
   '@/lib/analytics': { trackPreguntaFaq: () => {} },
+  '@/components/formularios/idempotencia': {
+    useIdempotencia: () => ({ actual: () => 'idempotencia-sintetica', limpiar: () => {} }),
+  },
 });
 
 test('cada pregunta del FAQ controla un panel que existe', () => {

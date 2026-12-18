@@ -28,6 +28,7 @@ test('si el envío falla, no confirma y conserva los datos para reintentar', asy
       trackConsulta: () => assert.fail('un envío fallido no cuenta como consulta'),
       tipoFalloTecnicoFormulario: () => null,
       setToken: () => {}, setCaptchaKey: () => {}, setCaptchaVencido: () => {},
+      idem: { actual: () => 'idempotencia-sintetica', limpiar: () => {} },
       fetch: async (_url, opciones) => {
         solicitudes.push(JSON.parse(opciones.body));
         if (!respuesta) throw new Error('red');
@@ -124,6 +125,7 @@ test('el formulario de usuario de Teclab confirma con el aviso simple, sin preci
     setPreinscripcionEnviada: () => assert.fail('no es una preinscripción'), setPrecioCarrera: () => assert.fail('no trae precio'),
     irAPaso: p => pasos.push(p), setListo: v => { listo = v; },
     trackConsulta: () => {}, tipoFalloTecnicoFormulario: () => null,
+    idem: { actual: () => 'idempotencia-sintetica', limpiar: () => {} },
     fetch: async (_url, opciones) => {
       assert.equal(JSON.parse(opciones.body).payload.tipoFormulario, 'usuario');
       return { ok: true, status: 201, json: async () => ({ ok: true }) };
@@ -155,6 +157,7 @@ test('el submit normal conserva una consulta por casa y confirma sin depender de
         setPreinscripcionEnviada:v=>{confirmada=v;}, setPrecioCarrera:p=>precios.push(p),
         irAPaso:p=>pasos.push(p), setListo:()=>assert.fail('no debe quedar sobre el formulario largo'),
         trackConsulta:()=>{}, tipoFalloTecnicoFormulario:()=>null,
+        idem: { actual: () => 'idempotencia-sintetica', limpiar: () => {} },
         fetch:async(_url,opciones)=>{solicitudes.push(JSON.parse(opciones.body));return {ok:true,status:201,json:async()=>respuesta};},
       };
       await new Function(...Object.keys(contexto), js(`return (async()=>{${cuerpo.slice(0, cuerpo.lastIndexOf('  };'))}})();`))(...Object.values(contexto));
