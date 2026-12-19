@@ -246,7 +246,7 @@ Compara lo leído con la fuente privada de financiación y decide:
 |---|---|---|
 | Sin diferencias | no toca nada; avisa por Telegram en una línea que sigue igual | 0 |
 | Cambio conocido (tasas, CFT, bancos que cambian de grupo, aparecen o desaparecen, totales) | reescribe la fuente, regenera bot y buscador, y avisa con el resumen | 0 |
-| Estructura nueva (forma de pago, tarjeta, cuotas fuera de 1, 3 y 6, opciones de suscripción) o lectura incompleta | no escribe ni publica; deja lo leído en un archivo de revisión privado y avisa con los motivos | 2 |
+| Estructura nueva (forma de pago, tarjeta, cuotas fuera de 1, 3, 6 o 7, opciones de suscripción) o lectura incompleta | no escribe ni publica; deja lo leído en un archivo de revisión privado y avisa con los motivos | 2 |
 | Error | igual que el anterior, con el error | 1 |
 
 Si cambiaron tasas o bancos, el aviso recuerda que el modal «Ver precio»

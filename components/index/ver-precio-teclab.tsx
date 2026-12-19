@@ -15,7 +15,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent 
 import TurnstileWidget from '@/components/turnstile-widget';
 import { CAMPOS, EMAIL_VALIDO, TELEFONO_VALIDO, validarPayloadPrecio, avisoActualizacionPrecio, type CasaId, type LineaPrecio } from '@/components/formularios/casas';
 import { COBERTURA_PAGO, coberturaDelPago } from '@/components/formularios/cobertura-pago';
-import { rangoSeisCuotas } from '@/components/formularios/financiacion-teclab';
+import { rangoCuotas } from '@/components/formularios/financiacion-teclab';
 import { NOMBRE_ZONA_TECLAB, zonasAmbiguasTeclab, type ZonaTeclab } from '@/lib/zonas-telefonicas-teclab';
 import { useIdempotencia } from '@/components/formularios/idempotencia';
 
@@ -114,21 +114,21 @@ function EnlaceWhatsApp({ href, texto, principal = false }: { href: string; text
 }
 
 /**
- * La financiación, resumida en lo que sale cada una de las 6 cuotas con
- * tarjeta (desde el 27/11/2026; antes era un botón a WhatsApp). Reemplaza al
- * botón porque muchos se iban en el precio: el total del cuatrimestre asusta
- * más que la cuota. Sin el CFT a la vista desde el 27/11/2026, por pedido
- * del usuario (`rangoSeisCuotas` lo sigue calculando).
+ * La financiación, resumida en lo que sale cada una de las cuotas con tarjeta
+ * (desde el 27/11/2026; antes era un botón a WhatsApp). Reemplaza al botón
+ * porque muchos se iban en el precio: el total del cuatrimestre asusta más que
+ * la cuota. Sin el CFT a la vista desde el 27/11/2026, por pedido del usuario
+ * (`rangoCuotas` lo sigue calculando).
  */
 function Financiacion({ total }: { total: string }) {
-  const rango = rangoSeisCuotas(total);
+  const rango = rangoCuotas(total);
   if (!rango) return null;
   return (
     <div className="vp-cuotas">
       {/* Dos columnas: rótulo y nota a la izquierda; los importes a la
           derecha, centrados en vertical respecto de las dos líneas. */}
       <div className="vp-cuotas-texto">
-        <p className="vp-cuotas-rotulo">Hasta 6 cuotas*</p>
+        <p className="vp-cuotas-rotulo">Hasta 7 cuotas*</p>
         <p className="vp-cuotas-nota">*Según la tarjeta y el banco.</p>
       </div>
       <p className="vp-cuotas-rango">{rango.desde}<span className="vp-cuotas-separador" aria-label="a" />{rango.hasta}</p>
@@ -163,7 +163,7 @@ function NotaCobertura({ precio, casa }: { precio: PrecioVigente; casa: CasaId }
  * El precio vigente: conceptos, total, qué cubre el pago y vigencia. Sin
  * acciones: cada lugar que lo muestra pone las suyas («Inscribite ya» acá,
  * «Inscribirme» en el formulario de preinscripción). Con `financiacion`, en
- * Teclab suma el rango de las 6 cuotas con tarjeta.
+ * Teclab suma el rango de cuotas con tarjeta.
  * Toma los colores de `--vp-acento`, `--vp-acento-claro` y
  * `--vp-texto-acento`, que define el contenedor.
  */
@@ -199,7 +199,7 @@ export function DetallePrecio({ precio, duracion, vencido = false, financiacion 
  * El precio dentro del formulario de preinscripción (un paso del carrusel o la
  * confirmación), armado como lo muestra «Ver precio» en cada casa: Siglo 21
  * con la vigencia arriba y qué cubre el pago abajo, sin la nota de la
- * promoción; Teclab con sus aclaraciones y el rango de las 6 cuotas.
+ * promoción; Teclab con sus aclaraciones y el rango de cuotas.
  */
 export function PrecioEnFormulario({ precio, duracion, casa }: { precio: PrecioVigente; duracion?: string | null; casa: CasaId }) {
   if (casa !== 'siglo21') return <DetallePrecio precio={precio} duracion={duracion} casa={casa} financiacion />;

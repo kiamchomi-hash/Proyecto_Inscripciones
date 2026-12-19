@@ -1070,7 +1070,7 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
-/* Rango de las 6 cuotas con tarjeta, debajo del total (27/11/2026). */
+/* Rango de cuotas con tarjeta, debajo del total (27/11/2026). */
 /* Una fila más de la tabla, debajo del total: rótulo a la izquierda y los
    importes a la derecha, alineados con los demás montos (27/11/2026). */
 .vp-cuotas {
