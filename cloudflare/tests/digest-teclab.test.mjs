@@ -66,10 +66,11 @@ test('el resumen diario suma el mensaje de Teclab y sale igual si la tabla falla
   assert.equal(sinTeclab.teclab, false);
   assert.equal(mensajes.length, 1);
 
-  // Sin la tabla, el resumen de siempre sale igual.
+  // Sin la tabla, el resumen de siempre sale igual para un día nuevo.
   await db.prepare('DROP TABLE teclab_embudo').run();
   mensajes.length = 0;
-  const caida = await enviarDigest({ db, telegram, fecha: '2026-11-22' });
+  const caida = await enviarDigest({ db, telegram, fecha: '2026-11-23' });
   assert.equal(caida.teclab, false);
   assert.equal(caida.enviados, 1);
+  assert.equal(mensajes.length, 1);
 });

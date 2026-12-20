@@ -1187,6 +1187,12 @@ carrera, en la preinscripción, en WhatsApp o en la oferta.
   avisa por Telegram.
 - `npm run leads` suma «Clics a otras páginas» a la sección «Test vocacional» y
   una línea al embudo con los clics a carrera o preinscripción.
+- El resumen diario de Telegram (cron `digest`, 09:00) suma un mensaje «Test
+  vocacional y calendario» armado en `src/operativa/digest-vocacional-calendario.ts`:
+  iniciados y completados, clics a otras páginas, salidas del calendario y
+  clics a WhatsApp desde esas páginas, con los orígenes `/test-vocacional`,
+  `/teclab/test-vocacional` y `/calendario-academico`. Sin actividad no sale y
+  si una tabla falla el resto del resumen sale igual.
 - `src/operativa/limpieza.ts` borra las filas de más de 400 días, igual que el
   resto de las tablas de analítica.
 

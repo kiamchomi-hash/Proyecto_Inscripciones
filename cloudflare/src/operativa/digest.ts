@@ -12,6 +12,9 @@
  */
 
 import { construirDigestTeclab, leerEmbudoTeclabDia } from './digest-teclab.ts';
+import {
+  construirDigestVocacionalCalendario, leerVocacionalCalendarioDia,
+} from './digest-vocacional-calendario.ts';
 
 export const TOP_N = 10;
 
@@ -74,6 +77,8 @@ export interface ResultadoDigest {
   usuariosActivos: number | null;
   /** Si salió el mensaje del recorrido de Teclab. */
   teclab: boolean;
+  /** Si salió el mensaje del test vocacional y el calendario. */
+  vocacionalCalendario: boolean;
   /** Todos los bloques aplicables quedaron enviados (ahora o antes). */
   completo: boolean;
 }
@@ -131,6 +136,20 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
     console.error('[digest] Recorrido de Teclab', { code: error instanceof Error ? error.name : 'desconocido' });
   }
 
+  // Test vocacional y calendario: otro mensaje aparte. Si falla, el resumen
+  // de siempre sale igual.
+  let vocacionalCalendario = false;
+  try {
+    const texto = construirDigestVocacionalCalendario(
+      dia, await leerVocacionalCalendarioDia(db, dia),
+    );
+    if (texto) vocacionalCalendario = await enviarBloque('vocacional-calendario', texto);
+  } catch (error) {
+    console.error('[digest] Test vocacional y calendario', {
+      code: error instanceof Error ? error.name : 'desconocido',
+    });
+  }
+
   let activos: number | null = null;
   if (usuariosActivos) {
     try { activos = await usuariosActivos(dia); } catch { activos = null; }
@@ -141,6 +160,6 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
 
   return {
     fecha: dia, carreras: modales.length, directas: directas.length,
-    enviados, usuariosActivos: activos, teclab, completo,
+    enviados, usuariosActivos: activos, teclab, vocacionalCalendario, completo,
   };
 }
