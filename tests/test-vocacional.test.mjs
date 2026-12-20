@@ -134,4 +134,7 @@ test('la portada conserva la línea central y no la de la izquierda', () => {
   const bloque = css.match(/\.vocacional-intro-copy\s*\{[^}]*\}/)?.[0] ?? '';
   assert.match(bloque, /border-right\s*:/);
   assert.doesNotMatch(bloque, /border-left\s*:/);
+  const badges = css.match(/\.vocacional-lead-underline\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.match(badges, /background:\s*var\(--tv-cream\)/);
+  assert.match(badges, /color:\s*#123b36/);
 });
