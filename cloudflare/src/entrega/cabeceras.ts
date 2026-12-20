@@ -13,9 +13,9 @@
 // `/sobre-nosotros` los embeben igual que el sitio vigente.
 export const CSP = [
   "default-src 'self'",
-  // Sin 'unsafe-inline': las páginas HTML se rigen por el `<meta>` que Astro
-  // genera con hashes. Esta cabecera cubre assets y respuestas no HTML, donde
-  // no hay scripts inline que autorizar.
+  // Sin 'unsafe-inline': en las páginas HTML la CSP efectiva es la que Astro
+  // emite en la cabecera HTTP con hashes de sus scripts inline; esta base
+  // cubre assets y respuestas no HTML, donde no hay scripts inline que autorizar.
   "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://i.ytimg.com https://images.unsplash.com",

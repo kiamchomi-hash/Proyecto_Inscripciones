@@ -69,6 +69,8 @@ test('sanitizador vigente: XSS eliminado, enlaces/imagenes/clases permitidos, em
   assert.match(limpio, /src="\/icon.png"/);
   assert.equal(sanitizeContent('<script>SOLO_SCRIPT</script>'), '');
   assert.match(sanitizeContent('<img src="https://example.invalid/foto.jpg" loading="lazy" width="200" alt="Foto"><a href="/contacto">Contacto</a>'), /src="https:/);
+  assert.equal(sanitizeContent('<a href="/contacto" target="_top">Contacto</a>'), '<a href="/contacto" rel="noopener noreferrer">Contacto</a>');
+  assert.equal(sanitizeContent('<a href="/contacto" target="_blank">Contacto</a>'), '<a href="/contacto" rel="noopener noreferrer" target="_blank">Contacto</a>');
 });
 
 test('upgrade 0008 → 0009 conserva tablas, datos, secuencia e historial, reaplicable', async t => {

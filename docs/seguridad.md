@@ -339,3 +339,37 @@ Revisión pedida por el usuario. Se corrigieron:
 
 La revisión no encontró secretos nuevos ni vulnerabilidades en dependencias de
 producción (`npm audit --omit=dev` en cero en los dos paquetes).
+
+### 20/12/2026, auditoría de las 115 páginas indexadas
+
+Flota de diez sesiones `deepseek_flash` sobre las 115 URLs del sitemap que
+Search Console devolvía indexadas (de 126); informes en
+`docs/auditoria-seguridad-2026-12-20/`. Sin hallazgos críticos, altos ni
+medios; dos bajos y varios informativos.
+
+Corregidos y publicados:
+
+- **`/api/formularios`**: rechaza `Sec-Fetch-Site: cross-site` (403) y exige
+  `Content-Type: application/json` (400) antes de leer el cuerpo y de consumir
+  la cuota. Con pruebas en `cloudflare/tests/formularios.test.mjs`.
+- **`sanitizeContent`**: los enlaces conservan `target` sólo si es `_blank`;
+  cualquier otro valor se descarta (`lib/sanitize-content.ts`).
+- **Comentarios de CSP** en `cabeceras.ts` y `astro.config.mjs`, para describir
+  la cabecera con hashes que emite Astro en lugar de un `<meta>` inexistente.
+
+Quedan como decisión o fuera del repo:
+
+- **Endpoints de medición** (`/api/track-click`, `/api/track-direct-open`,
+  `/api/alertas-analytics`): `esPedidoCrossSite` sólo rechaza
+  `Sec-Fetch-Site: cross-site` cuando viene; aceptar su ausencia es deliberado
+  para curl, pruebas y clientes viejos.
+- **Script inline de Cloudflare** (`challenge-platform`) inyectado por el borde:
+  su hash no está en la CSP por hashes y el navegador lo bloquea. Se arregla en
+  la configuración de la zona, no en el repositorio.
+- **Cuota en paralelo con Turnstile**: el intento concedido persiste aunque el
+  captcha falle; es comportamiento documentado del handler.
+
+Verificado: `npm run check` raíz 369/369, `test:api` de `cloudflare/` 52/52,
+`test:materias` 6/6, build de `cloudflare/` OK, `tests/security.test.mjs` 8/8.
+`npm audit --omit=dev` raíz 0; `cloudflare/` conserva 6 moderadas
+(`css-what`/`svgo`/`astro` y `semver`; el parche de Astro es cambio mayor).

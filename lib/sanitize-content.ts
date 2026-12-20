@@ -55,14 +55,17 @@ export function sanitizeContent(html: string) {
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
     allowedSchemesByTag: { img: ['http', 'https'] },
     transformTags: {
-      a: (_tagName, attribs) => ({
-        tagName: 'a',
-        attribs: {
-          ...attribs,
-          rel: 'noopener noreferrer',
-          ...(attribs.target === '_blank' ? { target: '_blank' } : {}),
-        },
-      }),
+      a: (_tagName, attribs) => {
+        const { target, ...resto } = attribs;
+        return {
+          tagName: 'a',
+          attribs: {
+            ...resto,
+            rel: 'noopener noreferrer',
+            ...(target === '_blank' ? { target: '_blank' } : {}),
+          },
+        };
+      },
     },
   });
 }

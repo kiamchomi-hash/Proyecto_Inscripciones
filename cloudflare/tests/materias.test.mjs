@@ -78,7 +78,7 @@ test('clases: FK real rechaza huérfanas y revierte filas/outbox sin devolver cu
   await insertarMateria(db);
   const fila = materia_id => ({ materia_id, telefono: '1111111111', dias: ['lunes'], horarios: ['9:00-11:00'] });
   const pedir = rows => manejarFormulario(new Request('https://local.test/api/formularios', {
-    method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.42' },
+    method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.42' },
     body: JSON.stringify({ kind: 'clase', token: 'sintetico', payload: { rows } }),
   }), db, { captchaConfigurado: true, verificarCaptcha: async () => true });
   assert.equal((await pedir([fila(MATERIA_ID), fila(OTRA_MATERIA_ID)])).status, 500);

@@ -1,0 +1,63 @@
+# Auditoría de seguridad de páginas publicadas — parte 9/10
+
+**Fecha:** 2026-12-20  
+**Alcance:** 11 URLs públicas asignadas (sobre-nosotros, fichas de carrera, clases de apoyo y un artículo de novedades). Revisión pasiva/read-only: GET contra producción (https://www.siglo21sur.com), lectura del HTML servido y del código local. No se enviaron formularios, no se probaron credenciales, no se escribió en D1 ni se modificó configuración. No se ejecutó `npm audit`, `check` ni `smoke`.
+
+**Contraste de cabeceras:** las 11 URLs respondieron HTTP 200 y cumplen lo esperado en `lib/vigilancia-esperado.ts` (`CABECERAS_ESPERADAS`, `HSTS_ESPERADO`) y lo definido en `cloudflare/src/entrega/cabeceras.ts` (`CABECERAS_SEGURIDAD`, `aplicarCabeceras`):
+- `Content-Security-Policy`: `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `upgrade-insecure-requests`, `script-src` con hashes (sin `'unsafe-inline'`), `style-src` con hash + `style-src-attr 'unsafe-inline'`.
+- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
+- `X-Frame-Options: DENY`
+- `Link`: `<ruta>.md; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"`
+- `Cache-Control: public, max-age=0, must-revalidate` (y `cloudflare-cdn-cache-control: public, max-age=300, stale-while-revalidate=3600`)
+- `X-Robots-Tag`: ausente en páginas públicas indexables (correcto según `robotsDeRuta`), sin `<meta name="robots" content="noindex">`.
+
+## Tabla por URL
+
+| URL | HTTP | Headers OK / faltantes | Hallazgos (severidad) | Evidencia | Estado |
+|---|---|---|---|---|---|
+| https://www.siglo21sur.com/sobre-nosotros | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | 2 scripts inline Astro + 1 script de borde Cloudflare (`window.__CF$cv$params`, 1097 B, hash `sha256-fNVz08Nmoa7vaEf6xgrvbsHNq7eITjDKKh5oLCqrnEQ=` fuera de la CSP); 1 `<style>` con hash válido; 2 bloques JSON-LD válidos (WebSite/Organization y FAQPage); 1 `<iframe>` de Google Maps con `title` y `referrerPolicy="no-referrer-when-downgrade"`; 0 formularios; sin `on*`, `javascript:`, `http://` salvo `xmlns` SVG, ni tokens privados; canonical auto-referenciante. | con hallazgos |
+| https://www.siglo21sur.com/carreras/licenciatura-en-desarrollo-de-negocios-inmobiliarios-ccc | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | 3 scripts inline Astro con hash válido + script CF fuera de CSP (1097 B, `sha256-ek5IgPJNt6OPduw13Nj52gIf6rS+Jy3yg28kxV/ZGYU=`); 3 bloques JSON-LD válidos (WebSite/Organization, Course, BreadcrumbList); 0 formularios en HTML inicial; enlaces externos con rel; sin secretos; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/licenciatura-en-higiene-seguridad-y-medio-ambiente-del-trabajo | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes (Astro con hash + CF fuera de CSP); 3 JSON-LD válidos; sin formularios en HTML; sin `on*`, `javascript:`, `http://` de recursos ni secretos; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/licenciatura-en-periodismo | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes; 3 JSON-LD válidos; sin formularios; enlaces `wa.me`/redes con rel; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/licenciatura-en-educacion-ccc | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes; JSON-LD válidos; sin formularios; sin secretos ni recursos mixtos; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/tecnicatura-en-diseno-y-animacion-digital | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes; JSON-LD válidos; sin formularios; enlaces externos con rel; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/tecnicatura-en-estadistica-aplicada-y-analisis-avanzado | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes; JSON-LD válidos; sin formularios; sin secretos; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/tecnicatura-superior-en-gestion-contable | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes (CF `sha256-u5eahRkSEBoSk7nZ1ea4ihNmg442Ffzvu/hoaqQdeS0=` fuera de la CSP); 3 JSON-LD válidos; 1 `<form noValidate>` de «Inscripción rápida» (Teclab) con 4 inputs Nombre/Apellido/Mail/Teléfono (`maxLength` 60/60/254/30), sin `action`/`method`/campos ocultos, envío por JS a `/api/formularios` con Turnstile invisible (site key pública en `<meta name="turnstile-site-key">`); `target="_blank"` con rel; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/carreras/tecnicatura-superior-en-logistica | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes (CF `sha256-UdTCX8PdDFtNTrUKOHtv4UnH4SmTQFtHuK9c9S8KV4g=` fuera de la CSP); JSON-LD válidos; mismo formulario «Inscripción rápida» Teclab sin `action` ni ocultos; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/clases-apoyo/fisica | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | 2 scripts inline Astro con hash válido + script CF fuera de CSP; 3 JSON-LD válidos (WebSite/Organization, Service, BreadcrumbList); 0 formularios en HTML inicial (isla de reserva); `http://` sólo en `xmlns` SVG; canonical correcto. | con hallazgos |
+| https://www.siglo21sur.com/novedades/articulo/clases-de-apoyo-como-reservar-turno | 200 | OK: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options, Link, Cache-Control. Faltantes: ninguno. | H1 (baja) | Mismo patrón de scripts/hashes (CF `sha256-HRwxOyKth4/VtoeIyx+MoRApT/rqVG95UtnSqBW/J/U=` fuera de la CSP); 3 JSON-LD válidos (WebSite/Organization, BlogPosting, BreadcrumbList); contenido de D1 sanitizado por `lib/sanitize-content.ts` (`p,strong,h2,ol,li,a`, sin `on*`/`javascript:`, `rel="noopener noreferrer"`); canonical correcto. | con hallazgos |
+
+## Hallazgos
+
+### H1 — Script inline inyectado por el borde de Cloudflare queda fuera de la CSP por hashes — severidad baja (nuevo; mismo patrón registrado en la parte 10/10)
+
+- **URL(s):** las 11 URLs auditadas.
+- **Evidencia concreta:**
+  - En cada HTML servido aparece, al final del `<body>`, un `<script>` inline de 1097 bytes con `window.__CF$cv$params={r:'…',t:'…'}` y carga de `/cdn-cgi/challenge-platform/scripts/jsd/main.js`. El valor de `r` cambia por pedido (por ejemplo `a6cd2a701be0d772` en `/sobre-nosotros`, `a6cd2abbb81d72d6` en `/carreras/tecnicatura-superior-en-gestion-contable`, `a6cd2ae28fc9d74e` en el artículo de novedades), por lo que su `sha256` también cambia.
+  - La CSP de esas páginas trae hashes estáticos (8 en `script-src` y 1 en `style-src`). Se calculó el `sha256` de cada script inline servido: los scripts generados por Astro (2 a 3 por página, 135/321/1208/4917 bytes) y el `<style>` coinciden con hashes de la CSP; el script de `challenge-platform` no coincide con ninguno (ejemplos: `sha256-fNVz08Nmoa7vaEf6xgrvbsHNq7eITjDKKh5oLCqrnEQ=` en `/sobre-nosotros`, `sha256-ek5IgPJNt6OPduw13Nj52gIf6rS+Jy3yg28kxV/ZGYU=` en la ficha de Negocios Inmobiliarios). No hay `nonce` ni `'unsafe-inline'` en `script-src`.
+  - Código: `cloudflare/src/entrega/cabeceras.ts:117-125` conserva la CSP que genera Astro (`cloudflare/astro.config.mjs:77`, hashes fijados en build); el script de Cloudflare se añade después, en el borde, y el hash estático no puede cubrirlo.
+- **Causa probable:** inyección de script de detección/desafío de Cloudflare (challenge-platform) posterior a la respuesta del Worker; la CSP por hashes de Astro no contempla scripts inyectados dinámicamente por el proveedor.
+- **Impacto:** no es una vulnerabilidad explotable. En el navegador ese script se bloquea por CSP (ruido de violaciones en consola) y la capa de detección JS de Cloudflare no llega a ejecutarse como defensa en profundidad.
+- **Arreglo mínimo sugerido:** decidir si se necesita esa inyección: (a) si no, desactivar en Cloudflare la función que la inyecta para este dominio; (b) si sí, coordinar nonce/ajuste de CSP o permitir el script por origen según documentación de Cloudflare, y verificarlo en un navegador real. Como mínimo documentarlo en `docs/seguridad.md`.
+- **Estado:** nuevo (no figura en `docs/seguridad.md` ni en `docs/auditoria-2026-09-05.md`; coincide con H1 de `parte-10.md` sobre otras URLs).
+
+## Otras verificaciones sin hallazgos
+
+- **Endpoints asociados (código y GET pasivo):**
+  - `cloudflare/src/api/formularios.ts`, `cloudflare/src/pages/api/formularios.ts`, `cloudflare/src/datos/control.ts`: JSON acotado a 64 KB (`leerJsonAcotado`), `kind` restringido a `consulta|faq|clase|precio`, JSON inválido devuelve 400, Turnstile con `success===true`, hostname esperado y acción (`verificarTurnstile`), cuota 5 intentos/10 min por IP hasheada (`consumirCupoFormulario`), IP de `cf-connecting-ip` con fallo cerrado (`ipConfiable`), idempotencia UUID, errores genéricos sin filtrar internos; sólo `POST` (GET/PUT/DELETE/PATCH 405).
+  - `cloudflare/src/api/carreras-detalle.ts`: sólo GET; proyección pública sin precios (se verificó el JSON servido: 96 claves, claves permitidas `slides`, `plan_estudios`, `seccion_modalidad`, `seccion_duracion`, `descripcion`, `enfoque`, etc., sin aranceles ni datos privados), 502 sin datos de fila si el detalle es inválido, `X-Robots-Tag: noindex` observado y cabeceras de seguridad presentes.
+  - `cloudflare/src/api/tracking.ts` y adaptadores: rechazo cross-site por `Sec-Fetch-Site`, cuerpo acotado 4 KB, validación de carrera y cuota; errores sin volcar IP ni carrera.
+  - `GET /api/estado` devolvió 503 `{"ok":false}` (comportamiento esperado fuera de `local`); `GET /api/alertas-analytics` devolvió 405 con `Allow: POST`.
+- **HTML servido:** sin atributos `on*`, sin `javascript:`, sin `http://` en recursos (sólo `xmlns` de SVG), sin `target="_blank"` sin `rel`, sin mapas de fuente ni stack traces expuestos (falso positivo del regex inicial: `.map(` y `console.error` de JS de Astro), JSON-LD válidos y escapados con `lib/json-ld.ts`, contenido de D1 de novedades pasado por `sanitizeContent`, sin tokens/servicios secretos (la site key de Turnstile y el token RUM de Cloudflare son públicos por diseño). Sin discrepancias canonical/robots. Los dos scripts JS referenciados (`Navbar` y `Sitio`) no exponen `sourceMappingURL` ni credenciales.
+- **Formulario de «Inscripción rápida» (Teclab, 2 fichas):** campos controlados sin `name`/`action`, envío por JS a `/api/formularios` con token Turnstile; no hay campos ocultos ni datos sensibles en el HTML.
+
+## Limitaciones y URLs no verificadas
+
+- No se ejecutó navegador real (Playwright) para confirmar en consola que la CSP bloquea el script de Cloudflare; H1 se basa en el HTML servido, la cabecera CSP y el cálculo de hashes.
+- No se probaron envíos de formularios ni métodos distintos de GET/HEAD (por restricción del encargo); la revisión de `/api/formularios` es de código y del GET 405 observado.
+- No se llamó a endpoints que escriben ni se inspeccionaron datos en D1; no se verificó el estado de bindings/secretos del Worker más allá de lo observable en el HTML.
+- No se revisó la totalidad de `cloudflare/src/api/` (sólo endpoints asociados a estas páginas); los endpoints de cron/alertas fuera del alcance no se probaron.
+- **URLs no verificadas:** ninguna de las 11 asignadas; todas respondieron HTTP 200 y fueron analizadas.

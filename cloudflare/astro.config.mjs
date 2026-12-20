@@ -70,9 +70,9 @@ export default defineConfig({
   session: false,
   devToolbar: { enabled: false },
   // CSP con hashes generados en el build: los scripts inline de Astro y de las
-  // islas se autorizan por su hash, no con 'unsafe-inline'. La cabecera HTTP no
-  // puede llevar esos hashes (se decide antes de renderizar), así que en las
-  // páginas HTML rige este `<meta>` y la cabecera aporta frame-ancestors/XFO.
+  // islas se autorizan por su hash, no con 'unsafe-inline'. Astro emite esos
+  // hashes en la cabecera HTTP de las páginas HTML, que reemplaza a la base de
+  // `cabeceras.ts`; esa base cubre assets y respuestas no HTML.
   security: {
     csp: {
       directives: [

@@ -74,6 +74,33 @@ test('sobre: los 400 del handler vigente y el 503 sin servicio', async t => {
   assert.equal((await db.prepare('SELECT count(*) AS n FROM consultas').first('n')), 0);
 });
 
+test('rechaza pedidos cross-site o con cuerpo que no es JSON antes de gastar cuota', async t => {
+  const { db } = await crearD1(t);
+  const payload = { email: 'lead@example.invalid' };
+
+  const crossSite = await pedir(sobre('consulta', payload, { token: 'x' }), {
+    db, headers: { 'sec-fetch-site': 'cross-site' },
+  });
+  assert.equal(crossSite.status, 403);
+  assert.equal((await crossSite.json()).error, 'Origen no permitido');
+
+  const textoPlano = await pedir(JSON.stringify(sobre('consulta', payload, { token: 'x' })), {
+    db, headers: { 'content-type': 'text/plain' },
+  });
+  assert.equal(textoPlano.status, 400);
+  assert.equal((await textoPlano.json()).error, 'Solicitud inválida');
+
+  const sinTipo = await manejarFormulario(new Request('https://local.test/api/formularios', {
+    method: 'POST',
+    headers: { 'cf-connecting-ip': '203.0.113.200' },
+    body: JSON.stringify(sobre('consulta', payload, { token: 'x' })),
+  }), db, entorno());
+  assert.equal(sinTipo.status, 400);
+
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM form_rate_limits').first('n'), 0);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM consultas').first('n'), 0);
+});
+
 test('consulta: la misma idempotencia no duplica fila ni aviso', async t => {
   const { db } = await crearD1(t);
   const clave = crypto.randomUUID();

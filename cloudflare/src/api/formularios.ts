@@ -7,6 +7,7 @@ import {
 } from '../../../components/formularios/casas.ts';
 import { comprobarEntradaFormulario } from '../datos/control.ts';
 import { ErrorCuerpoGrande, leerJsonAcotado } from './cuerpo.ts';
+import { esPedidoCrossSite } from './origen.ts';
 import { leerRelojBase } from '../datos/reloj.ts';
 import { leerPrecioPrivado } from '../datos/repositorio.ts';
 import { zonaTeclabParaTelefono } from '../../../lib/zonas-telefonicas-teclab.ts';
@@ -321,6 +322,13 @@ export async function manejarFormulario(
   request: Request, db: D1Database | null, entorno: EntornoFormularios,
 ): Promise<Response> {
   let claveIdem: string | null = null;
+  // Otro sitio no puede vaciar la cuota de un visitante ni hacer pasar por
+  // JSON un cuerpo simple que esquiva el preflight del navegador.
+  if (esPedidoCrossSite(request)) return respuesta({ error: 'Origen no permitido' }, 403);
+  const tipoCuerpo = request.headers.get('content-type');
+  if (!tipoCuerpo || !/^application\/json\b/i.test(tipoCuerpo)) {
+    return respuesta({ error: 'Solicitud inválida' }, 400);
+  }
   try {
     let cuerpo: unknown;
     try {
