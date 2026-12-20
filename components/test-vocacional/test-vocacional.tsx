@@ -196,18 +196,12 @@ export default function TestVocacional({ carreras }: { carreras: CarreraTest[] }
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const [areaSeleccionada, setAreaSeleccionada] = useState<AreaId | null>(null);
   const [carreraPrincipalId, setCarreraPrincipalId] = useState<number | null>(null);
-  const [marca, setMarca] = useState<'siglo21' | 'teclab'>('siglo21');
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') return;
     const sinRuta = carreras.filter(carrera => !carreraTieneRuta(carrera));
     if (sinRuta.length > 0) console.warn('Carreras sin una ruta específica en el test vocacional:', sinRuta.map(carrera => carrera.nombre));
   }, [carreras]);
-
-  useEffect(() => {
-    const intervalo = window.setInterval(() => setMarca(actual => actual === 'siglo21' ? 'teclab' : 'siglo21'), 5000);
-    return () => window.clearInterval(intervalo);
-  }, []);
 
   const { areas, niveles: nivelesPreferidos, terminos: terminosPreferidos } = useMemo(
     () => puntuarRespuestas(PREGUNTAS, respuestas.slice(0, paso)), [respuestas, paso],
@@ -247,9 +241,9 @@ export default function TestVocacional({ carreras }: { carreras: CarreraTest[] }
           <div className="vocacional-meta"><span>3 minutos</span><span>Sin registrarte</span></div>
           <button className="vocacional-button" onClick={() => { medicion.iniciar(); setPaso(0); }}>Empezar el test <span aria-hidden="true">→</span></button>
         </div>
-        <div className={`vocacional-intro-signal vocacional-intro-signal--${marca}`} aria-hidden="true">
+        <div className="vocacional-intro-signal" aria-hidden="true">
           <div className="vocacional-signal-top"><span>CARRERAS</span><span>ONLINE</span></div>
-          <div className="vocacional-signal-brand"><span className={`vocacional-signal-logo vocacional-signal-logo--siglo${marca === 'siglo21' ? ' is-visible' : ''}`} /><span className={`vocacional-signal-logo vocacional-signal-logo--teclab${marca === 'teclab' ? ' is-visible' : ''}`} /></div>
+          <div className="vocacional-signal-brand"><span className="vocacional-signal-logo vocacional-signal-logo--siglo" /></div>
         </div>
       </div>
     </section>

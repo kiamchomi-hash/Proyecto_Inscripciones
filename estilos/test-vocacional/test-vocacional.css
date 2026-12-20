@@ -1,9 +1,9 @@
 .vocacional-page {
-  --tv-bg: #071a1b; --tv-surface: #102f2d; --tv-panel: #172832;
+  --tv-bg: #0e302f; --tv-surface: #102f2d; --tv-panel: #172832;
   --tv-panel-2: #202936; --tv-line: #6f858c; --tv-cream: #f4efe3;
   --tv-muted: #a9b9bb; --tv-cyan: #2ee7d7; --tv-green: #d0fe70;
   min-height: calc(100vh - var(--navbar-height)); overflow: hidden;
-  background: radial-gradient(ellipse 78% 88% at 50% 44%, #174b45 0%, #0e302f 38%, var(--tv-bg) 100%);
+  background: var(--tv-bg);
   color: var(--tv-cream);
 }
 .vocacional-shell { width: 100%; }
@@ -17,10 +17,7 @@
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(420px, .9fr);
   align-items: center; gap: clamp(3rem, 6vw, 7rem); width: min(100%, 1420px); margin-inline: auto;
 }
-.vocacional-intro-copy {
-  max-width: 650px; padding: .25rem clamp(1.5rem, 3vw, 3rem) .5rem 1.5rem;
-  border-left: 2px solid #a78bfa; border-right: 1px solid rgb(167 139 250 / 35%);
-}
+.vocacional-intro-copy { max-width: 650px; padding: .25rem 0 .5rem; }
 .vocacional-intro h1 {
   max-width: 520px; margin: 0; color: var(--tv-cream);
   font: 800 clamp(2.2rem, 3.6vw, 3.4rem)/1.12 var(--font-inter), sans-serif; letter-spacing: -.04em;
@@ -48,18 +45,14 @@
 .vocacional-intro-signal {
   display: flex; flex-direction: column; min-height: 280px; padding: 1.3rem 1.4rem; overflow: hidden;
   border: 2px solid var(--tv-cream); border-radius: 14px; background: #12443f; box-shadow: 7px 7px 0 #0a171c;
-  transition: background-color .7s ease, border-color .7s ease;
 }
-.vocacional-intro-signal--teclab { border-color: var(--tv-cyan); background: #172c3d; }
 .vocacional-signal-top {
   display: flex; justify-content: space-between; color: #d4e8df;
   font-size: .65rem; font-weight: 900; letter-spacing: .12em;
 }
 .vocacional-signal-brand { position: relative; flex: 1; min-height: 180px; }
-.vocacional-signal-logo { position: absolute; inset: 0; opacity: 0; transition: opacity .65s ease; }
-.vocacional-signal-logo.is-visible { opacity: 1; }
+.vocacional-signal-logo { position: absolute; inset: 0; }
 .vocacional-signal-logo--siglo { background: url('/imagenes/imagenes_cau/siglo21-marca.svg') center / min(88%, 340px) auto no-repeat; }
-.vocacional-signal-logo--teclab { background: url('/imagenes/teclab/logo-teclab.webp') center / min(80%, 300px) auto no-repeat; }
 
 /* Preguntas */
 .vocacional-workspace {
@@ -68,7 +61,7 @@
 }
 .vocacional-test {
   display: flex; flex-direction: column; min-width: 0;
-  padding: clamp(1.5rem, 3.5svh, 3rem) clamp(2.5rem, 6vw, 7rem); border-left: 2px solid rgb(167 139 250 / 42%);
+  padding: clamp(1.5rem, 3.5svh, 3rem) clamp(2.5rem, 6vw, 7rem);
 }
 .vocacional-progress-panel {
   margin-bottom: clamp(1rem, 2.5svh, 1.75rem); padding: .8rem .9rem .7rem;
@@ -87,18 +80,15 @@
 }
 .vocacional-option {
   --option-base: #101b20;
-  --option-halo: radial-gradient(120% 230% at 100% 120%, rgb(17 83 82 / 42%) 0%, rgb(12 43 45 / 24%) 42%, transparent 72%);
   display: grid; grid-template-columns: 1.75rem 1fr auto; align-items: center; gap: .75rem;
   height: 3.65rem; min-height: 3.65rem; padding: .55rem .8rem; overflow: hidden;
   border: 1px solid rgb(133 167 174 / 32%); border-radius: 14px;
-  background-color: var(--option-base); background-image: var(--option-halo);
+  background: var(--option-base);
   color: var(--tv-cream); text-align: left; font: inherit; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
-  transition: background-color .3s ease, border-color .2s ease, box-shadow .3s ease;
+  transition: border-color .2s ease;
 }
 .vocacional-option:hover, .vocacional-option:focus-visible {
-  background-color: #16282c; border-color: rgb(46 231 215 / 72%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 20px rgb(46 231 215 / 12%); outline: none;
+  background-color: #16282c; border-color: rgb(46 231 215 / 72%); outline: none;
 }
 .vocacional-option-number {
   display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
@@ -118,13 +108,13 @@
 .vocacional-back:hover:not(:disabled), .vocacional-restart:hover { background: #1b5149; }
 .vocacional-live {
   height: calc(100svh - var(--navbar-height)); padding: 2.5rem clamp(1.6rem, 5vw, 5rem);
-  overflow: hidden; border-left: 1px solid rgb(0 199 177 / 45%); background: #172832;
+  overflow: hidden; background: #172832;
 }
 .vocacional-live-heading {
   display: flex; justify-content: space-between; padding-bottom: .8rem; border-bottom: 2px solid var(--tv-cyan);
   color: var(--tv-cream); font-size: .67rem; font-weight: 900; letter-spacing: .09em;
 }
-.vocacional-live-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--tv-cyan); box-shadow: 0 0 0 .25rem rgb(46 231 215 / 13%); }
+.vocacional-live-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--tv-cyan); }
 .vocacional-live-list { margin-top: 1rem; }
 .vocacional-live-career {
   display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: .6rem;
@@ -159,10 +149,10 @@
 .vocacional-area {
   display: grid; gap: .85rem; width: 100%; padding: 1.1rem 1.15rem 1rem; overflow: hidden;
   border: 1px solid var(--tv-cream); border-radius: 16px;
-  background: linear-gradient(135deg, #223d47 0%, #142831 62%, #101d25 100%);
+  background: #142831;
   color: inherit; text-align: left; font: inherit; cursor: pointer;
 }
-.vocacional-area.is-active { border-color: var(--tv-cyan); box-shadow: 0 0 0 2px rgb(46 231 215 / 30%), 0 0 22px rgb(46 231 215 / 22%); }
+.vocacional-area.is-active { border-color: var(--tv-cyan); box-shadow: 4px 4px 0 var(--tv-cyan); }
 .vocacional-area-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .85rem; }
 .vocacional-area-head strong { color: var(--tv-cream); font-size: 1.08rem; letter-spacing: -.02em; }
 .vocacional-area-head b {
@@ -175,7 +165,7 @@
 }
 .vocacional-area-meter i {
   position: absolute; inset: 0 auto 0 0; display: block; border-radius: 7px;
-  background: linear-gradient(90deg, var(--tv-green), #00c7b1) !important;
+  background: var(--tv-cyan);
 }
 .vocacional-area-nav { display: none; }
 .vocacional-careers-heading {
@@ -242,7 +232,7 @@
 .vocacional-actions .vocacional-restart { border-color: #6bd8a5; font-size: .7rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .vocacional-signal-logo, .vocacional-progress span { transition: none; }
+  .vocacional-progress span { transition: none; }
   .vocacional-career { animation: none; }
 }
 
@@ -250,7 +240,7 @@
   .vocacional-page { overflow: visible; }
   .vocacional-intro { min-height: auto; padding: 2rem 1.2rem 2.8rem; }
   .vocacional-intro-layout { grid-template-columns: 1fr; gap: 2.5rem; }
-  .vocacional-intro-copy { padding-left: 1.2rem; padding-right: 0; border-right: 0; }
+  .vocacional-intro-copy { padding: .25rem 0 .5rem; }
   .vocacional-intro h1 { font-size: clamp(2rem, 10vw, 3rem); }
   .vocacional-intro-signal { min-height: 250px; }
   .vocacional-workspace { grid-template-columns: 1fr; height: auto; min-height: calc(100svh - var(--navbar-height)); overflow: visible; }
