@@ -7,11 +7,9 @@ import { getFamiliaTeclab } from '@/components/index/teclab';
 import { mensajeWhatsAppInfo } from '@/components/carreras/career-content';
 import { numeroWhatsAppDe } from '@/lib/whatsapp';
 import { useAnalyticsVocacional } from '@/components/test-vocacional/use-analytics-vocacional';
-import { PREGUNTAS, recomendar } from './puntaje';
+import { PREGUNTAS, hayEmpateEnPrimero, recomendar } from './puntaje';
 
 export type CarreraTestTeclab = Pick<Carrera, 'id' | 'nombre' | 'nombre_corto' | 'prefix' | 'nivel' | 'orden' | 'proximamente'>;
-
-const LETRAS = 'ABCDEF';
 
 function familiaDe(carrera: CarreraTestTeclab): { clase: string; etiqueta: string } {
   return getFamiliaTeclab(carrera) === 'tecnologia'
@@ -63,7 +61,7 @@ export default function TestVocacionalTeclab({ carreras }: { carreras: CarreraTe
                 key={`${paso}-${indice}`}
                 onClick={() => { medicion.avanzar(paso + 1); setRespuestas(actuales => [...actuales.slice(0, paso), indice]); }}
               >
-                <span className="tvt-letra" aria-hidden="true">{LETRAS[indice]}</span>
+                <span className="tvt-letra" aria-hidden="true">{String.fromCharCode(65 + indice)}</span>
                 <span>{opcion.texto}</span>
               </button>
             ))}
@@ -79,6 +77,7 @@ export default function TestVocacionalTeclab({ carreras }: { carreras: CarreraTe
   }
 
   const resultado = recomendar(carreras, respuestas);
+  const empatePrimero = hayEmpateEnPrimero(resultado);
 
   return (
     <>
@@ -98,7 +97,7 @@ export default function TestVocacionalTeclab({ carreras }: { carreras: CarreraTe
                   <div className="tvt-carrera-info">
                     <div className="tvt-chips">
                       <span className="tvt-chip">{familia.etiqueta}</span>
-                      {indice === 0 && <span className="tvt-chip tvt-chip--top">Mayor afinidad</span>}
+                      {indice === 0 && !empatePrimero && <span className="tvt-chip tvt-chip--top">Mayor afinidad</span>}
                       {carrera.proximamente && <span className="tvt-chip tvt-chip--pronto">Próximamente</span>}
                     </div>
                     <strong>{carrera.nombre_corto ?? carrera.nombre}</strong>

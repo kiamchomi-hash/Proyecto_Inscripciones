@@ -49,6 +49,19 @@ function normalizar(texto: string) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
 }
 
+/**
+ * El nombre que se muestra en el test general. El prefijo se limpia de
+ * «Grado»/«Pregrado» y no se repite cuando el nombre ya lo trae (las
+ * tecnicaturas de Teclab vienen con «Tecnicatura Superior en» en los dos
+ * campos).
+ */
+export function nombreVisible(carrera: { nombre: string; prefix?: string | null }) {
+  const nombre = carrera.nombre.replace(/^(?:Grado|Pregrado)\s*\/?\s*/i, '');
+  const prefix = carrera.prefix?.replace(/^(?:Grado|Pregrado)\s*\/?\s*/i, '').trim();
+  if (!prefix) return nombre;
+  return normalizar(nombre).startsWith(normalizar(prefix)) ? nombre : `${prefix} ${nombre}`;
+}
+
 export function recomendarPorArea<T extends CarreraConOrden>(
   ranking: [AreaId, number][], carreras: T[], areaDe: (carrera: T) => AreaId | null,
   terminos: string[], niveles: string[], cantidad: number,
@@ -62,7 +75,10 @@ export function recomendarPorArea<T extends CarreraConOrden>(
           return terminos.filter(termino => descripcion.includes(normalizar(termino))).length;
         };
         const nivel = (carrera: T) => niveles.some(valor => normalizar(`${carrera.nivel ?? ''} ${carrera.prefix ?? ''} ${carrera.nombre}`).includes(normalizar(valor))) ? 1 : 0;
-        return puntaje(b) - puntaje(a) || nivel(b) - nivel(a) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es');
+        // La duración elegida manda: primero las carreras de ese nivel y
+        // después las coincidencias de términos. Antes un término podía ganarle
+        // a «Cuatro años o más» y recomendar una tecnicatura.
+        return nivel(b) - nivel(a) || puntaje(b) - puntaje(a) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es');
       }).slice(0, cantidad),
   }));
 }

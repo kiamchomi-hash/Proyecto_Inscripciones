@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { puntuarRespuestas, ordenarAreas, recomendarPorArea, alternarSeleccion, porcentajeAfinidad, avanzarRespuestas } from '../components/test-vocacional/resultado.ts';
+import { puntuarRespuestas, ordenarAreas, recomendarPorArea, alternarSeleccion, porcentajeAfinidad, avanzarRespuestas, nombreVisible } from '../components/test-vocacional/resultado.ts';
+import { getAreaForCarrera } from '../components/index/types.ts';
 
 const preguntas = [
   { opciones: [{ areas: { tecnologia: 5 } }, { areas: { salud: 5 } }, { areas: { negocios: 5 } }] },
@@ -97,4 +98,33 @@ test('el resultado conserva la tarjeta con áreas seleccionables, carreras y acc
   assert.match(componente, /setCarreraPrincipalId\(carrera\.id\)/);
   assert.doesNotMatch(componente, /resultadoIntervenido|setInterval\(\(\) =>\s*\{\s*setAreaSeleccionada/);
   assert.doesNotMatch(estilos, /\.vocacional-result\s*\{\s*display: block; width: min\(1120px/);
+});
+
+test('el nombre visible no repite el prefijo de las tecnicaturas de Teclab', () => {
+  assert.equal(
+    nombreVisible({ nombre: 'Tecnicatura Superior en Gestión de Inteligencia Artificial y Transformación Digital', prefix: 'Tecnicatura Superior en' }),
+    'Tecnicatura Superior en Gestión de Inteligencia Artificial y Transformación Digital',
+  );
+  assert.equal(nombreVisible({ nombre: 'Administración', prefix: 'Grado / Licenciatura en' }), 'Licenciatura en Administración');
+  assert.equal(nombreVisible({ nombre: 'Abogacía', prefix: 'Grado' }), 'Abogacía');
+});
+
+test('la duración elegida manda sobre las coincidencias de términos', () => {
+  const carreras = [
+    { id: 1, nombre: 'Tecnicatura Superior en Redes Informáticas', nivel: 'Teclab - Tecnología', prefix: 'Tecnicatura Superior en', orden: 1 },
+    { id: 2, nombre: 'Informática', nivel: 'Grado', prefix: 'Grado / Licenciatura en', orden: 2 },
+  ];
+  const grupos = recomendarPorArea(
+    [['tecnologia', 10]], carreras, () => 'tecnologia', ['redes', 'informática'], ['Grado', 'Licenciatura'], 3,
+  );
+  assert.deepEqual(grupos[0].carreras.map(c => c.id), [2, 1]);
+});
+
+test('Antropología tiene área, Gestión Deportiva tiene opciones y no queda un «Menos de un año» sin oferta', () => {
+  assert.equal(getAreaForCarrera({ nombre: 'Antropología Organizacional' }), 'rrhh');
+  const componente = readFileSync(new URL('../components/test-vocacional/test-vocacional.tsx', import.meta.url), 'utf8');
+  assert.match(componente, /deporte:\s*\d/);
+  assert.match(componente, /'deportiv'/);
+  assert.match(componente, /'antropología'/);
+  assert.doesNotMatch(componente, /Menos de un año/);
 });

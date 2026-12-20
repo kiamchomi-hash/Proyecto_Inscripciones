@@ -107,10 +107,21 @@ test('ninguna se manda a HubSpot con la opción de otra carrera', () => {
 
 // ── Tests vocacionales ──
 
-test('las nueve tienen perfil propio en el test vocacional de Teclab', () => {
-  const perfiles = NUEVAS.map(({ nombre }) => perfilDe({ nombre }));
-  perfiles.forEach((perfil, i) => assert.ok(perfil, `${NUEVAS[i].nombre} sin perfil`));
-  assert.equal(new Set(perfiles).size, NUEVAS.length);
+test('las carreras vigentes de esas altas tienen perfil propio y las dadas de baja no', () => {
+  const BAJAS = new Set([
+    'Tecnicatura Superior en Comercio Exterior',
+    'Tecnicatura Superior en Administración de Riesgos Empresariales',
+    'Tecnicatura Superior en Diseño de Experiencia de Usuario (User Experience)',
+    'Tecnicatura Superior en Agile Coaching',
+    'Tecnicatura Superior en Recursos Humanos',
+  ]);
+  const vigentes = NUEVAS.filter(({ nombre }) => !BAJAS.has(nombre));
+  const perfiles = vigentes.map(({ nombre }) => perfilDe({ nombre }));
+  perfiles.forEach((perfil, i) => assert.ok(perfil, `${vigentes[i].nombre} sin perfil`));
+  assert.equal(new Set(perfiles).size, vigentes.length);
+  for (const { nombre } of NUEVAS.filter(({ nombre }) => BAJAS.has(nombre))) {
+    assert.equal(perfilDe({ nombre }), null, `${nombre} ya no está en la oferta`);
+  }
   // No le roban el perfil a las que ya estaban.
   assert.equal(perfilDe({ nombre: 'Tecnicatura Superior en Experiencia del Cliente', nombre_corto: 'Customer Experience' }), 'experiencia-cliente');
   assert.equal(perfilDe({ nombre: 'Tecnicatura Superior en Seguros' }), 'seguros');
@@ -120,8 +131,8 @@ test('las nueve tienen perfil propio en el test vocacional de Teclab', () => {
 test('Comercio Electrónico tiene perfil propio y sale primero con respuestas de e-commerce', () => {
   const ecommerce = { nombre: 'Tecnicatura Superior en Comercio Electrónico (e-commerce)' };
   assert.equal(perfilDe(ecommerce), 'comercio-electronico');
-  // Ni se queda con el perfil de Comercio Exterior ni le deja el suyo.
-  assert.equal(perfilDe({ nombre: 'Tecnicatura Superior en Comercio Exterior' }), 'comercio-exterior');
+  // Comercio Exterior ya no está en la oferta y no tiene perfil.
+  assert.equal(perfilDe({ nombre: 'Tecnicatura Superior en Comercio Exterior' }), null);
 
   // Respuestas coherentes con la carrera: vender online, campañas, logística y
   // números. Tiene que quedar arriba de Marketing Digital e Inbound.

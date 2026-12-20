@@ -26,7 +26,7 @@ test('Diseño y Desarrollo de IA: área, categoría, portada, sin resolución ni
   assert.equal(getCategoriaTeclabTecnologia(ia), 'Datos e IA');
   assert.equal(articulaConSiglo21(ia), false);
   assert.equal(getResolucionesTeclab(ia), null);
-  assert.equal(perfilDe(ia), 'gestion-inteligencia-artificial');
+  assert.equal(perfilDe(ia), 'diseno-inteligencia-artificial');
   const portada = getPortadaTeclab(ia);
   assert.ok(portada);
   assert.ok(existsSync(`public${portada}`));

@@ -8,7 +8,7 @@ import { useAnalyticsVocacional } from './use-analytics-vocacional';
 import TextoDesplazable from './texto-desplazable';
 import { casaDeCarrera } from '@/components/formularios/casas';
 import { numeroWhatsAppDe } from '@/lib/whatsapp';
-import { alternarSeleccion, avanzarRespuestas, ordenarAreas, porcentajeAfinidad, puntuarRespuestas, recomendarPorArea } from './resultado';
+import { alternarSeleccion, avanzarRespuestas, nombreVisible, ordenarAreas, porcentajeAfinidad, puntuarRespuestas, recomendarPorArea } from './resultado';
 
 type CarreraTest = { id: number; nombre: string; nivel: string; prefix: string | null; orden: number };
 
@@ -33,8 +33,8 @@ const PREGUNTAS: Pregunta[] = [
       { texto: 'Finanzas y contabilidad', areas: { negocios: 4, exactas: 2 } },
       { texto: 'Derecho y escribanía', areas: { derecho: 5 } },
       { texto: 'Educación y personas', areas: { educacion: 4, rrhh: 3 } },
-      { texto: 'Salud y bienestar', areas: { salud: 5 } },
-      { texto: 'Comunicación, turismo y ambiente', areas: { comunicacion: 2, turismo: 2, ambiente: 2 } },
+      { texto: 'Salud y bienestar', areas: { salud: 5, deporte: 2 } },
+      { texto: 'Comunicación, turismo y ambiente', areas: { comunicacion: 2, turismo: 2, ambiente: 2, deporte: 1 } },
     ],
   },
   {
@@ -45,11 +45,11 @@ const PREGUNTAS: Pregunta[] = [
     opciones: [
       { texto: 'Programación y sistemas', areas: { tecnologia: 4 }, terminos: ['informática', 'software', 'sistemas', 'programación', 'redes', 'cloud', 'quality assurance', 'videojuegos', 'producto digital', 'experiencia de usuario'] },
       { texto: 'Datos, matemática y análisis', areas: { exactas: 4, tecnologia: 1 }, terminos: ['datos', 'data science', 'matemática', 'estadística', 'actuario', 'bioinformática', 'inteligencia artificial'] },
-      { texto: 'Gestión, ventas y emprendimientos', areas: { negocios: 4 }, terminos: ['administración', 'comercialización', 'marketing', 'negocios', 'empresas familiares', 'equipos de venta', 'experiencia del cliente', 'logística', 'seguros', 'inmobiliarios', 'administración de empresas', 'comercio exterior'] },
+      { texto: 'Gestión, ventas y emprendimientos', areas: { negocios: 4, deporte: 2 }, terminos: ['administración', 'comercialización', 'marketing', 'negocios', 'empresas familiares', 'equipos de venta', 'experiencia del cliente', 'logística', 'seguros', 'inmobiliarios', 'administración de empresas', 'comercio exterior', 'deportiv'] },
       { texto: 'Contabilidad y finanzas', areas: { negocios: 3, exactas: 2 }, terminos: ['contador', 'finanzas', 'contable', 'impositiva', 'tributaria', 'negocios digitales financieros', 'riesgos empresariales'] },
       { texto: 'Leyes, contratos y justicia', areas: { derecho: 4 }, terminos: ['abogacía', 'escribanía', 'jurídica', 'procurador', 'martillero', 'criminología', 'escena del crimen'] },
-      { texto: 'Educación y desarrollo de personas', areas: { educacion: 3, rrhh: 2 }, terminos: ['educación', 'profesorado', 'psicopedagogía', 'recursos humanos', 'relaciones laborales', 'clima laboral', 'niñez', 'talento', 'equipos ágiles', 'agile coaching'] },
-      { texto: 'Salud y acompañamiento', areas: { salud: 4 }, terminos: ['terapia', 'psicología', 'salud', 'gerontología', 'nutrición'] },
+      { texto: 'Educación y desarrollo de personas', areas: { educacion: 3, rrhh: 2 }, terminos: ['educación', 'profesorado', 'psicopedagogía', 'recursos humanos', 'relaciones laborales', 'clima laboral', 'niñez', 'talento', 'equipos ágiles', 'agile coaching', 'antropología', 'gestión social', 'responsabilidad'] },
+      { texto: 'Salud y acompañamiento', areas: { salud: 4, deporte: 1 }, terminos: ['terapia', 'psicología', 'salud', 'gerontología', 'nutrición'] },
       { texto: 'Comunicación, turismo o ambiente', areas: { comunicacion: 2, turismo: 2, ambiente: 2 }, terminos: ['comunicación', 'periodismo', 'publicidad', 'relaciones públicas', 'rrpp', 'diseño', 'moda', 'protocolo', 'eventos', 'turismo', 'turística', 'turísticos', 'hotelera', 'ambiente', 'ambiental', 'agraria', 'agro', 'alimentos', 'mineros', 'higiene', 'hidrocarburos', 'deportiva'] },
     ],
   },
@@ -60,7 +60,7 @@ const PREGUNTAS: Pregunta[] = [
     opciones: [
       { texto: 'Resolver problemas técnicos', areas: { tecnologia: 4, exactas: 1 } },
       { texto: 'Analizar números e información', areas: { exactas: 4, negocios: 1 } },
-      { texto: 'Organizar proyectos y tomar decisiones', areas: { negocios: 4 } },
+      { texto: 'Organizar proyectos y tomar decisiones', areas: { negocios: 4, deporte: 2 } },
       { texto: 'Leer, investigar y argumentar', areas: { derecho: 3, gobierno: 2 } },
       { texto: 'Enseñar o acompañar aprendizajes', areas: { educacion: 4 } },
       { texto: 'Escuchar y ayudar a otras personas', areas: { salud: 3, rrhh: 2 } },
@@ -80,7 +80,7 @@ const PREGUNTAS: Pregunta[] = [
       { texto: 'Una persona que aprende o progresa', areas: { educacion: 3, salud: 2 } },
       { texto: 'Un equipo que trabaja mejor', areas: { rrhh: 4 } },
       { texto: 'Una idea que llega a mucha gente', areas: { comunicacion: 4 } },
-      { texto: 'Un impacto positivo en una comunidad', areas: { gobierno: 2, ambiente: 2, turismo: 1 } },
+      { texto: 'Un impacto positivo en una comunidad', areas: { gobierno: 2, ambiente: 2, turismo: 1, deporte: 2 } },
     ],
   },
   {
@@ -88,7 +88,6 @@ const PREGUNTAS: Pregunta[] = [
     pregunta: '¿Cuánto tiempo querés dedicarle a tu formación?',
     ayuda: '',
     opciones: [
-      { texto: 'Menos de un año', areas: {}, niveles: ['Curso', 'Diplomatura'] },
       { texto: 'Entre dos y tres años', areas: {}, niveles: ['Pregrado', 'Tecnicatura'] },
       { texto: 'Cuatro años o más', areas: {}, niveles: ['Grado', 'Licenciatura'] },
       { texto: 'La duración no define mi elección', areas: {} },
@@ -101,7 +100,7 @@ const PREGUNTAS: Pregunta[] = [
     opciones: [
       { texto: 'Software, redes o ciberseguridad', areas: { tecnologia: 3 }, terminos: ['software', 'informática', 'ciberseguridad', 'redes'] },
       { texto: 'Datos, inteligencia artificial o matemática', areas: { exactas: 3, tecnologia: 1 }, terminos: ['datos', 'inteligencia artificial', 'matemática'] },
-      { texto: 'Administración, marketing o comercio', areas: { negocios: 3 }, terminos: ['administración', 'marketing', 'comercialización', 'comercio'] },
+      { texto: 'Administración, marketing o comercio', areas: { negocios: 3, deporte: 1 }, terminos: ['administración', 'marketing', 'comercialización', 'comercio'] },
       { texto: 'Finanzas, impuestos o contabilidad', areas: { negocios: 2, exactas: 1 }, terminos: ['finanzas', 'contador', 'tributaria'] },
       { texto: 'Derecho, seguridad o investigación', areas: { derecho: 3 }, terminos: ['abogacía', 'seguridad', 'investigación'] },
       { texto: 'Educación, talento o relaciones laborales', areas: { educacion: 2, rrhh: 2 }, terminos: ['educación', 'recursos humanos', 'relaciones laborales'] },
@@ -121,7 +120,7 @@ const PREGUNTAS: Pregunta[] = [
       { texto: 'Escuelas y espacios educativos', areas: { educacion: 3 }, terminos: ['educación', 'enseñanza', 'pedagogía'] },
       { texto: 'Salud y cuidado de personas', areas: { salud: 3 }, terminos: ['salud', 'terapia', 'nutrición'] },
       { texto: 'Medios, marcas y contenidos', areas: { comunicacion: 3 }, terminos: ['comunicación', 'publicidad', 'diseño'] },
-      { texto: 'Turismo, ambiente y territorio', areas: { turismo: 2, ambiente: 2 }, terminos: ['turismo', 'hotelería', 'ambiente', 'agro'] },
+      { texto: 'Turismo, ambiente y territorio', areas: { turismo: 2, ambiente: 2, deporte: 2 }, terminos: ['turismo', 'hotelería', 'ambiente', 'agro', 'deportiv'] },
     ],
   },
   {
@@ -134,9 +133,9 @@ const PREGUNTAS: Pregunta[] = [
       { texto: 'Estrategias y recursos', areas: { negocios: 3 }, terminos: ['administración', 'marketing', 'finanzas'] },
       { texto: 'Normas y casos', areas: { derecho: 3 }, terminos: ['abogacía', 'escribanía', 'jurídica'] },
       { texto: 'Personas de manera individual', areas: { salud: 2, educacion: 1 }, terminos: ['terapia', 'psicología', 'nutrición'] },
-      { texto: 'Equipos y organizaciones', areas: { rrhh: 3 }, terminos: ['recursos humanos', 'relaciones laborales', 'talento', 'equipos ágiles', 'agile coaching'] },
+      { texto: 'Equipos y organizaciones', areas: { rrhh: 3 }, terminos: ['recursos humanos', 'relaciones laborales', 'talento', 'equipos ágiles', 'agile coaching', 'antropología', 'gestión social', 'responsabilidad'] },
       { texto: 'Ideas, imágenes y mensajes', areas: { comunicacion: 3 }, terminos: ['comunicación', 'diseño', 'publicidad'] },
-      { texto: 'Comunidades y territorio', areas: { gobierno: 1, ambiente: 2, turismo: 1 }, terminos: ['ambiente', 'turismo', 'administración pública'] },
+      { texto: 'Comunidades y territorio', areas: { gobierno: 1, ambiente: 2, turismo: 1, deporte: 1 }, terminos: ['ambiente', 'turismo', 'administración pública', 'deportiv'] },
     ],
   },
   {
@@ -152,7 +151,7 @@ const PREGUNTAS: Pregunta[] = [
       { texto: 'Educación y desarrollo', areas: { educacion: 2, rrhh: 2 }, terminos: ['educación', 'recursos humanos'] },
       { texto: 'Salud y bienestar', areas: { salud: 3 }, terminos: ['salud', 'terapia', 'nutrición'] },
       { texto: 'Creatividad y comunicación', areas: { comunicacion: 3 }, terminos: ['comunicación', 'diseño', 'publicidad'] },
-      { texto: 'Ambiente, turismo y territorio', areas: { ambiente: 2, turismo: 2 }, terminos: ['ambiente', 'turismo', 'hotelería', 'agro'] },
+      { texto: 'Ambiente, turismo y territorio', areas: { ambiente: 2, turismo: 2, deporte: 2 }, terminos: ['ambiente', 'turismo', 'hotelería', 'agro', 'deportiv'] },
     ],
   },
   {
@@ -161,11 +160,11 @@ const PREGUNTAS: Pregunta[] = [
     ayuda: '',
     opciones: [
       { texto: 'Especialista técnico', areas: { tecnologia: 2, exactas: 2 } },
-      { texto: 'Organización y liderazgo', areas: { negocios: 2, rrhh: 2 } },
+      { texto: 'Organización y liderazgo', areas: { negocios: 2, rrhh: 2, deporte: 1 } },
       { texto: 'Asesoramiento y análisis', areas: { derecho: 2, gobierno: 2 } },
       { texto: 'Atención y acompañamiento', areas: { salud: 2, educacion: 2 } },
       { texto: 'Creación y comunicación', areas: { comunicacion: 3 } },
-      { texto: 'Trabajo de campo', areas: { ambiente: 2, turismo: 2 } },
+      { texto: 'Trabajo de campo', areas: { ambiente: 2, turismo: 2, deporte: 2 } },
     ],
   },
 ];
@@ -188,12 +187,6 @@ function normalizar(texto: string) {
 function carreraTieneRuta(carrera: CarreraTest) {
   const descripcion = normalizar(`${carrera.nivel} ${carrera.prefix ?? ''} ${carrera.nombre}`);
   return TERMINOS_TEST.some(termino => descripcion.includes(normalizar(termino)));
-}
-
-function nombreVisible(carrera: CarreraTest) {
-  const nombre = carrera.nombre.replace(/^(?:Grado|Pregrado)\s*\/?\s*/i, '');
-  const prefix = carrera.prefix?.replace(/^(?:Grado|Pregrado)\s*\/?\s*/i, '').trim();
-  return prefix ? `${prefix} ${nombre}` : nombre;
 }
 
 export default function TestVocacional({ carreras }: { carreras: CarreraTest[] }) {
