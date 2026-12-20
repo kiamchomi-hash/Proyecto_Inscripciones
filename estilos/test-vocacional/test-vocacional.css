@@ -158,20 +158,20 @@
 .vocacional-areas { grid-column: 1; grid-row: 2 / span 2; display: grid; gap: .55rem; height: 100%; }
 .vocacional-area {
   display: grid; gap: .85rem; width: 100%; padding: 1.1rem 1.15rem 1rem; overflow: hidden;
-  border: 1px solid var(--tv-cream); border-radius: 16px;
-  background: #142831;
+  border: 2px solid #17252b; border-radius: 16px;
+  background: var(--tv-cream); color: #123b36; box-shadow: 4px 4px 0 var(--tv-cyan);
   color: inherit; text-align: left; font: inherit; cursor: pointer;
 }
-.vocacional-area.is-active { border-color: var(--tv-cyan); box-shadow: 4px 4px 0 var(--tv-cyan); }
+.vocacional-area.is-active { border-color: var(--tv-cyan); box-shadow: 5px 5px 0 var(--tv-cyan); }
 .vocacional-area-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .85rem; }
-.vocacional-area-head strong { color: var(--tv-cream); font-size: 1.08rem; letter-spacing: -.02em; }
+.vocacional-area-head strong { color: #123b36; font-size: 1.08rem; letter-spacing: -.02em; }
 .vocacional-area-head b {
-  padding: .35rem .5rem; border: 1px solid #78c99a; border-radius: 7px;
-  background: #183f35; color: #c8f7c5; font-size: .72rem;
+  padding: .35rem .5rem; border: 1px solid #2c6e63; border-radius: 7px;
+  background: #173f35; color: #e9ffe5; font-size: .72rem;
 }
 .vocacional-area-meter {
   position: relative; display: block; width: 100%; height: .8rem; overflow: hidden;
-  border: 1px solid var(--tv-cream); border-radius: 8px; background: #263940;
+  border: 1px solid #123b36; border-radius: 8px; background: #d6e4de;
 }
 .vocacional-area-meter i {
   position: absolute; inset: 0 auto 0 0; display: block; border-radius: 7px;
