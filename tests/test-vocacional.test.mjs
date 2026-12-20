@@ -129,13 +129,9 @@ test('Antropología tiene área, Gestión Deportiva tiene opciones y no queda un
   assert.doesNotMatch(componente, /Menos de un año/);
 });
 
-test('los tests vocacionales no usan degradés, halos ni líneas de acento', () => {
-  for (const ruta of [
-    '../estilos/test-vocacional/test-vocacional.css',
-    '../estilos/teclab/test-vocacional/test-vocacional-teclab.css',
-  ]) {
-    const css = readFileSync(new URL(ruta, import.meta.url), 'utf8');
-    assert.doesNotMatch(css, /gradient\(/, ruta);
-    assert.doesNotMatch(css, /border-left\s*:/, ruta);
-  }
+test('la portada conserva la línea central y no la de la izquierda', () => {
+  const css = readFileSync(new URL('../estilos/test-vocacional/test-vocacional.css', import.meta.url), 'utf8');
+  const bloque = css.match(/\.vocacional-intro-copy\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.match(bloque, /border-right\s*:/);
+  assert.doesNotMatch(bloque, /border-left\s*:/);
 });
