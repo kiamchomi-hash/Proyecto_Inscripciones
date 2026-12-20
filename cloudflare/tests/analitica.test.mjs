@@ -101,13 +101,14 @@ test('analítica local: eventos planos, sin claves privadas, con el embudo en D1
   analytics.trackMateriaClase('Matemática');
   analytics.trackDiaClase('Matemática');
   analytics.trackHorarioClase('Matemática', '18:00-20:00');
-  // El embudo queda contado en D1: es el único track() que sale a la red, y va
-  // sólo el paso, sin la respuesta elegida. La CTA se queda local.
+  // El embudo y la CTA de salida quedan contados en D1: es el único track() que
+  // sale a la red, y va sólo el paso o el destino, sin la respuesta elegida ni
+  // la carrera recomendada.
   analytics.trackVocacional('vocacional-iniciado', {
     test: 'general', pregunta: 1, respondidas: 0, total: 10,
   });
   analytics.trackVocacional('vocacional-cta', {
-    test: 'general', pregunta: 3, respondidas: 2, total: 10, destino: 'carrera',
+    test: 'general', pregunta: 3, respondidas: 2, total: 10, destino: 'carrera', etapa: 'preguntas',
   });
 
   const nombres = leerEventos().map(evento => evento.evento);
@@ -116,26 +117,30 @@ test('analítica local: eventos planos, sin claves privadas, con el embudo en D1
     'solicitud-clase', 'clase-materia', 'clase-dia', 'clase-horario', 'vocacional-iniciado',
     'vocacional-cta',
   ]) assert.ok(nombres.includes(nombre), nombre);
-  assert.equal(llamadas.length, 1, 'sólo el paso del embudo sale a la red');
+  assert.equal(llamadas.length, 2, 'el paso del embudo y la CTA salen a la red');
   assert.equal(llamadas[0].url, '/api/alertas-analytics');
   assert.deepEqual(JSON.parse(llamadas[0].init.body), {
     evento: 'vocacional-iniciado', datos: { test: 'general', pregunta: 1 },
+  });
+  assert.equal(llamadas[1].url, '/api/alertas-analytics');
+  assert.deepEqual(JSON.parse(llamadas[1].init.body), {
+    evento: 'vocacional-cta', datos: { test: 'general', destino: 'carrera', etapa: 'preguntas' },
   });
 
   // El aviso de fallo usa el mismo endpoint, con un cuerpo sin datos personales.
   analytics.avisarFalloFormularioContacto('contacto', 'red');
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(llamadas.length, 2);
-  assert.equal(llamadas[1].url, '/api/alertas-analytics');
-  assert.equal(llamadas[1].init.method, 'POST');
-  const cuerpo = JSON.parse(llamadas[1].init.body);
+  assert.equal(llamadas.length, 3);
+  assert.equal(llamadas[2].url, '/api/alertas-analytics');
+  assert.equal(llamadas[2].init.method, 'POST');
+  const cuerpo = JSON.parse(llamadas[2].init.body);
   assert.deepEqual(cuerpo, { evento: 'formulario-fallo', datos: { origen: 'contacto', motivo: 'red' } });
-  assert.doesNotMatch(llamadas[1].init.body, /example\.invalid|persona@|1234/);
+  assert.doesNotMatch(llamadas[2].init.body, /example\.invalid|persona@|1234/);
 
   // Google no se carga ni se llama: el helper compartido deja el evento local.
   sendGAEvent('event', 'career_card_click', { career_name: 'Carrera X', career_level: 'Pregrado' });
   assert.ok(leerEventos().some(evento => evento.evento === 'ga-career_card_click'));
-  assert.equal(llamadas.length, 2);
+  assert.equal(llamadas.length, 3);
 
   assert.equal(consola.length, 0, 'ni los eventos ni el fallo se escriben en consola');
 });

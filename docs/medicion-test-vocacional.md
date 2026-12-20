@@ -6,6 +6,11 @@ existe y el recorrido se cuenta en D1, en la tabla `vocacional_embudo`
 (migración `0014`). Sin eso, cada paso quedaba en memoria del navegador y no
 había forma de saber en qué pregunta se caía la gente.
 
+Desde el 20/12/2026 los clics de salida del test (la CTA de cada resultado)
+se cuentan aparte en `vocacional_ctas` (migración `0026`): por día, test,
+destino y etapa. Así se puede saber cuántos de los que completan el test
+terminan en una ficha, en la preinscripción, en WhatsApp o en la oferta.
+
 ## Qué se guarda y qué no
 
 Se cuentan cuatro pasos, agregados por día, test, evento y posición de la
@@ -16,10 +21,9 @@ pregunta:
 - `vocacional-completado`: la última respuesta confirmada.
 - `vocacional-salida`: salida observable de un intento incompleto.
 
-`vocacional-retroceso`, `vocacional-reiniciado` y `vocacional-cta` **no** se
-cuentan en la base: los dos primeros no ayudan a ubicar la caída y la CTA ya se
-mide como clic en otras tablas. Quedan en la cola del navegador, igual que
-antes.
+`vocacional-retroceso` y `vocacional-reiniciado` **no** se cuentan en la base:
+no ayudan a ubicar la caída y quedan en la cola del navegador. `vocacional-cta`
+se cuenta en `vocacional_ctas`, sin la carrera recomendada ni las respuestas.
 
 Nunca viaja la respuesta elegida, el perfil vocacional, la carrera recomendada
 ni ningún dato de la persona. La IP no se guarda: se usa como hash para el cupo
@@ -37,6 +41,12 @@ FROM vocacional_embudo
 WHERE fecha BETWEEN '2026-11-06' AND '2026-11-20'
 GROUP BY test, evento, pregunta
 ORDER BY test, evento, pregunta;
+
+SELECT test, destino, etapa, sum(veces) AS veces
+FROM vocacional_ctas
+WHERE fecha BETWEEN '2026-11-06' AND '2026-11-20'
+GROUP BY test, destino, etapa
+ORDER BY test, destino, etapa;
 ```
 
 | Evento | Qué representa |
@@ -47,7 +57,7 @@ ORDER BY test, evento, pregunta;
 | `vocacional-salida` | Salida observable de un intento iniciado e incompleto |
 | `vocacional-retroceso` | Volver a la pregunta anterior · sólo navegador |
 | `vocacional-reiniciado` | Empezar nuevamente · sólo navegador |
-| `vocacional-cta` | Clic categorizado · sólo navegador, ya se mide como clic |
+| `vocacional-cta` | Clic categorizado · D1 en `vocacional_ctas` (destino y etapa) |
 
 `pregunta` es la posición visible, desde 1; en la base no se guardan
 `respondidas` ni `total`. Un retroceso reduce las respondidas, pero no vuelve a

@@ -1,8 +1,10 @@
 import { consumirCupoAlerta } from '../datos/control.ts';
 import { registrarSalidaCalendario } from '../datos/calendario.ts';
 import { registrarEventoVocacional } from '../datos/vocacional-embudo.ts';
+import { registrarCtaVocacional } from '../datos/vocacional-ctas.ts';
 import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
+import { EVENTO_VOCACIONAL_CTA } from '../../../lib/vocacional-analytics.ts';
 import { clasificarCanal, ETIQUETAS_CANAL } from '../../../lib/canal-referente.ts';
 import { catalogoLiviano, carreraPorSlug } from '../datos/carreras.ts';
 import { esCursoTeclab, esTeclab } from '../../../components/index/teclab.ts';
@@ -20,7 +22,8 @@ import { esPedidoCrossSite } from './origen.ts';
  * Dos eventos se cuentan en D1 sin avisar: el clic a WhatsApp de cualquier
  * dispositivo y las salidas del calendario académico hacia la oferta. El clic a
  * WhatsApp avisa por Telegram en cualquier dispositivo (si entró al contador) y
- * los demás casos, sólo los de la allowlist. Los pasos del test vocacional también se cuentan en D1, sin aviso.
+ * los demás casos, sólo los de la allowlist. Los pasos y las CTA del test
+ * vocacional también se cuentan en D1, sin aviso.
  *
  * El envío es un puerto: sin configuración responde 502 `{ ok: false }`, un
  * rechazo del proveedor también, y una excepción de red la absorbe el `catch`
@@ -163,6 +166,14 @@ export async function manejarAlertaAnalytics(
     if (evento === 'calendario-salida') {
       if (!db) return respuesta({ ok: false });
       const contado = await registrarSalidaCalendario(db, cuerpo.datos.destino, ipConfiable(request));
+      return respuesta({ ok: contado });
+    }
+
+    // Clics de salida del test vocacional: se cuentan aparte del embudo y
+    // tampoco avisan por Telegram.
+    if (evento === EVENTO_VOCACIONAL_CTA) {
+      if (!db) return respuesta({ ok: false });
+      const contado = await registrarCtaVocacional(db, evento, cuerpo.datos, ipConfiable(request));
       return respuesta({ ok: contado });
     }
 

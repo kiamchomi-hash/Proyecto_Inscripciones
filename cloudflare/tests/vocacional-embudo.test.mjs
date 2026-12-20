@@ -114,7 +114,8 @@ test('la lista de pasos es la misma que manda el navegador y la que acepta la ba
     assert.ok(eventoEmbudoValido(evento), evento);
     assert.ok(migracion.includes(`'${evento}'`), `la migración no acepta ${evento}`);
   }
-  // `cta`, `retroceso` y `reiniciado` se quedan en el navegador a propósito.
+  // `cta` se cuenta aparte en `vocacional_ctas`; `retroceso` y `reiniciado`
+  // se quedan en el navegador a propósito.
   for (const afuera of ['vocacional-cta', 'vocacional-retroceso', 'vocacional-reiniciado']) {
     assert.equal(eventoEmbudoValido(afuera), false, afuera);
     assert.equal(migracion.includes(`'${afuera}'`), false, afuera);

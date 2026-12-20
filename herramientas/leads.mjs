@@ -112,6 +112,16 @@ async function leerEmbudoVocacional() {
     ORDER BY test, evento, pregunta`);
 }
 
+// ── D1: los clics de salida del test vocacional ─────────────────────────────
+
+async function leerCtasVocacional() {
+  return consultar(`SELECT test, destino, etapa, sum(veces) AS veces
+    FROM vocacional_ctas
+    WHERE fecha BETWEEN '${DESDE}' AND '${HASTA}'
+    GROUP BY test, destino, etapa
+    ORDER BY test, destino, etapa`);
+}
+
 // ── D1: el recorrido de Teclab (modal y ficha) ──────────────────────────────
 
 async function leerEmbudoTeclab() {
@@ -267,7 +277,7 @@ console.log(`LEADS - ultimos ${DIAS} dias (${dm(DESDE)} al ${dm(HASTA)})`);
 // Cada fuente se lee aparte: son tres servicios distintos y ninguno depende de
 // otro. El error se guarda como valor en vez de cortar, para que la caida de
 // uno no se lleve puestos los otros.
-const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embudoVocacional, embudoTeclab] = await Promise.all([
+const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embudoVocacional, ctasVocacional, embudoTeclab] = await Promise.all([
   leerClicksWhatsapp().then(d => (fuentesLeidas.push('d1'), d), e => e),
   leerAvisos().catch(e => e),
   leerConsultas().catch(e => e),
@@ -275,6 +285,7 @@ const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embu
   leerGoogle().then(d => (fuentesLeidas.push('gsc'), d), e => e),
   leerSalidasCalendario().catch(e => e),
   leerEmbudoVocacional().catch(e => e),
+  leerCtasVocacional().catch(e => e),
   leerEmbudoTeclab().catch(e => e),
 ]);
 
@@ -371,6 +382,16 @@ titulo('Test vocacional', 'D1, en vivo: iniciados, completados y donde se cae');
 
 let iniciadosVocacional = null;
 
+const ROTULO_CTA = {
+  carrera: 'ficha de una carrera',
+  inscripcion: 'ficha con preinscripcion',
+  whatsapp: 'WhatsApp',
+  oferta: 'oferta (todas las carreras)',
+  inicio: 'volver al inicio',
+};
+
+if (ctasVocacional instanceof Error) noDisponible(ctasVocacional);
+
 if (embudoVocacional instanceof Error) {
   noDisponible(embudoVocacional);
 } else if (embudoVocacional.length === 0) {
@@ -414,6 +435,16 @@ if (embudoVocacional instanceof Error) {
       for (const [pregunta, n] of alcanzadas) {
         const barra = '#'.repeat(Math.round((n / pico) * 16));
         console.log(`    ${String(pregunta).padStart(8)}  ${String(num(n)).padStart(10)}  ${barra}`.trimEnd());
+      }
+    }
+
+    const ctas = ctasVocacional instanceof Error ? [] : ctasVocacional.filter(f => f.test === test);
+    if (ctas.length > 0) {
+      const porDestino = new Map();
+      for (const f of ctas) porDestino.set(f.destino, (porDestino.get(f.destino) ?? 0) + Number(f.veces));
+      console.log('    Clics a otras paginas');
+      for (const [destino, n] of [...porDestino].sort((a, b) => b[1] - a[1])) {
+        console.log(`      ${String(num(n)).padStart(4)}  ${ROTULO_CTA[destino] ?? limpio(destino)}`);
       }
     }
   }
@@ -596,6 +627,12 @@ if (!(salidasCalendario instanceof Error) && salidasCalendario.length) {
   fila(salidasCalendario.reduce((a, f) => a + Number(f.salidas), 0), 'salieron del calendario hacia la oferta');
 }
 if (iniciadosVocacional) fila(iniciadosVocacional, 'iniciaron el test vocacional');
+if (!(ctasVocacional instanceof Error)) {
+  const aCarreras = ctasVocacional
+    .filter(f => f.destino === 'carrera' || f.destino === 'inscripcion')
+    .reduce((a, f) => a + Number(f.veces), 0);
+  fila(aCarreras, 'clicaron una carrera desde el test vocacional');
+}
 if (visitasTeclab.modal) fila(visitasTeclab.modal, 'abrieron el modal de una carrera de Teclab');
 if (visitasTeclab.ficha) fila(visitasTeclab.ficha, 'entraron a la ficha de una carrera de Teclab');
 if (!(consultas instanceof Error)) {

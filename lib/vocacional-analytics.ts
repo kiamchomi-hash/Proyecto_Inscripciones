@@ -1,22 +1,27 @@
 export type TestVocacional = 'general' | 'teclab';
+export const DESTINOS_VOCACIONAL_CTA = ['carrera', 'inscripcion', 'whatsapp', 'oferta', 'inicio'] as const;
+export type DestinoVocacional = (typeof DESTINOS_VOCACIONAL_CTA)[number];
+export const ETAPAS_VOCACIONAL_CTA = ['preguntas', 'resultado'] as const;
+export type EtapaVocacionalCta = (typeof ETAPAS_VOCACIONAL_CTA)[number];
+export const EVENTO_VOCACIONAL_CTA = 'vocacional-cta';
 export type EventoVocacional = `vocacional-${'iniciado' | 'pregunta' | 'completado' | 'retroceso' | 'reiniciado' | 'salida' | 'cta'}`;
-export type DestinoVocacional = 'carrera' | 'inscripcion' | 'whatsapp' | 'oferta' | 'inicio';
 export type DatosVocacional = {
   test: TestVocacional;
   pregunta: number;
   respondidas: number;
   total: number;
   destino?: DestinoVocacional;
-  etapa?: 'preguntas' | 'resultado';
+  etapa?: EtapaVocacionalCta;
 };
 
 /**
  * Los eventos que además se cuentan en el servidor, en `vocacional_embudo`.
  *
  * Desde el corte a Cloudflare la analítica del navegador es local y no sale a la
- * red: sin esta lista el recorrido no se podía leer entre días. `retroceso`,
- * `reiniciado` y `cta` se quedan en el navegador: los dos primeros no ayudan a
- * ubicar la caída y la CTA ya se mide como clic en otra tabla.
+ * red: sin esta lista el recorrido no se podía leer entre días. `retroceso` y
+ * `reiniciado` se quedan en el navegador porque no ayudan a ubicar la caída. La
+ * CTA no es un paso del embudo: se cuenta aparte en `vocacional_ctas` (ver
+ * `EVENTO_VOCACIONAL_CTA`).
  */
 export const EVENTOS_VOCACIONAL_MEDIDOS = [
   'vocacional-iniciado',

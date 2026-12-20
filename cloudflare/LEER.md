@@ -1151,8 +1151,9 @@ no era que nadie usara el test, era que no había fuente.
   respuestas elegidas.
 - Se cuentan cuatro pasos, declarados una sola vez en
   `EVENTOS_VOCACIONAL_MEDIDOS` (`lib/vocacional-analytics.ts`): iniciado,
-  pregunta, completado y salida. `retroceso`, `reiniciado` y `cta` siguen sólo
-  en el navegador; la CTA ya se mide como clic en `career_clicks`.
+  pregunta, completado y salida. `retroceso` y `reiniciado` siguen sólo en el
+  navegador; desde el 20/12/2026 la CTA se cuenta aparte en `vocacional_ctas`
+  (ver la sección siguiente).
 - `src/datos/vocacional-embudo.ts` valida evento, test y posición (1 a 30),
   deriva la clave de cuota con SHA-256 (`vocacional:<digest>`, 240 cada 600 s) y
   suma el paso del día.
@@ -1165,6 +1166,33 @@ no era que nadie usara el test, era que no había fuente.
 cloudflare/migrations/0014_vocacional_embudo.sql --escribir` el 06/11/2026 y
 comprobada con un `SELECT` a `sqlite_master`. Falta publicar el código que manda
 los pasos: hasta que el Worker nuevo esté arriba, la tabla queda vacía.
+
+## Clics de salida del test vocacional en D1 (20/12/2026)
+
+El embudo dice cuántos completan el test, pero no qué hacen después: la CTA de
+cada resultado (`vocacional-cta`) quedaba sólo en memoria del navegador. Sin
+eso no se podía saber cuántos de los que completan terminan en una ficha de
+carrera, en la preinscripción, en WhatsApp o en la oferta.
+
+- `migrations/0026_vocacional_ctas.sql` agrega `vocacional_ctas (fecha, test,
+  destino, etapa, veces)`: agregados por día, nunca filas por visita ni la
+  carrera recomendada. `destino` es `carrera`, `inscripcion`, `whatsapp`,
+  `oferta` o `inicio`; `etapa` es `preguntas` o `resultado`. Las dos listas se
+  declaran una sola vez en `lib/vocacional-analytics.ts`
+  (`DESTINOS_VOCACIONAL_CTA`, `ETAPAS_VOCACIONAL_CTA`).
+- `lib/analytics.ts` manda `vocacional-cta` al servidor con `test`, `destino` y
+  `etapa`; `src/datos/vocacional-ctas.ts` valida contra las listas cerradas,
+  cobra el cupo por IP (`vocacional-cta:<digest>`, 60 cada 600 s) y suma la
+  fila del día. `POST /api/alertas-analytics` lo enruta antes del embudo y no
+  avisa por Telegram.
+- `npm run leads` suma «Clics a otras páginas» a la sección «Test vocacional» y
+  una línea al embudo con los clics a carrera o preinscripción.
+- `src/operativa/limpieza.ts` borra las filas de más de 400 días, igual que el
+  resto de las tablas de analítica.
+
+**Ya aplicada en producción** con `node herramientas/d1.mjs --archivo
+cloudflare/migrations/0026_vocacional_ctas.sql --escribir` el 20/12/2026 y
+comprobada con un `SELECT` a `sqlite_master`.
 
 ## Recorrido de las carreras de Teclab en D1 (23/11/2026)
 
