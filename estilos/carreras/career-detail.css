@@ -365,12 +365,6 @@ html[data-hero-ab="b"] .career-page--teclab .career-aside-cta--rapido .career-fo
     max-width: none;
     margin-top: 0;
   }
-
-  /* En escritorio la tarjeta lateral ya trae WhatsApp: no se repite en el hero.
-     En móvil el lateral no se ve y el botón del hero sigue. */
-  html[data-hero-ab="b"] .career-hero-actions .career-button--whatsapp {
-    display: none;
-  }
 }
 
 /* Sello de la institucion que dicta el programa. Va arriba del kicker, o sea lo
