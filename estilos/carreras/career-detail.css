@@ -235,6 +235,11 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido {
   backdrop-filter: blur(10px);
 }
 
+html[data-hero-ab="b"] .career-page--teclab .career-hero-form-panel .career-form-rapido {
+  border-color: rgba(120, 165, 255, .3);
+  background: #0c2b52;
+}
+
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido-titulo {
   margin: 0 0 1rem;
   color: #fff;
@@ -351,16 +356,27 @@ html[data-hero-ab="b"] .career-page--teclab .career-aside-cta--rapido .career-fo
 }
 
 @media (min-width: 901px) {
-  html[data-hero-ab="b"] .career-hero-inner {
+  html[data-hero-ab="b"] .career-hero-copy {
     position: relative;
-    min-height: 29rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    min-height: 24rem;
     padding-right: clamp(350px, 30vw, 400px);
+  }
+
+  html[data-hero-ab="b"] .career-hero-copy > .career-hero-actions {
+    margin-top: auto;
+    padding-top: 2rem;
   }
 
   html[data-hero-ab="b"] .career-hero-form-panel {
     position: absolute;
-    top: 2.5rem;
+    top: auto;
     right: 0;
+    bottom: 0;
     width: clamp(320px, 28vw, 360px);
     max-width: none;
     margin-top: 0;
