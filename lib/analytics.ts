@@ -12,6 +12,7 @@
 // romper el envio, que a esa altura ya ocurrio.
 
 import { track } from '@/lib/analytics-destino';
+import { varianteHeroAbActual, HERO_AB_EVENTO, type HeroAbCasa } from '@/lib/hero-ab';
 import { EVENTOS_VOCACIONAL_MEDIDOS, EVENTO_VOCACIONAL_CTA } from '@/lib/vocacional-analytics';
 
 /** Desde dónde se envió la consulta, para distinguir cada superficie de captación. */
@@ -146,6 +147,27 @@ export function trackConsulta(
     tipo: tipo || 'sin especificar',
   });
   avisarConsultaEnviada();
+}
+
+/**
+ * Test A/B del formulario en el hero de las fichas: la impresión cuenta para
+ * las dos variantes (también la A, que no muestra el formulario). La variante
+ * la fijó el script del `<head>` en `<html data-hero-ab>`; si no está, no se
+ * manda nada en vez de atribuir a A por defecto.
+ */
+export function trackHeroAbVisto(casa: HeroAbCasa) {
+  const variante = varianteHeroAbActual();
+  if (!variante) return;
+  track(HERO_AB_EVENTO, { casa, variante, momento: 'visto' });
+  enviarEventoServidor(HERO_AB_EVENTO, { casa, variante, momento: 'visto' });
+}
+
+/** Envío exitoso del formulario que está dentro del hero (sólo variante B). */
+export function trackHeroAbEnvio(casa: HeroAbCasa) {
+  const variante = varianteHeroAbActual();
+  if (!variante) return;
+  track(HERO_AB_EVENTO, { casa, variante, momento: 'envio' });
+  enviarEventoServidor(HERO_AB_EVENTO, { casa, variante, momento: 'envio' });
 }
 
 export function trackPreguntaFaq(modo: string) {

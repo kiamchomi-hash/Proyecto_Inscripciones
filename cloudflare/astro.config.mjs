@@ -95,8 +95,13 @@ export default defineConfig({
         ],
         // Astro no hashea los scripts `is:inline`; el de Sitio.astro (marca del
         // modal al volver de la home) se autoriza por este hash. Cambiar ese
-        // script exige recalcularlo; el smoke de navegador lo detecta.
-        hashes: ['sha256-DBHjmpHfs7IBQWm6uaIhjr5xOCXIW9Eno/AeJfzOOAo='],
+        // script exige recalcularlo; el smoke de navegador lo detecta. El
+        // segundo es la asignación de variante del A/B del formulario en el
+        // hero (cookie cau_hero_ab), que también es inline.
+        hashes: [
+          'sha256-DBHjmpHfs7IBQWm6uaIhjr5xOCXIW9Eno/AeJfzOOAo=',
+          'sha256-vETUwIITHV17BLJLep1CKvBa2jH59w7YiaLP05B3fCg=',
+        ],
       },
       styleDirective: {
         resources: [

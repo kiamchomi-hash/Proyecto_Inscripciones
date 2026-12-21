@@ -6,6 +6,7 @@ import { EMAIL_CONTACTO, GEO, MAPS_URL, ORGANIZACION_ID, POSTAL_ADDRESS, TELEFON
 import Navbar from '../entrega/Navbar.astro';
 import { configTurnstile } from '../entrega/entorno-publico.ts';
 import { ACCION_FORMULARIOS } from '../entrega/turnstile.ts';
+import { HERO_AB_COOKIE, HERO_AB_DIAS } from '@/lib/hero-ab';
 import '@/estilos/globals.css';
 import '@/estilos/navbar.css';
 import '@/estilos/fuentes.css';
@@ -71,9 +72,11 @@ export interface Props {
   preloadImagen?: string;
   /** WOFF2 del título visible al cargar, cuando no usa Inter. */
   preloadFuente?: string;
+  /** Ficha de carrera: activa el reparto A/B del formulario en el hero. */
+  heroAb?: boolean;
 }
 
-const { titulo, descripcion, canonical, ruta = '/', palabrasClave, og, twitter, robots, preloadImagen, preloadFuente } = Astro.props;
+const { titulo, descripcion, canonical, ruta = '/', palabrasClave, og, twitter, robots, preloadImagen, preloadFuente, heroAb = false } = Astro.props;
 const SITIO = 'https://www.siglo21sur.com';
 
 // Las palabras clave del layout son las de `app/layout.tsx`, escritas igual.
@@ -278,6 +281,32 @@ const beaconAnalytics = /(^|\.)siglo21sur\.com$/.test(Astro.url.hostname) ? BEAC
           }
           window.setTimeout(soltar, 1500);
         }
+      </script>
+    )}
+    {heroAb && (
+      <script is:inline define:vars={{ heroAbCookie: HERO_AB_COOKIE, heroAbDias: HERO_AB_DIAS }}>
+        (function () {
+          var variante = '';
+          try {
+            var partes = document.cookie.split(';');
+            for (var i = 0; i < partes.length; i++) {
+              var par = partes[i].trim().split('=');
+              if (par[0] === heroAbCookie && (par[1] === 'a' || par[1] === 'b')) {
+                variante = par[1];
+                break;
+              }
+            }
+            if (!variante) {
+              variante = Math.random() < 0.5 ? 'a' : 'b';
+              var seguro = location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = heroAbCookie + '=' + variante + '; Max-Age=' + (heroAbDias * 86400)
+                + '; Path=/; SameSite=Lax' + seguro;
+            }
+          } catch (error) {
+            variante = 'a';
+          }
+          document.documentElement.dataset.heroAb = variante;
+        })();
       </script>
     )}
   </head>

@@ -4,6 +4,8 @@ import { registrarEventoVocacional } from '../datos/vocacional-embudo.ts';
 import { registrarCtaVocacional } from '../datos/vocacional-ctas.ts';
 import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
+import { registrarHeroAb } from '../datos/hero-ab.ts';
+import { HERO_AB_EVENTO } from '../../../lib/hero-ab.ts';
 import { EVENTO_VOCACIONAL_CTA } from '../../../lib/vocacional-analytics.ts';
 import { clasificarCanal, ETIQUETAS_CANAL } from '../../../lib/canal-referente.ts';
 import { catalogoLiviano, carreraPorSlug } from '../datos/carreras.ts';
@@ -191,6 +193,14 @@ export async function manejarAlertaAnalytics(
     if (evento === 'teclab-embudo') {
       if (!db) return respuesta({ ok: false });
       const contado = await registrarEventoTeclab(db, cuerpo.datos, ipConfiable(request));
+      return respuesta({ ok: contado });
+    }
+
+    // A/B del formulario en el hero: dos contadores por ficha y variante, sin
+    // aviso. La variante y la casa viajan cerradas y nunca se guarda la visita.
+    if (evento === HERO_AB_EVENTO) {
+      if (!db) return respuesta({ ok: false });
+      const contado = await registrarHeroAb(db, cuerpo.datos, ipConfiable(request));
       return respuesta({ ok: contado });
     }
 

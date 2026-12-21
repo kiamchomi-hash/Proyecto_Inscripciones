@@ -24,6 +24,7 @@ export async function limpiarAnalitica(db: D1Database): Promise<ResumenLimpieza>
     db.prepare("DELETE FROM calendario_salidas WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
     db.prepare("DELETE FROM vocacional_embudo WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
     db.prepare("DELETE FROM vocacional_ctas WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
+    db.prepare("DELETE FROM hero_ab WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
     db.prepare("DELETE FROM teclab_embudo WHERE fecha < date('now', '-3 hours', ?1)").bind(retencion),
     db.prepare("DELETE FROM form_rate_limits WHERE window_started_at < strftime('%Y-%m-%dT%H:%M:%fZ','now', ?1)").bind(cupos),
   ]);

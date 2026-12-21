@@ -68,7 +68,7 @@ const preloadFuente = esTeclab(carrera) || esCursoTeclab(carrera)
   og={{ tipo: '', titulo, descripcion, url: canonical, imagen: { url: imagen } }}
   twitter={{ tarjeta: 'summary_large_image', titulo, descripcion, imagen }}
   preloadImagen={preloadImagen} preloadFuente={preloadFuente}
-  robots={robotsCarrera(ruta)}>
+  robots={robotsCarrera(ruta)} heroAb>
   {/* `client:idle` y no `client:load`: la ficha viene renderizada del servidor
       y la isla arrastra 331 KB de JS (47 KB de chunk de página) que, con
       `client:load`, se pedían y ejecutaban durante la carga. Medido en red

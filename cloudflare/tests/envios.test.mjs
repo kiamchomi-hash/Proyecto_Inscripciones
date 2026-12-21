@@ -512,6 +512,30 @@ test('api y telegram: inscripción rápida se distingue sin modificar el aviso d
   assert.match(comun, /\*Equivalencias:/);
 });
 
+test('api y telegram: la inscripción rápida de Siglo 21 se rotula con su casa', async t => {
+  const { db } = await crearD1(t);
+  const respuesta = await pedir({
+    kind: 'consulta', token: 't',
+    payload: {
+      casa: 'siglo21', tipoFormulario: 'contacto', origen: 'inscripcion-rapida',
+      carrera: 'Licenciatura en Administración', nombre: 'Ana', apellido: 'Prueba',
+      email: 'ana@example.invalid', telefono: '1112345678',
+    },
+  }, { db });
+  assert.equal(respuesta.status, 201);
+  const efecto = await db.prepare('SELECT id, detalle FROM outbox').first();
+  assert.equal(JSON.parse(efecto.detalle).origen, 'inscripcion-rapida');
+  const { buscar, llamadas } = espia();
+  const transportes = crearTransportes({ telegram: { token: 't', chatId: '1' } }, buscar, db);
+  assert.equal(await consumirEfecto(db, efecto.id, transportes), 'enviado');
+  const texto = JSON.parse(llamadas[0].init.body).text;
+  assert.match(texto, /Inscripción rápida — Siglo 21/);
+  for (const dato of ['Ana', 'Prueba', 'Licenciatura en Administración', 'ana@example.invalid', '1112345678']) {
+    assert.ok(texto.includes(dato));
+  }
+  assert.doesNotMatch(texto, /\*Tipo:|\*Localidad:|\*Equivalencias:/);
+});
+
 // ── Prueba de correo desde el Worker ──
 
 const ID_PRUEBA = '11111111-1111-4111-8111-111111111111';

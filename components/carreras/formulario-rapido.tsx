@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import TurnstileWidget from '@/components/turnstile-widget';
-import { EMAIL_VALIDO, TELEFONO_VALIDO } from '@/components/formularios/casas';
-import { avisarConsultaEnviada } from '@/lib/analytics';
+import { EMAIL_VALIDO, TELEFONO_VALIDO, type CasaId } from '@/components/formularios/casas';
+import { avisarConsultaEnviada, trackHeroAbEnvio, trackHeroAbVisto } from '@/lib/analytics';
 import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 /**
@@ -27,12 +27,20 @@ export default function FormularioRapido({
   casa,
   carrera,
   carreraId,
+  heroAb = false,
 }: {
-  casa: 'teclab';
+  casa: CasaId;
   carrera: string;
   carreraId: number;
+  /**
+   * La copia del hero del test A/B. Corre la impresión (también cuando la
+   * variante A la oculta). El evento de envío lo mandan las rápidas de la
+   * ficha (hero o lateral): la variante vigente decide a cuál suma.
+   */
+  heroAb?: boolean;
 }) {
   const idem = useIdempotencia();
+  const tituloId = useId();
   const [valores, setValores] = useState({ nombre: '', apellido: '', email: '', telefono: '' });
   const [token, setToken] = useState('');
   const [pidiendoToken, setPidiendoToken] = useState(false);
@@ -83,6 +91,9 @@ export default function FormularioRapido({
       if (!respuesta.ok) throw new Error(String(respuesta.status));
       idem.limpiar();
       avisarConsultaEnviada();
+      // La rápida del lateral de Teclab (variante A) y la del hero (B) miden
+      // el mismo tipo de envío; la variante vigente decide a cuál suma.
+      trackHeroAbEnvio(casa);
       setListo(true);
       setToken('');
       setValores({ nombre: '', apellido: '', email: '', telefono: '' });
@@ -95,6 +106,12 @@ export default function FormularioRapido({
       setEnviando(false);
     }
   }, [casa, carrera, carreraId, enviando, idem, listo, token, valores]);
+
+  // Una impresión por ficha vista: en la variante A el panel está oculto por
+  // CSS pero este efecto corre igual, porque hace falta el denominador.
+  useEffect(() => {
+    if (heroAb) trackHeroAbVisto(casa);
+  }, [casa, heroAb]);
 
   // Con el token en mano —lo trae el captcha recién montado— sale el envío.
   useEffect(() => {
@@ -120,8 +137,8 @@ export default function FormularioRapido({
   }
 
   return (
-    <section className="career-form-rapido" aria-labelledby="career-form-rapido-titulo">
-      <p className="career-form-rapido-titulo" id="career-form-rapido-titulo">Inscripción rápida</p>
+    <section className="career-form-rapido" aria-labelledby={tituloId}>
+      <p className="career-form-rapido-titulo" id={tituloId}>Inscripción rápida</p>
       <form onSubmit={alEnviar} noValidate className={listo ? 'career-form-rapido-form--oculto' : undefined} inert={listo} aria-hidden={listo || undefined}>
         <div className="career-form-rapido-fila">
           <label>

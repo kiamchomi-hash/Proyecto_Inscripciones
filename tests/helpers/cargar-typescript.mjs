@@ -44,8 +44,9 @@ export function cargarTypescript(archivo, dependencias, resto = require) {
   const importar = nombre =>
     Object.hasOwn(dependencias, nombre) ? dependencias[nombre]
       : nombre === '@/lib/vocacional-analytics' ? vocacional()
-        : Object.hasOwn(AUTOMATICOS, nombre) ? AUTOMATICOS[nombre]
-          : resto(nombre);
+        : nombre === '@/lib/hero-ab' ? heroAb()
+          : Object.hasOwn(AUTOMATICOS, nombre) ? AUTOMATICOS[nombre]
+            : resto(nombre);
   new Function('require', 'module', 'exports', codigo)(importar, modulo, modulo.exports);
   return modulo.exports;
 }
@@ -56,4 +57,11 @@ let moduloVocacional;
 function vocacional() {
   moduloVocacional ??= cargarTypescript(new URL('../../lib/vocacional-analytics.ts', import.meta.url), {});
   return moduloVocacional;
+}
+
+/** `lib/analytics.ts` lee la variante A/B que dejó el script del `<head>`. */
+let moduloHeroAb;
+function heroAb() {
+  moduloHeroAb ??= cargarTypescript(new URL('../../lib/hero-ab.ts', import.meta.url), {});
+  return moduloHeroAb;
 }

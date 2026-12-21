@@ -224,7 +224,8 @@ async function registrarConsulta(
   }
 
   const esRapida = payload.origen === 'inscripcion-rapida'
-    && payload.tipoFormulario === 'contacto' && payload.casa === 'teclab';
+    && payload.tipoFormulario === 'contacto'
+    && (payload.casa === 'teclab' || payload.casa === 'siglo21');
   const efectos: Efecto[] = [
     esRapida ? { tipo: 'aviso-lead', detalle: { origen: 'inscripcion-rapida' } } : { tipo: 'aviso-lead' },
     ...efectoNewsletter(payload, 'email'),

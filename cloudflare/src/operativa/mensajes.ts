@@ -168,7 +168,9 @@ export function buildConsultaMessage(cruda: Fila, { precioVisto = null, inscripc
       cabecera(fila),
       `👀 *Vio el precio:* ${limpiarValorTelegram(precioVisto.carrera ?? '') || 'carrera no especificada'} el ${formatDate(precioVisto.created_at)}`,
     ]
-    : [inscripcionRapida ? '📝 *Inscripción rápida — Teclab*' : cabecera(fila)];
+    : [inscripcionRapida
+      ? `📝 *Inscripción rápida — ${typeof fila.casa === 'string' && CASAS[fila.casa] ? CASAS[fila.casa] : 'Teclab'}*`
+      : cabecera(fila)];
 
   return [
     ...marca,

@@ -265,6 +265,29 @@ test('el formulario rápido exige mail y teléfono', async t => {
   ]);
 });
 
+test('el formulario rápido de Siglo 21 también exige mail y teléfono', async t => {
+  const { db } = await crearD1(t);
+  await insertarCarrera(db, 1, { nivel: 'Grado' });
+  const base = {
+    casa: 'siglo21', tipoFormulario: 'contacto', origen: 'inscripcion-rapida',
+    carrera: 'Licenciatura en Administración', carreraId: 1,
+    nombre: 'Ana', apellido: 'Pérez',
+  };
+  assert.equal((await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '' }), { db })).status, 400);
+  assert.equal((await pedir(sobre('consulta', { ...base, email: '', telefono: '11 1234-5678' }), { db })).status, 400);
+  const r = await pedir(sobre('consulta', { ...base, email: 'lead@example.invalid', telefono: '11 1234-5678' }), { db });
+  assert.equal(r.status, 201);
+  assert.deepEqual(await r.json(), { ok: true });
+
+  const fila = await db.prepare('SELECT casa, tipo_formulario, nombre, apellido, email, telefono FROM consultas').first();
+  assert.deepEqual(fila, {
+    casa: 'siglo21', tipo_formulario: 'contacto', nombre: 'Ana', apellido: 'Pérez',
+    email: 'lead@example.invalid', telefono: '11 1234-5678',
+  });
+  const efectos = await filas(db);
+  assert.equal(JSON.parse(efectos[0].detalle).origen, 'inscripcion-rapida');
+});
+
 // El contacto de Siglo 21 pide el celular desde el 10/12/2026: su asesora
 // necesita un número. Sin celular rebota aunque venga el mail.
 test('el contacto de Siglo 21 exige el celular', async t => {

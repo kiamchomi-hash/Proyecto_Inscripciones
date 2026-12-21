@@ -131,6 +131,16 @@ async function leerEmbudoTeclab() {
     GROUP BY superficie, carrera, evento, paso, movil`);
 }
 
+// ── D1: el A/B del formulario en el hero de las fichas ──────────────────────
+
+async function leerHeroAb() {
+  return consultar(`SELECT casa, variante, momento, sum(veces) AS veces
+    FROM hero_ab
+    WHERE fecha BETWEEN '${DESDE}' AND '${HASTA}'
+    GROUP BY casa, variante, momento
+    ORDER BY casa, variante, momento`);
+}
+
 // ── D1: las consultas que entraron de verdad ────────────────────────────────
 
 async function leerConsultas() {
@@ -277,7 +287,7 @@ console.log(`LEADS - ultimos ${DIAS} dias (${dm(DESDE)} al ${dm(HASTA)})`);
 // Cada fuente se lee aparte: son tres servicios distintos y ninguno depende de
 // otro. El error se guarda como valor en vez de cortar, para que la caida de
 // uno no se lleve puestos los otros.
-const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embudoVocacional, ctasVocacional, embudoTeclab] = await Promise.all([
+const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embudoVocacional, ctasVocacional, embudoTeclab, heroAb] = await Promise.all([
   leerClicksWhatsapp().then(d => (fuentesLeidas.push('d1'), d), e => e),
   leerAvisos().catch(e => e),
   leerConsultas().catch(e => e),
@@ -287,6 +297,7 @@ const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embu
   leerEmbudoVocacional().catch(e => e),
   leerCtasVocacional().catch(e => e),
   leerEmbudoTeclab().catch(e => e),
+  leerHeroAb().catch(e => e),
 ]);
 
 // ── 1. Clics a WhatsApp ─────────────────────────────────────────────────────
@@ -519,6 +530,32 @@ if (embudoTeclab instanceof Error) {
   console.log('  visible; en la ficha, la sección más honda que vio. En la ficha «inscribirse»');
   console.log('  sólo baja al formulario: lo que cuenta como resultado es la consulta enviada.');
   console.log('  El cierre de la pestaña desde el celular no siempre llega: «se fueron» es un piso.');
+}
+
+// ── 3 ter. A/B del formulario en el hero de las fichas ─────────────────────
+
+titulo('A/B del formulario en el hero', 'D1, en vivo: vistas y envios por casa y variante');
+
+if (heroAb instanceof Error) {
+  noDisponible(heroAb);
+} else if (heroAb.length === 0) {
+  console.log('  Ningun evento en la ventana.');
+} else {
+  for (const casa of ['teclab', 'siglo21']) {
+    const filasCasa = heroAb.filter(f => f.casa === casa);
+    if (filasCasa.length === 0) continue;
+    const suma = (variante, momento) => filasCasa
+      .filter(f => f.variante === variante && f.momento === momento)
+      .reduce((a, f) => a + Number(f.veces), 0);
+    console.log(`\n  ${casa === 'teclab' ? 'Teclab' : 'Siglo 21'}`);
+    for (const variante of ['a', 'b']) {
+      const vistas = suma(variante, 'visto');
+      const envios = suma(variante, 'envio');
+      console.log(`    ${variante.toUpperCase()}  ${String(num(vistas)).padStart(6)} vistas  ${String(num(envios)).padStart(5)} envios  (${pct(envios, vistas)})`);
+    }
+  }
+  console.log('  A: hero actual. B: hero con el formulario de nombre, apellido, mail y telefono.');
+  console.log('  La variante sale de la cookie cau_hero_ab; las vistas las manda tambien la A.');
 }
 
 // ── 4. Consultas del formulario ─────────────────────────────────────────────
