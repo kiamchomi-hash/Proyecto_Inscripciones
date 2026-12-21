@@ -271,6 +271,13 @@ html {
 }
 
 @media (max-width: 1024px) {
+  .main-navbar .navbar-social {
+    /* A 1024 px exactos convivían el bloque de escritorio (tailwind `lg`) y el
+       de celular: dos botones de WhatsApp en la barra. Hasta 1024 va sólo el
+       de celular. */
+    display: none;
+  }
+
   .mobile-menu-btn {
     display: block;
   }
