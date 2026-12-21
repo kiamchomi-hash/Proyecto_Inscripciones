@@ -142,4 +142,6 @@ test('la portada conserva la línea central y no la de la izquierda', () => {
   assert.doesNotMatch(componente, /Empezar el test[^<]*<span/);
   assert.match(css, /\.vocacional-intro \.vocacional-button\s*\{[^}]*clip-path:\s*none/);
   assert.match(css, /\.vocacional-intro \.vocacional-button\s*\{\s*width:\s*100%/);
+  assert.match(css, /\.vocacional-meta span\s*\{[^}]*flex:\s*1 1 0/);
+  assert.match(css, /\.vocacional-meta span\s*\{[^}]*background:\s*var\(--tv-cyan\)/);
 });

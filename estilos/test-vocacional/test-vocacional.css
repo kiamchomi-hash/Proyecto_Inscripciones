@@ -255,7 +255,11 @@
   .vocacional-intro-layout { grid-template-columns: 1fr; gap: 2.5rem; }
   .vocacional-intro-copy { padding: .25rem 0 .5rem; border-right: 0; }
   .vocacional-intro h1 { font-size: clamp(2rem, 10vw, 3rem); }
-  .vocacional-meta { flex-wrap: nowrap; justify-content: space-between; }
+  .vocacional-meta { flex-wrap: nowrap; }
+  .vocacional-meta span {
+    flex: 1 1 0; justify-content: center; text-align: center;
+    border-color: var(--tv-cyan); background: var(--tv-cyan); color: #082326;
+  }
   .vocacional-intro .vocacional-button { width: 100%; }
   .vocacional-intro-signal { min-height: 250px; }
   .vocacional-workspace { grid-template-columns: 1fr; height: auto; min-height: calc(100svh - var(--navbar-height)); overflow: visible; }
