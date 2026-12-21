@@ -239,7 +239,7 @@ export default function TestVocacional({ carreras }: { carreras: CarreraTest[] }
           <h1>¿Qué <span className="vocacional-title-highlight">carrera</span> va con vos?</h1>
           <p className="vocacional-lead">Descubrí las <span className="vocacional-lead-underline">áreas</span> que mejor combinan con tus intereses y conocé <span className="vocacional-lead-underline">carreras</span> para empezar a explorarlas.</p>
           <div className="vocacional-meta"><span>3 minutos</span><span>Sin registrarte</span></div>
-          <button className="vocacional-button" onClick={() => { medicion.iniciar(); setPaso(0); }}>Empezar el test <span aria-hidden="true">→</span></button>
+          <button className="vocacional-button" onClick={() => { medicion.iniciar(); setPaso(0); }}>Empezar el test</button>
         </div>
         <div className="vocacional-intro-signal" aria-hidden="true">
           <div className="vocacional-signal-top"><span>CARRERAS</span><span>ONLINE</span></div>

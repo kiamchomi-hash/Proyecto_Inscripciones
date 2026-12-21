@@ -131,10 +131,15 @@ test('Antropología tiene área, Gestión Deportiva tiene opciones y no queda un
 
 test('la portada conserva la línea central y no la de la izquierda', () => {
   const css = readFileSync(new URL('../estilos/test-vocacional/test-vocacional.css', import.meta.url), 'utf8');
+  const componente = readFileSync(new URL('../components/test-vocacional/test-vocacional.tsx', import.meta.url), 'utf8');
   const bloque = css.match(/\.vocacional-intro-copy\s*\{[^}]*\}/)?.[0] ?? '';
   assert.match(bloque, /border-right\s*:/);
   assert.doesNotMatch(bloque, /border-left\s*:/);
   const badges = css.match(/\.vocacional-lead-underline\s*\{[^}]*\}/)?.[0] ?? '';
   assert.match(badges, /background:\s*var\(--tv-cream\)/);
   assert.match(badges, /color:\s*#123b36/);
+  assert.match(componente, />Empezar el test<\/button>/);
+  assert.doesNotMatch(componente, /Empezar el test[^<]*<span/);
+  assert.match(css, /\.vocacional-intro \.vocacional-button\s*\{[^}]*clip-path:\s*none/);
+  assert.match(css, /\.vocacional-intro \.vocacional-button\s*\{\s*width:\s*100%/);
 });
