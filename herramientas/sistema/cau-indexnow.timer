@@ -1,0 +1,22 @@
+# Todos los días a las 09:00 (hora de Buenos Aires). Persistent=true: si la PC
+# estaba apagada, corre apenas vuelve a prender.
+#
+# Instalación (no se instala sola):
+#   mkdir -p ~/.config/systemd/user
+#   cp herramientas/sistema/cau-indexnow.service herramientas/sistema/cau-indexnow.timer ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now cau-indexnow.timer
+# Ver la próxima corrida: systemctl --user list-timers cau-indexnow.timer
+# Ver la última: journalctl --user -u cau-indexnow.service -n 50
+# Probarla ahora: systemctl --user start cau-indexnow.service
+[Unit]
+Description=Aviso diario a IndexNow de las URLs nuevas del sitemap
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 America/Argentina/Buenos_Aires
+Persistent=true
+AccuracySec=1min
+Unit=cau-indexnow.service
+
+[Install]
+WantedBy=timers.target

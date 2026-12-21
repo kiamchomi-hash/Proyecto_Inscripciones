@@ -1,0 +1,20 @@
+# Aviso diario a IndexNow de las URLs nuevas o cambiadas del sitemap. Lo dispara
+# cau-indexnow.timer. Corre en la máquina de casa porque desde el 17/11/2026
+# IndexNow responde 429 a la salida de Cloudflare Workers (el cron del Worker
+# intenta igual cada 6 h y no anota nada). Consulta y escribe `indexnow_avisadas`
+# en la D1 de producción con la sesión de wrangler ya guardada en el perfil:
+# acá no va ningún secreto. Instalación: ver el encabezado del .timer.
+[Unit]
+Description=Aviso diario a IndexNow de las URLs nuevas del sitemap
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Escritorio/proyecto-cau
+# El script llama a wrangler, que no corre con el Node 18 del sistema: el de nvm
+# va primero en el PATH. Si se actualiza Node, corregir esta línea.
+Environment="PATH=%h/.nvm/versions/node/v24.22.1/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=%h/.nvm/versions/node/v24.22.1/bin/node %h/Escritorio/proyecto-cau/herramientas/indexnow.mjs --pendientes
+TimeoutStartSec=10min
+UMask=0077
