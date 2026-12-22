@@ -70,7 +70,8 @@ export function comandoLocal(nombre) {
       'tests/whatsapp-clicks.test.mjs', 'tests/calendario-salidas.test.mjs', 'tests/vocacional-embudo.test.mjs',
       'tests/vocacional-ctas.test.mjs', 'tests/teclab-embudo.test.mjs', 'tests/hero-ab.test.mjs',
       'tests/digest-teclab.test.mjs',
-      'tests/digest-vocacional-calendario.test.mjs'],
+      'tests/digest-vocacional-calendario.test.mjs',
+      'tests/digest-hero-ab.test.mjs'],
     turnstile: ['--test', 'tests/turnstile.test.mjs'],
     // Widget de Turnstile con dobles del documento y del entorno público:
     // ni red ni DOM real.

@@ -1200,6 +1200,26 @@ carrera, en la preinscripción, en WhatsApp o en la oferta.
 cloudflare/migrations/0026_vocacional_ctas.sql --escribir` el 20/12/2026 y
 comprobada con un `SELECT` a `sqlite_master`.
 
+## A/B del formulario en el hero (21/12/2026)
+
+Las fichas de carrera de Siglo 21 y Teclab reparten 50/50 con la cookie
+`cau_hero_ab` (30 días): A conserva el hero actual y B muestra el formulario
+rápido en el hero. La variante se elige en el navegador; el HTML es el mismo.
+
+- `migrations/0027_hero_ab.sql` agrega `hero_ab (fecha, casa, variante, momento,
+  veces)`: agregados por día, nunca filas por visita ni datos del lead.
+- `lib/analytics.ts` manda `hero-ab` con `casa`, `variante` y `momento`
+  (`visto` también para A, que es el denominador; `envio` al enviar el
+  formulario rápido). `src/datos/hero-ab.ts` valida las listas cerradas, cobra
+  el cupo por IP (`hero-ab:<digest>`, 120 cada 600 s) y suma la fila del día.
+- `POST /api/alertas-analytics` lo cuenta sin aviso de Telegram.
+- `npm run leads` muestra la sección «A/B del formulario en el hero» con vistas,
+  envíos y tasa por casa y variante.
+- El resumen diario de Telegram (cron `digest`, 09:00, datos de ayer) suma un
+  mensaje «A/B del formulario en el hero» armado en
+  `src/operativa/digest-hero-ab.ts`: vistas, envíos y tasa por casa y variante.
+  Sin actividad no sale; si la tabla falla, el resto del resumen sale igual.
+
 ## Recorrido de las carreras de Teclab en D1 (23/11/2026)
 
 `whatsapp_clicks` dice cuántos tocaron WhatsApp y desde qué ruta, pero no en

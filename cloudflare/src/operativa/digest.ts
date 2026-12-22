@@ -11,6 +11,7 @@
  * hay un lector configurado.
  */
 
+import { construirDigestHeroAb, leerHeroAbDia } from './digest-hero-ab.ts';
 import { construirDigestTeclab, leerEmbudoTeclabDia } from './digest-teclab.ts';
 import {
   construirDigestVocacionalCalendario, leerVocacionalCalendarioDia,
@@ -79,6 +80,8 @@ export interface ResultadoDigest {
   teclab: boolean;
   /** Si salió el mensaje del test vocacional y el calendario. */
   vocacionalCalendario: boolean;
+  /** Si salió el mensaje del A/B del formulario en el hero. */
+  heroAb: boolean;
   /** Todos los bloques aplicables quedaron enviados (ahora o antes). */
   completo: boolean;
 }
@@ -150,6 +153,18 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
     });
   }
 
+  // A/B del formulario en el hero: otro mensaje aparte, con vistas y envíos
+  // por casa y variante. Si falla, el resumen de siempre sale igual.
+  let heroAb = false;
+  try {
+    const texto = construirDigestHeroAb(dia, await leerHeroAbDia(db, dia));
+    if (texto) heroAb = await enviarBloque('hero-ab', texto);
+  } catch (error) {
+    console.error('[digest] A/B del formulario en el hero', {
+      code: error instanceof Error ? error.name : 'desconocido',
+    });
+  }
+
   let activos: number | null = null;
   if (usuariosActivos) {
     try { activos = await usuariosActivos(dia); } catch { activos = null; }
@@ -160,6 +175,6 @@ export async function enviarDigest({ db, telegram, usuariosActivos, fecha }: Dep
 
   return {
     fecha: dia, carreras: modales.length, directas: directas.length,
-    enviados, usuariosActivos: activos, teclab, vocacionalCalendario, completo,
+    enviados, usuariosActivos: activos, teclab, vocacionalCalendario, heroAb, completo,
   };
 }
