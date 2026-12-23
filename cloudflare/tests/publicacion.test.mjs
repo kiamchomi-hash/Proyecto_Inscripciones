@@ -30,17 +30,12 @@ test('el push publica sólo tras ambos controles y no despliega un commit viejo'
   assert.match(manual, /CANARY_VERSION_AFFINITY_CONFIGURED: \$\{\{ vars\.CANARY_VERSION_AFFINITY_CONFIGURED \}\}/);
 });
 
-test('el aviso a IndexNow sale después de publicar y no puede tirar el deploy', () => {
-  // El script lee la clave y el sitemap de producción: antes del deploy no
-  // existen. Y si IndexNow no contesta, el sitio ya está publicado igual.
+test('los workflows no intentan avisar a IndexNow: Cloudflare bloquea el sitemap desde GitHub', () => {
+  // El pedido sale con 403 desde los runners, aunque el deploy esté bien.
+  // Lo avisa el cron del Worker y `cau-indexnow.timer` en la máquina de casa.
   for (const archivo of ['verificar.yml', 'publicar.yml']) {
     const workflow = readFileSync(join(raiz, '../.github/workflows', archivo), 'utf8');
-    assert.match(workflow, /name: Avisar a IndexNow lo publicado/, archivo);
-    assert.match(workflow, /continue-on-error: true/, archivo);
-    assert.ok(
-      workflow.indexOf('Avisar a IndexNow') > workflow.indexOf('scripts/publicar.mjs --publicar'),
-      `${archivo}: el aviso a IndexNow tiene que ir después de publicar`,
-    );
+    assert.doesNotMatch(workflow, /Avisar a IndexNow|npm run indexnow/, archivo);
   }
 });
 
