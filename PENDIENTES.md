@@ -85,8 +85,6 @@ Sin pendientes de alta.
 
 41. **Cargar las fechas del calendario académico 2027 cuando la universidad las publique** (9, 30/10/2026) y a las dos semanas mirar el reparto de `calendario_salidas` por destino. La página ya está publicada y rehecha como ciclo 2027; hoy `lanube.21.edu.ar` sigue mostrando el 2026.
 
-42. **15. Combinar varias respuestas del buscador, separadas por párrafos — hecho** (16, 17/10/2026; Teclab 27/11/2026). Habilitado para Siglo 21 y, desde el 27/11/2026, también en Teclab: el punto final de oración separa preguntas, el saludo pegado no arrastra la primera, y el pedido de "más información de la carrera" no se convierte en un tema falso. Probado con el mensaje real de Data Science (horarios, arancel y plan en párrafos separados) y con 18 pruebas de composición. Falta publicar el HTML del buscador con `npm run publicar` del flujo comercial.
-
 43. **Confirmar el ingreso con usuario a La Nube 21** (17). Dato aportado el 30/10/2026: con la cuenta de la asesora principal se puede ingresar a la Nube de un alumno usando el portal administrativo. [Revisión de acceso](docs/historial-pendientes.md#fuentes-de-las-casas--acceso-revisado-17102026).
 
 44. **Ampliar la app de HubSpot** (20, 18/10/2026): cambiar el motivo de calificación (el usuario detallará la regla), mostrar un check junto al enlace de WhatsApp cuando el mensaje se haya enviado y automatizar seguimientos y actividades futuras. Pendiente de definición. [Detalle](odd/tasks/hubspot-negocios.md#pendientes-indicados-por-el-usuario).
