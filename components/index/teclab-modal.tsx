@@ -92,7 +92,7 @@ function TarjetaCompetencia({ texto, numero, acento }: { texto: string; numero: 
  * Foto de portada de la ficha oficial de Teclab. Decorativa: lo que informa es
  * el texto de al lado.
  */
-function FotoFicha({ imagen, acento, className = '' }: { imagen: string; acento: string; className?: string }) {
+function FotoFicha({ imagen, nombre, acento, className = '' }: { imagen: string; nombre: string; acento: string; className?: string }) {
   return (
     // Marco liso en el acento. La sombra dura desplazada de las tarjetas aca no
     // funciona: con las esquinas redondeadas asoma corrida y, al cambiar de
@@ -104,7 +104,7 @@ function FotoFicha({ imagen, acento, className = '' }: { imagen: string; acento:
     >
       <Image
         src={imagen}
-        alt=""
+        alt={`Imagen de la carrera ${nombre}`}
         fill
         quality={90}
         sizes="(max-width: 768px) 92vw, 20rem"
@@ -273,7 +273,7 @@ function SlidePortada({
 
       {portada && (
         <div className="teclab-portada-foto">
-          <FotoFicha imagen={portada} acento={acento} />
+          <FotoFicha imagen={portada} nombre={nombre} acento={acento} />
         </div>
       )}
 
@@ -674,7 +674,7 @@ function SlideCierre({
           y bajo un velo tinta */}
       {fondo && (
         <div className="teclab-cierre-fondo" aria-hidden="true">
-          <ImagenResponsiva ruta={fondo} alt="" fill sizes="(max-width: 768px) 100vw, 64rem" className="object-cover" />
+          <ImagenResponsiva ruta={fondo} alt={`Fondo de la carrera ${carrera.nombre}`} fill sizes="(max-width: 768px) 100vw, 64rem" className="object-cover" />
           <div className="teclab-cierre-velo" />
         </div>
       )}
@@ -823,7 +823,7 @@ function SlidePreinscripcion({
     <div ref={ref} tabIndex={-1} data-scroll-lectura className="teclab-slide vp-slide pt-slide h-full flex flex-col p-4 sm:p-7 overflow-y-auto custom-scrollbar outline-none">
       {fondo && (
         <div className="pt-fondo" aria-hidden="true">
-          <ImagenResponsiva ruta={fondo} alt="" fill sizes="(max-width: 768px) 100vw, 64rem" className="object-cover" />
+          <ImagenResponsiva ruta={fondo} alt={`Fondo de la carrera ${carrera.nombre}`} fill sizes="(max-width: 768px) 100vw, 64rem" className="object-cover" />
           <div className="pt-velo" />
         </div>
       )}

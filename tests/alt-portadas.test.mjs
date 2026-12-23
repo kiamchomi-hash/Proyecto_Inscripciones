@@ -9,9 +9,17 @@ test('la descripción pertenece a la imagen y no se aplica a una portada distint
   assert.equal(altPortadaCarrera('/imagenes/otra-portada.webp'), '');
 });
 
-test('las portadas descritas no quedan ocultas a lectores de pantalla', () => {
+test('sin descripción visual, la portada se nombra con la carrera para no quedar con alt vacío', () => {
+  assert.equal(altPortadaCarrera('/imagenes/otra-portada.webp', 'Licenciatura en Comercio Internacional'),
+    'Portada de Licenciatura en Comercio Internacional');
+  assert.equal(altPortadaCarrera('/imagenes/teclab/carreras/logistica.webp', 'Tecnicatura Superior en Logística'),
+    'Una persona maneja un montacargas en un depósito');
+});
+
+test('la portada no queda oculta a lectores de pantalla', () => {
   const componente = readFileSync(new URL('../components/carreras/career-detail.tsx', import.meta.url), 'utf8');
-  assert.match(componente, /aria-hidden=\{heroAlt \? undefined : true\}/);
+  assert.doesNotMatch(componente, /career-hero-media" aria-hidden/);
+  assert.match(componente, /altPortadaCarrera\(heroImage, nombreCompleto\)/);
   assert.match(componente, /alt=\{heroAlt\}/);
 });
 

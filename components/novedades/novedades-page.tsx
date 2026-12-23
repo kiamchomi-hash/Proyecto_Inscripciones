@@ -57,7 +57,7 @@ function PinnedCard({ item }: { item: Novedad }) {
     >
       <div className="news-card__img relative flex-shrink-0 h-[260px] overflow-hidden">
         {item.imagen_url ? (
-          <ImagenResponsiva ruta={item.imagen_url} alt="" fill priority className="object-cover" sizes="(max-width: 768px) 100vw, 580px" />
+          <ImagenResponsiva ruta={item.imagen_url} alt={item.titulo} fill priority className="object-cover" sizes="(max-width: 768px) 100vw, 580px" />
         ) : (
           <ImagePlaceholder tall />
         )}
@@ -108,7 +108,7 @@ function SubCard({ item, delay }: { item: Novedad; delay: number }) {
             estiraba a ~350 CSS px: en pantallas 2x/3x se veia pixelada. */}
         <div className="news-card__img w-full sm:w-[40%] sm:max-w-[240px] flex-shrink-0 overflow-hidden h-[160px] sm:h-auto relative">
           {item.imagen_url ? (
-            <ImagenResponsiva ruta={item.imagen_url} alt="" fill loading="lazy" className="object-cover" sizes="(max-width: 640px) 100vw, 240px" />
+            <ImagenResponsiva ruta={item.imagen_url} alt={item.titulo} fill loading="lazy" className="object-cover" sizes="(max-width: 640px) 100vw, 240px" />
           ) : (
             <ImagePlaceholder />
           )}

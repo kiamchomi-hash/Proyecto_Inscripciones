@@ -32,8 +32,8 @@ const URL = 'https://www.siglo21sur.com/teclab';
  * cuatro para que el hero no pase de media pantalla y el catalogo asome.
  */
 const MOSAICO = [
-  '/imagenes/teclab/carreras/programacion.webp',
-  '/imagenes/teclab/carreras/quality-assurance.webp',
+  { src: '/imagenes/teclab/carreras/programacion.webp', alt: 'Manos escriben en el teclado de una computadora portátil' },
+  { src: '/imagenes/teclab/carreras/quality-assurance.webp', alt: 'Un hombre sonríe sentado frente a una computadora portátil' },
 ];
 
 /**
@@ -129,9 +129,9 @@ export default function PaginaTeclab(
                 acompaña a las imagenes en vez de alargar la columna del titulo. */}
             <div className="teclab-hero-visual">
               <div className="teclab-hero-mosaico" aria-hidden="true">
-                {MOSAICO.map((src, i) => (
-                  <div key={src}>
-                    <ImagenResponsiva ruta={src} alt="" fill sizes="(max-width: 760px) 45vw, 24vw" priority={i === 0} />
+                {MOSAICO.map((foto, i) => (
+                  <div key={foto.src}>
+                    <ImagenResponsiva ruta={foto.src} alt={foto.alt} fill sizes="(max-width: 760px) 45vw, 24vw" priority={i === 0} />
                   </div>
                 ))}
               </div>

@@ -11,14 +11,14 @@ const ICONOS = '/imagenes/clases-apoyo/computacion';
 export default function BarraVentana({ titulo = '', encabezado = false, tituloId }: { titulo?: string; encabezado?: boolean; tituloId?: string }) {
   return (
     <div className="cp-barra">
-      <Image src={`${ICONOS}/barra-icono.svg`} alt="" width={9} height={8} unoptimized className="cp-barra-icono" />
+      <Image src={`${ICONOS}/barra-icono.svg`} alt="Ventana" width={9} height={8} unoptimized className="cp-barra-icono" />
       {encabezado
         ? <h2 id={tituloId} className="cp-barra-titulo cp-contenido-titulo">{titulo}</h2>
         : <span className="cp-barra-titulo">{titulo}</span>}
       <span className="cp-barra-botones" aria-hidden="true">
-        <Image src={`${ICONOS}/barra-minimizar.svg`} alt="" width={6} height={5} unoptimized />
-        <Image src={`${ICONOS}/barra-maximizar.svg`} alt="" width={6} height={6} unoptimized />
-        <Image src={`${ICONOS}/barra-cerrar.svg`} alt="" width={6} height={6} unoptimized />
+        <Image src={`${ICONOS}/barra-minimizar.svg`} alt="Minimizar" width={6} height={5} unoptimized />
+        <Image src={`${ICONOS}/barra-maximizar.svg`} alt="Maximizar" width={6} height={6} unoptimized />
+        <Image src={`${ICONOS}/barra-cerrar.svg`} alt="Cerrar" width={6} height={6} unoptimized />
       </span>
     </div>
   );

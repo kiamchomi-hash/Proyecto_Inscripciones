@@ -65,12 +65,12 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
                   <div className="prov-oferta-btns">
                     <a className="prov-oferta-btn prov-oferta-btn--siglo" href="/#carreras">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="prov-oferta-logo prov-oferta-logo--siglo" src="/imagenes/imagenes_cau/siglo21-marca.svg" alt="" />
+                      <img className="prov-oferta-logo prov-oferta-logo--siglo" src="/imagenes/imagenes_cau/siglo21-marca.svg" alt="Universidad Siglo 21" />
                       <span>Ver oferta Siglo 21</span>
                     </a>
                     <a className="prov-oferta-btn prov-oferta-btn--teclab" href="/teclab">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="prov-oferta-logo prov-oferta-logo--teclab" src="/imagenes/teclab/logo-teclab-oficial.svg" alt="" />
+                      <img className="prov-oferta-logo prov-oferta-logo--teclab" src="/imagenes/teclab/logo-teclab-oficial.svg" alt="Teclab" />
                       <span>Ver oferta Teclab</span>
                     </a>
                   </div>

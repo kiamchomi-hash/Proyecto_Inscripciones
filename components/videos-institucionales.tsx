@@ -150,7 +150,7 @@ function Reproductor({ video }: { video: VideoInstitucional }) {
                 pedir la miniatura hasta que la ficha se acerque al viewport. */}
             <Image
               src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
-              alt=""
+              alt={`Miniatura del video de ${video.titulo}`}
               fill
               sizes="(max-width: 767px) 100vw, 50vw"
               loading="lazy"

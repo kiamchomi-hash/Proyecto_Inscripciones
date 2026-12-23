@@ -29,8 +29,9 @@ function Marca({ marca }: { marca: 'siglo21' | 'teclab' }) {
   const src = marca === 'teclab'
     ? '/imagenes/teclab/logo-teclab.webp'
     : '/imagenes/imagenes_cau/siglo21-marca.svg';
+  const alt = marca === 'teclab' ? 'Teclab' : 'Universidad Siglo 21';
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" className="h-6 w-auto opacity-40" />;
+  return <img src={src} alt={alt} className="h-6 w-auto opacity-40" />;
 }
 
 /**

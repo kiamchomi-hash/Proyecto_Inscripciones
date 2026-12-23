@@ -223,7 +223,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   // La misma foto que la precarga la página de Astro: si se calcularan por
   // separado, la precarga apuntaría a otra imagen.
   const heroImage = imagenHeroCarrera(carrera);
-  const heroAlt = altPortadaCarrera(heroImage);
+  const heroAlt = altPortadaCarrera(heroImage, nombreCompleto);
   const heroPosition =
     HERO_POSITIONS[nombreCompleto] ||
     portada?.imagen_desktop_position ||
@@ -358,7 +358,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
     >
       <header className="career-hero">
         <>
-          <div className="career-hero-media" aria-hidden={heroAlt ? undefined : true}>
+          <div className="career-hero-media">
               <ImagenResponsiva
                 className="career-hero-image"
                 ruta={heroImage}
@@ -537,16 +537,13 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
             <dt>{item.label}</dt>
             <dd>
               {conMaterialTeclab && item.label === 'Institución' ? (
-                <>
-                  <Image
-                    className="career-fact-logo"
-                    src="/imagenes/teclab/logo-teclab.webp"
-                    alt=""
-                    width={296}
-                    height={100}
-                  />
-                  <span className="sr-only">{item.value}</span>
-                </>
+                <Image
+                  className="career-fact-logo"
+                  src="/imagenes/teclab/logo-teclab.webp"
+                  alt={item.value}
+                  width={296}
+                  height={100}
+                />
               ) : (
                 item.value
               )}

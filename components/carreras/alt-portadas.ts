@@ -70,6 +70,9 @@ const ALT_PORTADAS: Readonly<Record<string, string>> = {
   '/imagenes/teclab/carreras/diseno-de-producto-digital.webp': 'Personas dibujan bocetos junto a computadoras portátiles',
 };
 
-export function altPortadaCarrera(ruta: string): string {
-  return ALT_PORTADAS[ruta] ?? '';
+// Bing marca como falla las imágenes con `alt=""`, aunque sean decorativas.
+// Para una portada sin revisión individual se describe al menos el destino
+// («Portada de …»), sin inventar lo que muestra la foto.
+export function altPortadaCarrera(ruta: string, nombreCarrera = ''): string {
+  return ALT_PORTADAS[ruta] ?? (nombreCarrera ? `Portada de ${nombreCarrera}` : '');
 }

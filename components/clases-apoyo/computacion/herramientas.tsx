@@ -50,7 +50,7 @@ export default function Herramientas({ whatsapp, slug }: { whatsapp: string; slu
             return (
               <div key={h.id} className={`hr-ficha${activa ? ' hr-ficha-activa' : ''}`} aria-hidden={!activa}>
                 <span className="hr-ficha-logo">
-                  <Image src={`${DIR}/${h.logo}.svg`} alt="" width={56} height={56} unoptimized />
+                  <Image src={`${DIR}/${h.logo}.svg`} alt={h.nombre} width={56} height={56} unoptimized />
                 </span>
                 <div className="hr-ficha-texto">
                   <h3 className="hr-ficha-nombre">{h.nombre}</h3>
@@ -63,7 +63,7 @@ export default function Herramientas({ whatsapp, slug }: { whatsapp: string; slu
 
         <Image
           src={`${DIR}/clawd.svg`}
-          alt=""
+          alt="Mascota de Claude"
           width={276}
           height={138}
           unoptimized
@@ -80,7 +80,7 @@ export default function Herramientas({ whatsapp, slug }: { whatsapp: string; slu
               aria-pressed={elegida.id === h.id}
               onClick={() => setElegida(h)}
             >
-              <Image src={`${DIR}/${h.logo}.svg`} alt="" width={40} height={40} unoptimized className="hr-casilla-logo" />
+              <Image src={`${DIR}/${h.logo}.svg`} alt={h.nombre} width={40} height={40} unoptimized className="hr-casilla-logo" />
               {/* PowerPoint no entra en una línea con la letra pixel: va en dos. */}
               <span className="hr-casilla-nombre">
                 {h.id === 'powerpoint' ? <>Power<br />Point</> : h.nombre}
@@ -130,7 +130,7 @@ export function Programacion({ whatsapp, slug }: { whatsapp: string; slug: strin
             return (
               <div key={tecnologia.logo} className={`hr-ficha${activa ? ' hr-ficha-activa' : ''}`} aria-hidden={!activa}>
                 <span className="hr-ficha-logo">
-                  <Image src={`${directorio}/${tecnologia.logo}.svg`} alt="" width={56} height={56} unoptimized className="pg-logo" />
+                  <Image src={`${directorio}/${tecnologia.logo}.svg`} alt={tecnologia.nombre} width={56} height={56} unoptimized className="pg-logo" />
                 </span>
                 <div className="hr-ficha-texto">
                   <h3 className="hr-ficha-nombre">{tecnologia.nombre}</h3>
@@ -153,7 +153,7 @@ export function Programacion({ whatsapp, slug }: { whatsapp: string; slug: strin
               aria-pressed={elegida.logo === tecnologia.logo}
               onClick={() => setElegida(tecnologia)}
             >
-              <Image src={`${directorio}/${tecnologia.logo}.svg`} alt="" width={40} height={40} unoptimized className="hr-casilla-logo pg-logo" />
+              <Image src={`${directorio}/${tecnologia.logo}.svg`} alt={tecnologia.nombre} width={40} height={40} unoptimized className="hr-casilla-logo pg-logo" />
               <span className="hr-casilla-nombre">
                 {tecnologia.logo === 'javascript' ? <>Java<br />Script</> : tecnologia.logo === 'postgresql' ? <>Postgre<br />SQL</> : tecnologia.nombre}
               </span>

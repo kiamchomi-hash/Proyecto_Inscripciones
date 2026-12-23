@@ -37,12 +37,13 @@ const CareerDetail = cargarTypescript('components/carreras/career-detail.tsx', d
 const faq = { type: 'faq', items: [{ pregunta: '¿Qué hace <script>un procurador</script>?', respuesta: 'Gestiona expedientes & documentación.' }] };
 const carrera = { id: 87, nombre: 'Procurador', nivel: 'Pregrado', prefix: 'Pregrado', nombre_corto: 'Procurador', duracion: '3 años', titulo: 'Procurador/a', modalidad: 'Distancia', descripcion: 'Gestioná expedientes.', enfoque: '', slides: null, plan_estudios: null, seccion_modalidad: null, seccion_duracion: null };
 
-test('la portada informativa se describe en SSR y la decorativa permanece oculta', () => {
+test('la portada informativa se describe en SSR y la sin descripción nombra la carrera', () => {
   const informativa = { ...carrera, slides: [{ type: 'portada', imagen_desktop: '/imagenes/teclab/carreras/logistica.webp', bullets: [] }] };
   const html = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: informativa, relacionadas: [] }));
   assert.match(html, /class="career-hero-media"><img[^>]+alt="Una persona maneja un montacargas en un depósito"/);
-  const decorativa = renderToStaticMarkup(React.createElement(CareerDetail, { carrera, relacionadas: [] }));
-  assert.match(decorativa, /class="career-hero-media" aria-hidden="true"><img[^>]+alt=""/);
+  const sinDescripcion = renderToStaticMarkup(React.createElement(CareerDetail, { carrera, relacionadas: [] }));
+  assert.match(sinDescripcion, /class="career-hero-media"><img[^>]+alt="Portada de Procurador"/);
+  assert.doesNotMatch(sinDescripcion, /career-hero-media" aria-hidden/);
 });
 
 // RED observable antes de implementar: el discriminante FAQ todavía se rechaza.
