@@ -4,9 +4,16 @@
 // duros. No propone nada — eso es criterio y lo pone el agente `estratega-seo`,
 // que lee este informe cuando se lo invoca a mano.
 //
-//   npm run seo                # 28 dias contra los 28 anteriores
+//   npm run seo                # 28 dias contra los 28 anteriores, solo Argentina
 //   npm run seo -- --rapido    # saltea la inspeccion URL por URL (la parte lenta)
 //   npm run seo -- --dias=7
+//   npm run seo -- --pais=todo # sin filtro por pais (por defecto: arg)
+//
+// El sitio vende en Argentina y el 95% de los clics de /carreras/ son de AR,
+// pero las impresiones de otros paises llegan a posiciones 20-30 y hace tiempo
+// que falsean las caidas de posicion del informe. El filtro se aplica en una
+// sola parte: `consultar`, asi ninguna consulta nueva se olvida del pais. La
+// inspeccion de indexacion sigue siendo por URL, sin pais.
 //
 // La separacion es la misma que en vigilancia.mjs: bajar y contar sale gratis
 // porque no llama a ningun modelo; interpretar es lo que cuesta.
@@ -35,6 +42,7 @@ const RAPIDO = args.includes('--rapido');
 const DIAS = Number(opcion('dias', '28'));
 const SITIO = opcion('sitio', 'sc-domain:siglo21sur.com');
 const BASE = opcion('base', 'https://www.siglo21sur.com');
+const PAIS = opcion('pais', 'arg');
 
 const INSPECCION = opcion('inspeccion', null);
 
@@ -86,7 +94,19 @@ async function token() {
 
 let ACCESO = null;
 
-const consultar = (cuerpo) => consultarGsc(ACCESO, SITIO, cuerpo);
+// Toda consulta de analytics va por aca. Si hay grupos previos se mete el pais
+// dentro de cada uno (los grupos se combinan con OR en la API, asi que agregar
+// uno aparte dejaría entrar el resto del mundo).
+const consultar = (cuerpo) => {
+  const grupos = cuerpo.dimensionFilterGroups ?? [];
+  const conPais = PAIS === 'todo' ? grupos
+    : grupos.length ? grupos.map(g => ({ ...g, filters: [...g.filters, { dimension: 'country', operator: 'equals', expression: PAIS }] }))
+      : [{ groupType: 'and', filters: [{ dimension: 'country', operator: 'equals', expression: PAIS }] }];
+  return consultarGsc(ACCESO, SITIO, {
+    ...cuerpo,
+    ...(conPais.length ? { dimensionFilterGroups: conPais } : {}),
+  });
+};
 
 async function inspeccionar(url) {
   const r = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
@@ -282,10 +302,24 @@ async function main() {
 
   contexto.push(
     `Periodo ${PERIODO_ACTUAL.startDate} → ${PERIODO_ACTUAL.endDate} contra ${PERIODO_PREVIO.startDate} → ${PERIODO_PREVIO.endDate}.`,
+    `Alcance: ${PAIS === 'todo' ? 'todos los paises' : 'Argentina (pais=arg)'}.`,
     `Clics ${clicsAhora} (antes ${clicsAntes}${variacion === null ? '' : `, ${variacion >= 0 ? '+' : ''}${pct(variacion)}`}) · ` +
     `impresiones ${imprAhora} (antes ${imprAntes}) · ` +
     `CTR ${pct(totalAhora?.ctr ?? 0)} · posicion ${(totalAhora?.position ?? 0).toFixed(1)}.`,
   );
+
+  // El resto del mundo se mide aparte, solo como contexto: no se inscribe y
+  // nunca entra en los hallazgos (--pais=todo lo devuelve a la comparacion).
+  if (PAIS !== 'todo') {
+    const porPais = await consultarGsc(ACCESO, SITIO, { ...PERIODO_ACTUAL, dimensions: ['country'], rowLimit: 250 });
+    const fuera = porPais.filter(r => r.keys[0] !== PAIS);
+    const clicsFuera = fuera.reduce((a, r) => a + r.clicks, 0);
+    const imprFuera = fuera.reduce((a, r) => a + r.impressions, 0);
+    contexto.push(
+      `Fuera de Argentina en el mismo periodo: ${imprFuera} impresiones y ${clicsFuera} clics. ` +
+      `Quedan afuera del informe a proposito porque no se inscriben y distorsionan la posicion media.`,
+    );
+  }
 
   // Una caida fuerte de clics con el trafico ya asentado es de las pocas cosas
   // que ameritan mirar el sitio hoy y no la semana que viene.
