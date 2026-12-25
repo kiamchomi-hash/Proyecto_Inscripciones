@@ -127,7 +127,10 @@ const POR_SLUG: Record<string, { title?: string; description?: string }> = {
     description: 'Estudiá Contador Público a distancia en Universidad Siglo 21: 4 años y medio de contabilidad, impuestos, auditoría y finanzas. Conocé la carrera y cómo inscribirte.',
   },
   abogacia: {
-    description: 'Estudiá Abogacía a distancia en Universidad Siglo 21: en 5 años te recibís de Abogado/a, con derecho civil, penal y comercial. Conocé la carrera y cómo inscribirte.',
+    // 25/12/2026: 21.edu.ar publica «Duración: 4 años y medio» (9 cuatrimestres,
+    // 40 materias; última modificación 22/12/2026). La D1 decía 5 años y el
+    // resumen de IA de Google ya señalaba la diferencia entre ambas fuentes.
+    description: 'Estudiá Abogacía a distancia en Universidad Siglo 21: en 4 años y medio te recibís de Abogado/a, con derecho civil, penal y comercial. Conocé cómo inscribirte.',
   },
   'licenciatura-en-administracion': {
     description: 'Estudiá la Licenciatura en Administración a distancia en Universidad Siglo 21: 4 años de estrategia, liderazgo y planificación. Conocé la carrera y cómo inscribirte.',
