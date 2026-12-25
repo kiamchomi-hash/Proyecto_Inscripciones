@@ -28,7 +28,10 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     description: 'Tecnicatura en marketing digital cocreada con Google: recibite de Técnico Superior en Marketing Digital en 2 años, 100% online. Publicidad, contenidos y e-commerce.',
   },
   'Tecnicatura Superior en Diseño de Producto Digital': {
-    title: 'Tecnicatura en Diseño de Producto Digital | Teclab',
+    // 25/12/2026: vuelve «Superior» al título. Al sacarlo el 14/12 la ficha
+    // bajó de 3,9 a 9,2 en Argentina y «diseño de productos digitales» de p6,0
+    // a p33,2; la descripción conserva el plural que sí pedía el análisis.
+    title: 'Tecnicatura Superior en Diseño de Producto Digital | Teclab',
     description: 'Aprendé a diseñar productos digitales, priorizar necesidades de usuarios y planificar mejoras. Tecnicatura 100% online de 2 años en Teclab.',
   },
   'Tecnicatura Superior en Gestión Ambiental': {

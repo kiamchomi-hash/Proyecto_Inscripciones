@@ -102,7 +102,7 @@ test('las excepciones SEO de Teclab conservan sus títulos', () => {
   const esperados = [
     // 18/12/2026: las que articulan con Siglo 21 llevan la marca en el título.
     "Tecnicatura en Data Science (Ciencia de Datos) | Teclab · Siglo 21",
-    "Tecnicatura en Diseño de Producto Digital | Teclab",
+    "Tecnicatura Superior en Diseño de Producto Digital | Teclab",
     "Tecnicatura en Gestión Ambiental a distancia | Teclab",
     "Tecnicatura Superior en Relaciones Laborales | Teclab · Siglo 21",
     "Tecnicatura Superior en Marketing Digital | Teclab · Siglo 21",
