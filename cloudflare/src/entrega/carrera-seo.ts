@@ -72,6 +72,10 @@ const ESPECIFICOS: Record<string, { title?: string; description?: string }> = {
     title: 'Tecnicatura en Gestión Contable Online | Teclab · Siglo 21',
     description: 'Título oficial en 2 años, 100% online, con certificación intermedia de Auxiliar Contable. Estudiá contabilidad, impuestos y estados contables en Teclab.',
   },
+  'Tecnicatura Superior en Logística': {
+    title: 'Tecnicatura Superior en Logística a distancia | Teclab',
+    description: 'Recibite de Técnico Superior en Logística en 2 años, 100% online. Aprendé a controlar inventarios, planificar rutas y coordinar la distribución de mercadería.',
+  },
   'Tecnicatura Superior en Gestión Hotelera': {
     title: 'Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21',
     description: 'Estudiá hotelería y gestión hotelera a distancia: reservas, recepción, eventos y administración de alojamientos. Título oficial de Teclab en 2 años, online.',

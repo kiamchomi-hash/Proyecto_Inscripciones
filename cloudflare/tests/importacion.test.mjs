@@ -107,6 +107,7 @@ test('las excepciones SEO de Teclab conservan sus títulos', () => {
     "Tecnicatura Superior en Relaciones Laborales | Teclab · Siglo 21",
     "Tecnicatura Superior en Marketing Digital | Teclab · Siglo 21",
     "Tecnicatura en Gestión Contable Online | Teclab · Siglo 21",
+    "Tecnicatura Superior en Logística a distancia | Teclab",
     // 13/12/2026: nombran AWS y la matrícula de PAS, que las distinguen.
     "Técnico en Cloud Administration con AWS online | Teclab · Siglo 21",
     // Sin «Siglo 21»: es una carrera de Teclab (17/12/2026).
