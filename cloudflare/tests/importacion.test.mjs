@@ -112,7 +112,7 @@ test('las excepciones SEO de Teclab conservan sus títulos', () => {
     "Técnico en Cloud Administration con AWS online | Teclab · Siglo 21",
     // Sin «Siglo 21»: es una carrera de Teclab (17/12/2026).
     "Tecnicatura Superior en Seguros y matrícula PAS | Teclab",
-    "Tecnicatura Superior en Gestión Hotelera | Teclab · Siglo 21",
+    "Tecnicatura Superior en Gestión Hotelera Online | Teclab",
     // Sin «Siglo 21»: atraía búsquedas de la licenciatura de la universidad.
     "Tecnicatura Superior en Administración de Empresas | Teclab",
   ];
