@@ -110,6 +110,16 @@ detalle.
 Y si no queda rastro, decirlo así: «no está configurado; si fue una acción de una
 sola vez, no deja huella» es una respuesta útil. «¿Qué era?» a secas, no.
 
+### Lectura de métricas de Teclab ya autorizada
+
+Desde el 27/12/2026 y hasta que el usuario lo revoque, al pedir un análisis de
+Teclab ya está autorizada la lectura de sus métricas agregadas en la D1
+`cau-produccion` con la sesión existente de Wrangler de la máquina de trabajo.
+No volver a pedir confirmación para esos `SELECT` con `npm run db:d1` (por
+ejemplo, `hero_ab` filtrada por `casa = 'teclab'` y `teclab_embudo`).
+No incluye datos personales, registros individuales, escrituras, otras bases
+ni otras credenciales. No habilita tareas automáticas ni cambia permisos técnicos.
+
 ### Se publica sin pedir permiso, salvo que toque dinero o la base
 
 Desde el 30/10/2026: al resolver un pendiente, commitear y pushear a `main` sin
