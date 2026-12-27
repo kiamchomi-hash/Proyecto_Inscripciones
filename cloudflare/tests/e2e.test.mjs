@@ -507,6 +507,52 @@ async function esperarPortapapeles(pagina, esperado) {
   assert.equal(ultimo, esperado);
 }
 
+test('QR automático de Teclab: sólo PC, a los diez segundos y una vez por pestaña', async t => {
+  const { createTestHarness } = await import('wrangler');
+  const { insertarCatalogo } = await import('./fixtures/catalogo-home.mjs');
+  const astro = createTestHarness({ workers: [{ configPath: join(PAQUETE, CONFIG) }] });
+  t.after(() => astro.close());
+  const { url } = await astro.listen();
+  const worker = astro.getWorker();
+  await worker.applyD1Migrations('DB');
+  await insertarCatalogo((await worker.getEnv()).DB);
+  const { chromium } = await importarPlaywright();
+  const navegador = await chromium.launch();
+  t.after(() => navegador.close());
+  const pagina = await navegador.newPage({ baseURL: url.origin, viewport: { width: 1280, height: 800 } });
+  await pagina.context().route(u => u.origin !== url.origin, ruta => ruta.abort());
+  await pagina.clock.install();
+  await pagina.clock.pauseAt(new Date(Date.now() + 2000));
+  const qr = pagina.locator('.wa-qr');
+  await pagina.goto('/carreras/tecnicatura-en-programacion');
+  await pagina.clock.fastForward(9999);
+  assert.equal(await qr.count(), 0);
+  await pagina.clock.fastForward(1);
+  const codigo = qr.locator('.wa-qr-codigo svg');
+  await codigo.waitFor({ timeout: 5000 });
+  // Los mensajes largos necesitan más módulos. No comprimirlos a un ancho fijo.
+  assert.equal(await codigo.evaluate(svg => svg.clientWidth / svg.viewBox.baseVal.width), 3);
+  const caja = await qr.boundingBox();
+  assert.ok(caja.x < 40 && caja.y > 400);
+  assert.equal(pagina.context().pages().length, 1);
+  await pagina.keyboard.press('Escape');
+  assert.equal(await qr.count(), 0);
+  await pagina.goto('/teclab');
+  await pagina.clock.fastForward(11000);
+  assert.equal(await qr.count(), 0);
+  await pagina.evaluate(() => sessionStorage.clear());
+  await pagina.setViewportSize({ width: 375, height: 800 });
+  await pagina.reload();
+  await pagina.clock.fastForward(11000);
+  assert.equal(await qr.count(), 0);
+  await pagina.setViewportSize({ width: 1280, height: 800 });
+  await pagina.reload();
+  await pagina.clock.fastForward(10000);
+  await codigo.waitFor({ timeout: 5000 });
+  await qr.getByRole('button', { name: 'Cerrar' }).evaluate(boton => boton.click());
+  assert.equal(await qr.count(), 0);
+});
+
 test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_400_000 }, async t => {
   const liberar = tomarBloqueo(join(LOCAL, 'e2e-en-curso'));
   t.after(liberar);
