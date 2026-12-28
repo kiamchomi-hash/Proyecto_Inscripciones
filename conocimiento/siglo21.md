@@ -5867,9 +5867,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-admi
 - Integración Profesional: el Estudio del Caso
 - Seminario de Práctica Profesional
 
-**Adicionales**
-- Práctica Solidaria
-
 ### Preguntas frecuentes del sitio oficial
 
 Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-administracion-publica-y-gestion-de-politicas-publicas
@@ -5973,9 +5970,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-en-administracion-y-g
 - Integración Profesional: el Estudio del Caso
 - Seminario de Práctica Profesional
 
-**Adicionales**
-- Práctica Solidaria
-
 ### Preguntas frecuentes del sitio oficial
 
 Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-en-administracion-y-gestion-tributaria
@@ -6078,9 +6072,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-en-direccion-de-equip
 - Seminario de Práctica Profesional
 - Integración Profesional: el Estudio del Caso
 
-**Adicionales**
-- Práctica Solidaria
-
 ### Preguntas frecuentes del sitio oficial
 
 Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-en-direccion-de-equipos-de-ventas
@@ -6182,9 +6173,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-en-direccion-de-proto
 *5to Cuatrimestre*
 - Seminario de Práctica Profesional
 - Integración Profesional: el Estudio del Caso
-
-**Adicionales**
-- Práctica Solidaria
 
 ### Preguntas frecuentes del sitio oficial
 
@@ -6918,9 +6906,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/martillero-corredor-publico-y-cor
 - Intermediación Inmobiliaria
 - Seminario de Práctica Profesional
 
-**Adicionales**
-- Práctica Solidaria
-
 ### Preguntas frecuentes del sitio oficial
 
 Fuente: https://21.edu.ar/carreras-y-programas/martillero-corredor-publico-y-corredor-inmobiliario
@@ -7026,9 +7011,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-prom
 *5to Cuatrimestre*
 - Integración Profesional: el Estudio del Caso
 - Seminario de Práctica Profesional
-
-**Adicionales**
-- Práctica Solidaria
 
 ### Preguntas frecuentes del sitio oficial
 
@@ -7507,9 +7489,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-gest
 - Seminario de Práctica Profesional
 - Integración Profesional: el Estudio del Caso
 
-**Adicionales**
-- Práctica Solidaria
-
 ### Preguntas frecuentes del sitio oficial
 
 Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-gestion-administrativa-de-servicios-de-salud
@@ -7828,9 +7807,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-gest
 - Integración Profesional: el Estudio del Caso
 - Seminario de Práctica Profesional
 
-**Adicionales**
-- Práctica Solidaria
-
 ### Preguntas frecuentes del sitio oficial
 
 Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-universitaria-en-gestion-de-clima-laboral-en-la-organizacion
@@ -8035,9 +8011,6 @@ Fuente: https://21.edu.ar/carreras-y-programas/tecnicatura-en-hidrocarburos-y-ge
 *5to Cuatrimestre*
 - Integración Profesional: el Estudio del Caso
 - Seminario de Práctica Profesional
-
-**Adicionales**
-- Práctica Solidaria
 
 ### Preguntas frecuentes del sitio oficial
 
