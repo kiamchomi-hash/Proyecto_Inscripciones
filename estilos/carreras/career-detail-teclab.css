@@ -58,6 +58,27 @@
    hueco de más de 80 px entre «Ver info» y la fila de institución, duración y
    título, y se leían como dos bloques separados. */
 @media (min-width: 901px) {
+  .career-page--teclab .career-hero {
+    --ancho-inscripcion: clamp(320px, 28vw, 360px);
+  }
+
+  .career-page--teclab .career-hero-marca {
+    width: var(--ancho-inscripcion);
+    flex: none;
+    gap: clamp(7px, .7vw, 10px);
+    padding: 10px 12px;
+  }
+
+  .career-page--teclab .career-hero-marca img {
+    height: clamp(20px, 1.75vw, 26px);
+  }
+
+  .career-page--teclab .career-hero-marca span {
+    font-size: clamp(11px, .94vw, 13px);
+    padding-left: clamp(7px, .7vw, 10px);
+    letter-spacing: 0;
+  }
+
   .career-page--teclab:not(.career-page--no-image) .career-hero-inner {
     padding-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
   }
@@ -66,7 +87,7 @@
      de seguridad, crece la portada y no se pisa la marca de Teclab. */
   .career-page--teclab .career-hero .career-hero-copy {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 360px);
+    grid-template-columns: minmax(0, 1fr) var(--ancho-inscripcion);
     column-gap: clamp(24px, 3vw, 48px);
     width: 100%;
     max-width: none;
@@ -250,6 +271,14 @@
 .career-page--teclab .career-button {
   border-radius: 999px;
   font-weight: 600;
+}
+
+.career-page--teclab .career-hero-actions .career-button:hover {
+  transform: none;
+}
+
+.career-page--teclab .career-hero-actions .career-button--primary:hover {
+  filter: brightness(.94);
 }
 
 /* El relleno y el halo salen del bloque compartido del CTA (más abajo): acá
@@ -1008,22 +1037,17 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
   }
 }
 
-/* Portada: título centrado. El degradado sobre base opaca
-   adapta «Tarjetas de vidrio teñido» de Weaviate (https://weaviate.io/)
-   y está aprobado sólo para este formulario. */
+/* El degradado y el borde blanco se aplican sólo a la tarjeta de portada. */
 .career-page--teclab :is(.career-hero-form-panel, .career-aside-cta--rapido) .career-form-rapido-titulo {
   text-align: center;
 }
 
 .career-page--teclab .career-hero-form-panel .career-form-rapido {
   margin: 0;
-  padding: calc(clamp(1rem, 1.8vw, 1.5rem) - 2px);
-  border: 2px solid var(--career-accent);
+  padding: calc(clamp(1rem, 1.8vw, 1.5rem) - 1px);
+  border: 1px solid #fff;
   border-radius: 1.25rem;
-  background:
-    radial-gradient(circle at top left, rgb(74 226 231 / 16%), rgb(240 240 246 / 4%) 35%, transparent 70%),
-    linear-gradient(145deg, rgb(0 85 240 / 44%), transparent 74%),
-    var(--teclab-navy-claro);
+  background: linear-gradient(148deg, #0055db, #123978 52%, var(--teclab-navy-claro));
 }
 
 .career-page--teclab .career-hero-form-panel .career-form-rapido-titulo {

@@ -390,8 +390,9 @@ Esto **no** reabre las tarjetas que ya existen en todo el sitio
 regla es para lo nuevo y para lo que se rediseñe.
 
 Excepción del 28/12/2026: la inscripción rápida del encabezado de Teclab lleva
-degradado azul y borde turquesa completo de 2 px. El título va centrado, sin barra vertical. El formulario
-del encabezado sólo se muestra en escritorio, junto al título de la carrera.
+degradado azul intenso y borde blanco completo de 1 px. El título va centrado,
+sin barra vertical. El formulario sólo se muestra en escritorio y tiene el mismo
+ancho que la franja de Teclab que va encima.
 
 ### Las cifras no van incrustadas en la bajada
 
