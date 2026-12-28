@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { setTimeout as esperar } from 'node:timers/promises';
 import {
   cargarScriptTurnstile, leerDemo, leerSitio, montarTurnstile,
-  ANCHO_MINIMO_FLEXIBLE, META_DEMO, META_SITEKEY, SCRIPT_ID, SCRIPT_SRC, TOKEN_DEMO,
+  META_DEMO, META_SITEKEY, SCRIPT_ID, SCRIPT_SRC, TOKEN_DEMO,
 } from '../src/entrega/turnstile.ts';
 import { configTurnstile } from '../src/entrega/entorno-publico.ts';
 
@@ -254,71 +254,26 @@ test('la CSP vigente permite el origen del script de Turnstile', () => {
   assert.match(SCRIPT_SRC, /^https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit$/);
 });
 
-test('el tamaño compacto se elige debajo de 300 px y se avisa al componente', async () => {
+test('siempre se pide el tamaño flexible, sin modo compacto ni umbral de ancho', async () => {
   const { documento } = documentoFalso();
   const { api, llamadas } = apiFalsa();
-  const tamanos = [];
-  montarTurnstile({
-    sitio: 'clave-publica-ficticia',
-    contenedor: {},
-    documento,
-    ventana: {},
-    cargar: async () => api,
-    onVerify: () => {},
-    medirCompacto: () => true,
-    onDibujado: compacto => tamanos.push(compacto),
-  });
-  await esperar(0);
-  assert.equal(ANCHO_MINIMO_FLEXIBLE, 300);
-  assert.equal(llamadas.render[0].opciones.size, 'compact');
-  assert.deepEqual(tamanos, [true]);
-});
-
-test('al cruzar el ancho se redibuja, se descarta el token y se elige el otro tamaño', async () => {
-  const { documento } = documentoFalso();
-  const { api, llamadas } = apiFalsa();
-  let compacto = false;
-  let expiraciones = 0;
-  const tokens = [];
-  const tamanos = [];
   const control = montarTurnstile({
     sitio: 'clave-publica-ficticia',
     contenedor: {},
     documento,
     ventana: {},
     cargar: async () => api,
-    onVerify: valor => tokens.push(valor),
-    onExpire: () => { expiraciones++; },
-    medirCompacto: () => compacto,
-    onDibujado: valor => tamanos.push(valor),
+    onVerify: () => {},
   });
   await esperar(0);
   assert.equal(llamadas.render.length, 1);
   assert.equal(llamadas.render[0].opciones.size, 'flexible');
-
-  // Sin cruce no se toca el widget ni se descarta el token.
-  control.redibujar();
-  assert.deepEqual(llamadas.remove, []);
-  assert.equal(expiraciones, 0);
-  assert.equal(llamadas.render.length, 1);
-
-  compacto = true;
-  control.redibujar();
-  assert.deepEqual(llamadas.remove, ['widget-1']);
-  assert.equal(expiraciones, 1);
-  assert.equal(llamadas.render.length, 2);
-  assert.equal(llamadas.render[1].opciones.size, 'compact');
-  assert.deepEqual(tamanos, [false, true]);
-
-  // El widget viejo ya no entrega tokens; el nuevo sí.
-  llamadas.render[0].opciones.callback('token-viejo');
-  llamadas.render[1].opciones.callback('token-nuevo');
-  assert.deepEqual(tokens, ['token-nuevo']);
-
+  assert.equal('redibujar' in control, false);
   control.desmontar();
-  assert.deepEqual(llamadas.remove, ['widget-1', 'widget-2']);
-  llamadas.render[1].opciones.callback('token-tarde');
-  assert.deepEqual(tokens, ['token-nuevo']);
+
+  const fuente = readFileSync(new URL('../src/entrega/turnstile.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(fuente, /['"]compact['"]/);
+  assert.doesNotMatch(fuente, /ANCHO_MINIMO_FLEXIBLE/);
 });
 
 test('el modo demo entrega el token sin cargar el script aunque haya site key', async () => {
@@ -344,7 +299,6 @@ test('el modo demo entrega el token sin cargar el script aunque haya site key', 
   assert.deepEqual(tokens, [TOKEN_DEMO]);
   assert.equal(TOKEN_DEMO, 'demo');
   control.desmontar();
-  control.redibujar();
 });
 
 test('el modo demo se lee del meta que sólo emite el servidor local', () => {
@@ -412,9 +366,8 @@ test('el marcador se saca cuando aparece el input del widget, aunque el iframe n
   }
 });
 
-test('si el widget ya está puesto al dibujar, el montado se avisa después del tamaño', async () => {
-  // Cloudflare inserta su input en el mismo render: la detección se resuelve ahí
-  // y el aviso de tamaño no puede venir después, o volvería a poner el marcador.
+test('si el widget ya está puesto al dibujar, el montado se avisa en el acto', async () => {
+  // Cloudflare inserta su input en el mismo render: la detección se resuelve ahí.
   const Original = globalThis.MutationObserver;
   globalThis.MutationObserver = class {
     constructor(fn) { this.fn = fn; }
@@ -432,11 +385,10 @@ test('si el widget ya está puesto al dibujar, el montado se avisa después del 
       ventana: {},
       cargar: async () => api,
       onVerify: () => {},
-      onDibujado: () => orden.push('dibujado'),
       onMontado: () => orden.push('montado'),
     });
     await esperar(0);
-    assert.deepEqual(orden, ['dibujado', 'montado']);
+    assert.deepEqual(orden, ['montado']);
     control.desmontar();
   } finally {
     globalThis.MutationObserver = Original;

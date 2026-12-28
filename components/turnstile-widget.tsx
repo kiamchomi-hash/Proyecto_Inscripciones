@@ -43,7 +43,7 @@ type TurnstileApi = {
       callback: (token: string) => void;
       'expired-callback'?: () => void;
       theme: 'dark';
-      size: 'flexible' | 'compact';
+      size: 'flexible';
       appearance?: 'always' | 'execute' | 'interaction-only';
     },
   ) => string;
@@ -62,13 +62,11 @@ const SCRIPT_SRC =
 const ESPERA_MAXIMA_MS = 10000;
 
 /**
- * Cloudflare no deja bajar el tamaño `flexible` de 300 px: en un celular
- * angosto el widget se salía de la tarjeta y la página scrolleaba de costado.
- * Debajo de ese ancho se usa `compact`, que mide 150 × 140. El tamaño no se
- * puede cambiar en un widget ya dibujado: si el ancho cruza este límite, se
- * vuelve a dibujar.
+ * Ancho mínimo con el que Cloudflare dibuja la barra horizontal `flexible`.
+ * Por debajo se escala entera para que entre sin recortarse ni volver al
+ * cuadrado `compact`.
  */
-const ANCHO_MINIMO_FLEXIBLE = 300;
+const ANCHO_BARRA = 300;
 
 export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21', invisible = false, cargar = true }: TurnstileWidgetProps) {
   const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -77,14 +75,12 @@ export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21',
   // reservado que después salte.
   const demo = formulariosDemoActivo();
   const containerRef = useRef<HTMLDivElement>(null);
-  // Lo que se mide es el envoltorio y no el contenedor: en modo compacto el
-  // envoltorio centra con flex y el contenedor se encoge al ancho del widget.
-  const envoltorioRef = useRef<HTMLDivElement>(null);
+  const raizRef = useRef<HTMLDivElement>(null);
   // Mientras Cloudflare no pintó el iframe, su lugar reservado es un hueco
   // vacío que aleja al botón de los datos. El marcador lo ocupa hasta que el
   // iframe termina de cargar; recién entonces se revela el widget.
   const [montado, setMontado] = useState(false);
-  const [compacto, setCompacto] = useState(false);
+  const [ancho, setAncho] = useState<number | null>(null);
   const onVerifyRef = useRef(onVerify);
   const onExpireRef = useRef(onExpire);
 
@@ -92,6 +88,20 @@ export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21',
     onVerifyRef.current = onVerify;
     onExpireRef.current = onExpire;
   }, [onExpire, onVerify]);
+
+  // Sólo se mide para escalar la barra cuando la tarjeta es más angosta que
+  // los 300 px de Cloudflare. No redibuja el widget ni descarta el token.
+  useEffect(() => {
+    if (invisible || demo || !sitekey) return;
+    const raiz = raizRef.current;
+    if (!raiz) return;
+    const medir = () => setAncho(raiz.clientWidth);
+    medir();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observador = new ResizeObserver(medir);
+    observador.observe(raiz);
+    return () => observador.disconnect();
+  }, [demo, sitekey, invisible]);
 
   useEffect(() => {
     if (demo) {
@@ -114,8 +124,6 @@ export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21',
     let widgetId: string | undefined;
     let cancelled = false;
     let observer: MutationObserver | undefined;
-    let medidor: ResizeObserver | undefined;
-    let compactoActual: boolean | undefined;
     let tope: ReturnType<typeof setTimeout> | undefined;
     let iframeEsperado: HTMLIFrameElement | null = null;
 
@@ -149,47 +157,19 @@ export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21',
       observer.observe(container, { childList: true, subtree: true });
     };
 
-    const medirCompacto = () =>
-      (envoltorioRef.current ?? container).clientWidth < ANCHO_MINIMO_FLEXIBLE;
-
     const renderWidget = () => {
       if (cancelled || widgetId || !turnstileWindow.turnstile) return;
 
-      const esCompacto = medirCompacto();
-      compactoActual = esCompacto;
-      setCompacto(esCompacto);
       widgetId = turnstileWindow.turnstile.render(container, {
         sitekey,
         callback: (token) => onVerifyRef.current(token),
         'expired-callback': () => onExpireRef.current?.(),
         theme: 'dark',
-        size: esCompacto ? 'compact' : 'flexible',
+        size: 'flexible',
         ...(invisible ? { appearance: 'interaction-only' as const } : {}),
       });
       esperarAlIframe();
     };
-
-    // El tamaño se elige al dibujar. Si la ventana cambia de ancho después
-    // (girar el celular, achicar el navegador) y cruza el límite, el widget
-    // quedaba trabado en el tamaño equivocado: compacto en un lugar ancho.
-    const redibujarSiCambio = () => {
-      if (cancelled || !widgetId || !turnstileWindow.turnstile) return;
-      if (medirCompacto() === compactoActual) return;
-      turnstileWindow.turnstile.remove(widgetId);
-      widgetId = undefined;
-      observer?.disconnect();
-      if (tope) clearTimeout(tope);
-      iframeEsperado?.removeEventListener('load', listo);
-      // El token del widget anterior se descarta con él.
-      onExpireRef.current?.();
-      setMontado(false);
-      renderWidget();
-    };
-
-    if (typeof ResizeObserver !== 'undefined') {
-      medidor = new ResizeObserver(redibujarSiCambio);
-      medidor.observe(envoltorioRef.current ?? container);
-    }
 
     let script = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
 
@@ -209,7 +189,6 @@ export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21',
 
     return () => {
       cancelled = true;
-      medidor?.disconnect();
       observer?.disconnect();
       if (tope) clearTimeout(tope);
       iframeEsperado?.removeEventListener('load', listo);
@@ -226,38 +205,41 @@ export default function TurnstileWidget({ onVerify, onExpire, marca = 'siglo21',
   // mostrar el desafio.
   if (invisible) return <div ref={containerRef} className="flex justify-center" />;
 
-  // El iframe del widget mide 71 px al montar (medido en prod, desktop y mobile);
-  // sin reservar ese lugar, todo lo que está debajo salta cuando aparece. El
-  // compacto mide 150 x 146 y va centrado.
+  const escala = ancho !== null && ancho < ANCHO_BARRA ? ancho / ANCHO_BARRA : 1;
+
+  // El iframe del widget mide 71 px al montar (medido en prod, desktop y
+  // mobile) y estira al ancho de la tarjeta; sin reservar ese lugar, todo lo
+  // que está debajo salta cuando aparece. Es siempre una barra horizontal: si
+  // la tarjeta mide menos de 300 px, la barra se escala entera para entrar sin
+  // recortes en vez de usar el cuadrado compacto de 150 x 146.
   return (
-    <div ref={envoltorioRef} className={compacto ? 'relative flex min-h-[146px] justify-center' : 'relative min-h-[71px]'}>
+    <div ref={raizRef} className="relative min-h-[71px]">
       {!montado && (
-        // El marcador ocupa el lugar del widget y mide lo mismo que él. En
-        // flexible se estira al ancho de la tarjeta (71 px de alto, como el
-        // widget real). En compacto se queda en 150 x 146 centrado: estirado al
-        // ancho de la tarjeta quedaba un rectángulo grande y el logotipo de la
-        // marca se cortaba contra el borde derecho.
+        // El marcador ocupa el lugar del widget y mide lo mismo que él: 71 px
+        // de alto y el ancho completo de la tarjeta. El texto puede pasar a dos
+        // líneas en pantallas angostas y la marca se acomoda si no entra.
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute z-10 flex items-center justify-center border border-[var(--catalogo-acento)]/25 bg-[var(--catalogo-form-campo)] ${
-            compacto
-              ? 'inset-y-0 left-1/2 w-[150px] -translate-x-1/2 flex-col gap-2 px-3 text-center'
-              : 'inset-0 gap-3 px-4'
-          }`}
+          className="pointer-events-none absolute inset-0 z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border border-[var(--catalogo-acento)]/25 bg-[var(--catalogo-form-campo)] px-4 py-1.5"
         >
-          <span className={`flex justify-center gap-2 font-bold uppercase tracking-wider text-[var(--catalogo-etiqueta)] ${
-            compacto ? 'flex-col items-center gap-1.5 text-[10px] leading-tight' : 'items-center text-[11px]'
-          }`}>
+          <span className="flex min-w-0 items-center justify-center gap-2 text-center text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--catalogo-etiqueta)]">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--catalogo-acento)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
             Verificación de seguridad
           </span>
-          {!compacto && <Marca marca={marca} />}
+          <Marca marca={marca} />
         </div>
       )}
       {/* Ocultar el iframe evita que se vea a través de fondos transparentes. */}
-      <div ref={containerRef} style={{ visibility: montado ? 'visible' : 'hidden', opacity: montado ? 1 : 0 }} />
+      <div
+        ref={containerRef}
+        style={{
+          visibility: montado ? 'visible' : 'hidden',
+          opacity: montado ? 1 : 0,
+          ...(escala < 1 ? { width: ANCHO_BARRA, zoom: escala } : {}),
+        }}
+      />
     </div>
   );
 }

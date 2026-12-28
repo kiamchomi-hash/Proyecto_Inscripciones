@@ -21,13 +21,6 @@ export const ACCION_FORMULARIOS = 'formularios';
 export const TOKEN_DEMO = 'demo';
 
 /**
- * Cloudflare no deja bajar el tamaño `flexible` de 300 px: en un celular
- * angosto el widget se salía de la tarjeta y la página scrolleaba de costado.
- * Debajo de ese ancho se usa `compact`. Mismo umbral que el sitio vigente.
- */
-export const ANCHO_MINIMO_FLEXIBLE = 300;
-
-/**
  * Tope para sacar el marcador si el `load` del iframe nunca llega. Es largo a
  * propósito: es preferible que el marcador se quede de más antes que dejar el
  * hueco vacío que se ve cuando se lo saca antes de tiempo.
@@ -43,7 +36,7 @@ export type ApiTurnstile = {
       callback: (token: string) => void;
       'expired-callback'?: () => void;
       theme: 'dark';
-      size: 'flexible' | 'compact';
+      size: 'flexible';
       appearance?: 'always' | 'execute' | 'interaction-only';
     },
   ) => string;
@@ -149,10 +142,6 @@ export type OpcionesMontaje = {
   invisible?: boolean;
   /** Sólo para el demo del servidor; si es `true`, no se toca Cloudflare. */
   demo?: boolean;
-  /** `true` cuando el contenedor mide menos de 300 px. */
-  medirCompacto?: () => boolean;
-  /** Se llama después de cada `render`, con el tamaño elegido. */
-  onDibujado?: (compacto: boolean) => void;
   /** Se llama cuando el iframe del widget terminó de cargar (o venció la espera). */
   onMontado?: () => void;
   cargar?: () => Promise<ApiTurnstile>;
@@ -161,11 +150,6 @@ export type OpcionesMontaje = {
 export type ControlTurnstile = {
   /** Desmonta el widget y descarta cualquier token posterior. */
   desmontar: () => void;
-  /**
-   * Vuelve a dibujar si el ancho cruzó el umbral de 300 px. Sin cruce no hace
-   * nada: el tamaño no se puede cambiar en un widget ya dibujado.
-   */
-  redibujar: () => void;
 };
 
 type NodoConIframe = {
@@ -248,21 +232,18 @@ export function montarTurnstile(opciones: OpcionesMontaje): ControlTurnstile {
   if (demo) {
     onEstado?.('demo');
     onVerify(TOKEN_DEMO);
-    return { desmontar() {}, redibujar() {} };
+    return { desmontar() {} };
   }
 
   if (!sitio) {
     onEstado?.('sin-configurar');
-    return { desmontar() {}, redibujar() {} };
+    return { desmontar() {} };
   }
 
   let desmontado = false;
   let api: ApiTurnstile | null = null;
   let widgetId: string | undefined;
-  let compactoActual = false;
-  let generacion = 0;
   let cancelarEspera: (() => void) | undefined;
-  const medirCompacto = opciones.medirCompacto ?? (() => false);
   const cargar = opciones.cargar ?? (() => cargarScriptTurnstile(documento, ventana));
 
   let montadoAvisado = false;
@@ -274,32 +255,23 @@ export function montarTurnstile(opciones: OpcionesMontaje): ControlTurnstile {
 
   const dibujar = () => {
     if (desmontado || !api || widgetId !== undefined) return;
-    const compacto = medirCompacto();
-    compactoActual = compacto;
-    // Un widget reemplazado ya no es dueño de su token: aunque su callback se
-    // dispare después de `remove`, se descarta.
-    const miGeneracion = ++generacion;
     widgetId = api.render(contenedor, {
       sitekey: sitio,
       ...(documento.querySelector('meta[name="turnstile-action"]')?.getAttribute('content')
         ? { action: documento.querySelector('meta[name="turnstile-action"]')!.getAttribute('content')! } : {}),
       callback: token => {
-        if (!desmontado && miGeneracion === generacion) onVerify(token);
+        if (!desmontado) onVerify(token);
       },
       'expired-callback': () => {
-        if (!desmontado && miGeneracion === generacion) onExpire?.();
+        if (!desmontado) onExpire?.();
       },
       theme: 'dark',
-      size: compacto ? 'compact' : 'flexible',
+      size: 'flexible',
       ...(invisible ? { appearance: 'interaction-only' as const } : {}),
     });
     // Cada dibujo vuelve a mostrar el marcador hasta que el widget está puesto.
-    // El aviso del tamaño va antes de esperar al widget: la detección puede
-    // resolverse en el acto (Cloudflare ya insertó su input) y, si `onDibujado`
-    // viniera después, volvería a tapar el widget que acaba de aparecer.
     montadoAvisado = false;
     cancelarEspera?.();
-    opciones.onDibujado?.(compacto);
     cancelarEspera = esperarIframe(contenedor, avisarMontado);
   };
 
@@ -324,16 +296,6 @@ export function montarTurnstile(opciones: OpcionesMontaje): ControlTurnstile {
         api.remove(widgetId);
         widgetId = undefined;
       }
-    },
-    redibujar() {
-      if (desmontado || !api || widgetId === undefined) return;
-      if (medirCompacto() === compactoActual) return;
-      // El token del widget anterior se descarta con él.
-      generacion += 1;
-      api.remove(widgetId);
-      widgetId = undefined;
-      onExpire?.();
-      dibujar();
     },
   };
 }

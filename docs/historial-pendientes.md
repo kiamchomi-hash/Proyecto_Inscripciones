@@ -4,6 +4,12 @@ Reorganizado y depurado el 30/09/2026. Los cierres y reformulaciones indican su 
 
 [Volver a los pendientes](../PENDIENTES.md).
 
+## Teclab, 27/12/2026
+
+- [x] **Confirmar el origen de las 7 cuotas.** El simulador del Portal Administrativo del 19/12 registró 12 combinaciones de tarjeta y banco con 7 cuotas sin interés para Administración de Empresas. El bot y el buscador usan ese relevamiento. El sitio actualizó el rango en `b379e3c` (`tests/financiacion-teclab.test.mjs`). La comprobación no se extiende al pago mínimo de otras carreras.
+
+- [x] **Mostrar el QR de WhatsApp en PC a los 10 segundos.** Publicado en `50fedbc` (Verificaciones, ejecución `52093525513`). En la portada y las fichas de Teclab aparece abajo a la izquierda una vez por sesión de pestaña, sin tapar el formulario lateral. [Alcance y pruebas](plans/2026-12-27-qr-teclab.md).
+
 ## Buscador de carreras, 23/12/2026
 
 - [x] **Combinar varias respuestas del buscador, separadas por párrafos (pendiente 15, antigua 16; Teclab 27/11/2026).** El motor y ambos generadores ya estaban implementados y probados; faltaba publicar el HTML. Se publicó el 23/12/2026 con `herramientas/ventas/publicar-buscador-nube.mjs` al Worker privado `https://cau-buscador-privado.kiamchomi.workers.dev` (KV `buscador`): 3.382.097 bytes, SHA-256 `c307e5d6d1cd5843b0f58438c200caeccb341a4e16fa4591d9d57c1f65d2e1f6`; el publicador verificó que el HTML remoto coincide con `ventas/buscador-carreras.html`. La mención a `npm run publicar` del flujo comercial quedó obsoleta: `publicar-buscador.mjs` dejó de publicar el 24/10/2026 y el flujo actual es el Worker privado, que se corre con Node 24 (`/home/lolom/.nvm/versions/node/v24.22.1/bin/node`). Prueba `herramientas/ventas/tests/respuesta-compuesta.test.mjs`: 20/20. No se tocaron precios ni la base D1.

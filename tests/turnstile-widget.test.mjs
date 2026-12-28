@@ -67,8 +67,8 @@ function montar({ inmediato = true, ancho = 320, invisible = false } = {}) {
     inicial, render, timers, eventos,
     insertar: () => { iframePresente = true; observar(); },
     cargar: () => eventos.get('load')?.(),
+    cambiarAncho: (nuevo) => { contenedor.clientWidth = nuevo; redimensionar?.(); },
     limpiar: () => limpiezas.forEach(fn => fn?.()),
-    redimensionar: (nuevo) => { contenedor.clientWidth = nuevo; redimensionar?.(); },
     get dibujos() { return dibujos; },
     get vencidos() { return vencidos; },
     get opciones() { return opciones; },
@@ -79,21 +79,56 @@ function montar({ inmediato = true, ancho = 320, invisible = false } = {}) {
 
 function widget(arbol) { return arbol.props.children[1]; }
 
-for (const ancho of [320, 250]) {
-  test(`el iframe de ${ancho}px queda oculto hasta cargar, aunque el fondo sea transparente`, () => {
+for (const ancho of [150, 250, 320]) {
+  test(`el widget de ${ancho}px queda oculto hasta cargar, usa siempre la barra horizontal y se escala si no entra`, () => {
     const caso = montar({ ancho });
+    assert.equal(caso.inicial.props.className, 'relative min-h-[71px]');
+    const marcador = caso.inicial.props.children[0];
+    assert.match(marcador.props.className, /\bz-10\b/);
+    assert.match(marcador.props.className, /\binset-0\b/);
+    assert.doesNotMatch(marcador.props.className, /w-\[150px\]|146px/);
     assert.equal(widget(caso.inicial).props.style?.visibility, 'hidden');
     assert.equal(widget(caso.inicial).props.style?.opacity, 0);
-    assert.match(caso.inicial.props.children[0].props.className, /\bz-10\b/);
     caso.cargar();
     const listo = caso.render();
     assert.equal(listo.props.children[0], false);
     assert.equal(widget(listo).props.style.visibility, 'visible');
     assert.equal(widget(listo).props.style.opacity, 1);
-    assert.equal(caso.opciones.size, ancho < 300 ? 'compact' : 'flexible');
+    if (ancho < 300) {
+      assert.equal(widget(listo).props.style.width, 300);
+      assert.ok(Math.abs(widget(listo).props.style.zoom - ancho / 300) < 1e-9);
+    } else {
+      assert.equal(widget(listo).props.style.width, undefined);
+      assert.equal(widget(listo).props.style.zoom, undefined);
+    }
+    assert.equal(caso.opciones.size, 'flexible');
     caso.limpiar();
   });
 }
+
+test('al cambiar el ancho se escala la misma barra sin volver a dibujar el widget ni descartar el token', () => {
+  const caso = montar({ ancho: 320 });
+  assert.equal(widget(caso.render()).props.style.zoom, undefined);
+  caso.cambiarAncho(238);
+  const angosto = caso.render();
+  assert.equal(widget(angosto).props.style.width, 300);
+  assert.ok(Math.abs(widget(angosto).props.style.zoom - 238 / 300) < 1e-9);
+  assert.equal(caso.dibujos, 1);
+  assert.equal(caso.vencidos, 0);
+  assert.equal(caso.removido, false);
+  caso.cambiarAncho(420);
+  const ancho = caso.render();
+  assert.equal(widget(ancho).props.style.width, undefined);
+  assert.equal(widget(ancho).props.style.zoom, undefined);
+  assert.equal(caso.dibujos, 1);
+  caso.limpiar();
+});
+
+test('el componente no vuelve al tamaño compacto en ningún ancho', () => {
+  assert.doesNotMatch(fuente, /['"]compact['"]/);
+  assert.doesNotMatch(fuente, /146px/);
+  assert.doesNotMatch(fuente, /ANCHO_MINIMO_FLEXIBLE/);
+});
 
 test('el fallback también revela un iframe insertado inmediatamente que nunca emite load', () => {
   const caso = montar();
@@ -119,25 +154,5 @@ test('el modo invisible no oculta los desafíos interactivos ni reserva marcador
   assert.equal(caso.inicial.props.style, undefined);
   assert.equal(caso.inicial.props.children, undefined);
   assert.equal(caso.opciones.appearance, 'interaction-only');
-  caso.limpiar();
-});
-
-test('si el ancho cruza los 300 px después de dibujarse, el widget se vuelve a dibujar con el tamaño que corresponde', () => {
-  const caso = montar({ ancho: 250 });
-  assert.equal(caso.opciones.size, 'compact');
-  caso.redimensionar(338);
-  assert.equal(caso.removido, true);
-  assert.equal(caso.dibujos, 2);
-  assert.equal(caso.opciones.size, 'flexible');
-  // El token del widget anterior ya no sirve: se avisa para que no se envíe.
-  assert.equal(caso.vencidos, 1);
-  caso.limpiar();
-});
-
-test('un cambio de ancho que no cruza los 300 px no vuelve a dibujar el widget', () => {
-  const caso = montar({ ancho: 320 });
-  caso.redimensionar(338);
-  assert.equal(caso.dibujos, 1);
-  assert.equal(caso.vencidos, 0);
   caso.limpiar();
 });

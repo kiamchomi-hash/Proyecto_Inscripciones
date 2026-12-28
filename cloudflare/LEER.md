@@ -583,10 +583,11 @@ existe en este paquete. La variable no está en `wrangler.json` a propósito: se
 provee en runtime y, sin ella, no se carga el script ni se entrega token.
 
 Con site key, el HTML del servidor ya trae el marcador «Verificación de
-seguridad» y reserva los 71 px del iframe (146 px y `size='compact'` debajo de
-300 px de ancho, con redibujo al cruzar el umbral y descarte del token
-anterior). El marcador mide lo mismo que el widget que reemplaza: ancho completo
-en flexible y 150 x 146 centrado en compacto. Se retira en cuanto Cloudflare
+seguridad» y reserva los 71 px del iframe. El widget es siempre
+`size='flexible'`, también en pantallas angostas, sin el modo compacto de
+150 x 146 ni redibujo al cambiar de ancho; si la tarjeta mide menos de 300 px,
+la barra se escala entera para entrar sin recortes. El marcador mide lo mismo que el
+widget que reemplaza: ancho completo y 71 px de alto. Se retira en cuanto Cloudflare
 inserta el input oculto del widget, porque el iframe queda dentro de un shadow
 root y su `load` no llega nunca; el tope de 10 s queda como respaldo. Desmontar
 llama a `remove` y descarta tokens
@@ -598,7 +599,7 @@ nada a Cloudflare y se entrega `demo` al formulario. `src/middleware.ts` mantien
 
 Pruebas: `test:navegador` ejercita el módulo con dobles (sin DOM ni red);
 `test:e2e` monta el widget real en Chromium con el `api.js` interceptado y
-comprueba los tres estados, el hueco, el compacto y el token.
+comprueba los tres estados, el hueco, la barra horizontal y el token.
 
 **Paridad reproducible.** `tests/paridad.test.mjs` levanta el build de Astro en
 workerd y el Next del sitio en `next dev` sobre loopback, con un stub local de
@@ -651,9 +652,9 @@ reales en loopback y Chromium:
   completo que hoy da 404 porque esa página no está en esta rebanada.
 - **Turnstile**: sin site key no hay marcador ni script y el formulario avisa que
   falta tildar; con site key el HTML trae marcador y 71 px, monta con
-  `size='flexible'`, entrega el token al formulario y al angostar a 320 px
-  redibuja en compacto (146 px) descartando el widget anterior; en demo no hay
-  script y el token llega igual. El control corre sobre
+  `size='flexible'`, entrega el token al formulario y al angostar a 320 px sigue
+  siendo la misma barra horizontal de 71 px, escalada para no desbordar, sin
+  redibujar ni descartar el token; en demo no hay script y el token llega igual. El control corre sobre
   `/carreras/licenciatura-en-administracion/inscripcion`, que tiene un solo
   formulario: la home tiene dos (contacto y preinscripción) y cada uno monta su
   widget, así que el conteo de dibujos no sería determinista.
@@ -702,7 +703,7 @@ al final de `app/index.css`, que ya existían en el sitio.
 Cierre de las brechas de 4A (25/10/2026): `check` 156/156, sin fallos ni skips,
 tipos sin errores/advertencias/hints; `test:paridad` 3/3, `test:navegador` 14/14
 y `test:e2e` 8/8. Fuentes autoalojadas y verificadas por métricas, imágenes
-verificadas por render, Turnstile con marcador/hueco/compacto/demo y capturas con
+verificadas por render, Turnstile con marcador/hueco/barra horizontal/demo y capturas con
 0,004 % (escritorio) y 0,009 % (móvil) de píxeles distintos. Las cuatro brechas
 de la rebanada quedan cerradas; lo que sigue abierto es de otros lotes (ver
 *Siguiente lote*).

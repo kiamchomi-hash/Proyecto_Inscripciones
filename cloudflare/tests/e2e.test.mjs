@@ -1538,7 +1538,7 @@ test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_
     await contexto.close();
   });
 
-  await t.test('Turnstile: con site key reserva el hueco, monta, entrega token y pasa a compacto', async () => {
+  await t.test('Turnstile: con site key reserva el hueco, monta, entrega token y sigue horizontal en pantallas angostas', async () => {
     const contexto = await navegador.newContext({
       viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce', locale: 'es-AR',
     });
@@ -1595,25 +1595,39 @@ test('e2e de navegador: fuentes, imágenes, capturas y Turnstile', { timeout: 2_
     assert.equal((await pagina.content()).includes('Falta tildar la verificación de seguridad.'), false,
       'el token del widget no llegó al formulario');
 
-    // Cruzar el umbral vuelve a dibujar en compacto y descarta el token anterior.
+    // Angostar no redibuja ni descarta el token: siempre es la misma barra
+    // horizontal, sin el cuadrado compacto de 150 x 146.
     await pagina.setViewportSize({ width: 320, height: 700 });
-    await pagina.waitForFunction(() => window.__turnstile.render.length === 2, null, { timeout: 15_000 });
-    const segunda = await pagina.evaluate(() => window.__turnstile.render[1]);
-    assert.equal(segunda.size, 'compact');
-    assert.deepEqual(await pagina.evaluate(() => window.__turnstile.remove), ['widget-1']);
-    await pagina.waitForFunction(() => {
-      const iframe = document.querySelector('iframe');
-      return iframe && getComputedStyle(iframe.parentElement.parentElement).minHeight === '146px';
-    });
+    await pagina.waitForTimeout(300);
+    assert.equal(await pagina.evaluate(() => window.__turnstile.render.length), 1);
+    assert.equal(await pagina.evaluate(() => window.__turnstile.remove.length), 0);
     assert.equal(await pagina.evaluate(() => {
       const iframe = document.querySelector('iframe');
       return getComputedStyle(iframe.parentElement.parentElement).minHeight;
-    }), '146px');
+    }), '71px');
+    // Debajo de 300 px la barra horizontal se escala entera: no se recorta ni
+    // desborda la página, y el contenedor conserva el ancho visible de la
+    // tarjeta.
+    const escala = await pagina.evaluate(() => {
+      const caja = document.querySelector('iframe').parentElement;
+      const raiz = caja.parentElement;
+      const rc = caja.getBoundingClientRect();
+      const rr = raiz.getBoundingClientRect();
+      return {
+        anchoRaiz: rr.width, anchoCaja: rc.width, styleWidth: caja.style.width,
+        zoom: caja.style.zoom, desborda: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    assert.ok(escala.anchoRaiz < 300, `la tarjeta a 320 px mide ${escala.anchoRaiz} px`);
+    assert.equal(escala.styleWidth, '300px');
+    assert.ok(parseFloat(escala.zoom) > 0 && parseFloat(escala.zoom) < 1);
+    assert.ok(Math.abs(escala.anchoCaja - escala.anchoRaiz) < 1);
+    assert.equal(escala.desborda, false);
 
     await pagina.setViewportSize({ width: 1200, height: 900 });
-    await pagina.waitForFunction(() => window.__turnstile.render.length === 3, null, { timeout: 15_000 });
-    assert.equal(await pagina.evaluate(() => window.__turnstile.render[2].size), 'flexible');
-    assert.deepEqual(await pagina.evaluate(() => window.__turnstile.remove), ['widget-1', 'widget-2']);
+    await pagina.waitForTimeout(300);
+    assert.equal(await pagina.evaluate(() => window.__turnstile.render.length), 1);
+    assert.equal(await pagina.evaluate(() => window.__turnstile.render[0].size), 'flexible');
     assert.deepEqual(externos, [], 'el widget no debe generar pedidos externos');
 
     await contexto.close();
