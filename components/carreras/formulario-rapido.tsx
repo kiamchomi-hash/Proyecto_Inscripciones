@@ -28,6 +28,7 @@ export default function FormularioRapido({
   carrera,
   carreraId,
   heroAb = false,
+  desdePrecio,
 }: {
   casa: CasaId;
   carrera: string;
@@ -38,10 +39,12 @@ export default function FormularioRapido({
    * ficha (hero o lateral): la variante vigente decide a cuál suma.
    */
   heroAb?: boolean;
+  desdePrecio?: { telefono: string; residencia: string };
 }) {
   const idem = useIdempotencia();
   const tituloId = useId();
-  const [valores, setValores] = useState({ nombre: '', apellido: '', email: '', telefono: '' });
+  const [valores, setValores] = useState({ nombre: '', apellido: '', email: '', telefono: desdePrecio?.telefono ?? '' });
+  const [intento, setIntento] = useState(0);
   const [token, setToken] = useState('');
   const [pidiendoToken, setPidiendoToken] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -93,19 +96,20 @@ export default function FormularioRapido({
       avisarConsultaEnviada();
       // La rápida del lateral de Teclab (variante A) y la del hero (B) miden
       // el mismo tipo de envío; la variante vigente decide a cuál suma.
-      trackHeroAbEnvio(casa);
+      if (!desdePrecio) trackHeroAbEnvio(casa);
       setListo(true);
       setToken('');
       setValores({ nombre: '', apellido: '', email: '', telefono: '' });
     } catch {
       setError('No pudimos enviarlo. Probá de nuevo o escribinos por WhatsApp.');
+      setIntento(n => n + 1);
       // El token es de un solo uso: el próximo intento pide uno nuevo.
       setToken('');
       setPidiendoToken(false);
     } finally {
       setEnviando(false);
     }
-  }, [casa, carrera, carreraId, enviando, idem, listo, token, valores]);
+  }, [casa, carrera, carreraId, desdePrecio, enviando, idem, listo, token, valores]);
 
   // Una impresión por ficha vista: en la variante A el panel está oculto por
   // CSS pero este efecto corre igual, porque hace falta el denominador.
@@ -130,6 +134,10 @@ export default function FormularioRapido({
       return;
     }
     if (!token) {
+      if (desdePrecio) {
+        setError('Esperá a que termine la verificación de seguridad.');
+        return;
+      }
       setPidiendoToken(true);
       return;
     }
@@ -138,7 +146,11 @@ export default function FormularioRapido({
 
   return (
     <section className="career-form-rapido" aria-labelledby={tituloId}>
-      <p className="career-form-rapido-titulo" id={tituloId}>Inscripción rápida</p>
+      {desdePrecio ? (
+        <div className="resumen-rapida" id={tituloId}>
+          <strong>{carrera}</strong><span>{desdePrecio.residencia}</span>
+        </div>
+      ) : <p className="career-form-rapido-titulo" id={tituloId}>Inscripción rápida</p>}
       <form onSubmit={alEnviar} noValidate className={listo ? 'career-form-rapido-form--oculto' : undefined} inert={listo} aria-hidden={listo || undefined}>
         <div className="career-form-rapido-fila">
           <label>
@@ -189,7 +201,13 @@ export default function FormularioRapido({
             onChange={cambiar('telefono')}
           />
         </label>
-        {pidiendoToken && !token && (
+        {desdePrecio && !listo ? (
+          <div className="captcha-rapida">
+            <TurnstileWidget key={intento} marca={casa}
+              onVerify={valor => { setToken(valor); setError(''); }}
+              onExpire={() => setToken('')} />
+          </div>
+        ) : pidiendoToken && !token && (
           <div className="career-form-rapido-captcha">
             <TurnstileWidget
               marca={casa}
@@ -200,7 +218,7 @@ export default function FormularioRapido({
           </div>
         )}
         <button type="submit" disabled={enviando}>
-          {enviando ? 'Enviando…' : 'Enviar'}
+          {enviando ? 'Enviando…' : desdePrecio ? 'Preinscribirme' : 'Enviar'}
         </button>
         {error && <p className="career-form-rapido-error" role="alert">{error}</p>}
       </form>

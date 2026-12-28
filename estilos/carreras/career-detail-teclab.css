@@ -237,30 +237,32 @@
   color: #fff;
 }
 
-/* «Ver precio» del encabezado: baja a la sección del precio. Mismo contorno
-   que «Ver info», en cian para que se distinga de él. */
+/* El botón es blanco en los dos heroes, también en la variante destacada. */
 .career-page--teclab .career-button--precio {
-  border-color: var(--career-accent);
-  background: rgba(12, 24, 36, 0.86);
-  color: #fff;
+  border-color: #fff;
+  background: #fff;
+  color: var(--teclab-navy);
+  font-weight: 700;
+  box-shadow: none;
 }
 
 /* Variante destacada del test 50/50 de acceso al precio y la financiación. */
 html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--precio {
-  border-color: var(--career-accent);
-  background: var(--career-accent);
-  color: var(--teclab-navy);
-  box-shadow: 0 0 0 2px rgba(74, 226, 231, 0.18), 0 8px 24px rgba(74, 226, 231, 0.2);
+  box-shadow: 0 0 0 3px var(--career-accent), 0 0 22px rgba(74, 226, 231, 0.56);
   font-weight: 800;
 }
 
-html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--precio:hover {
-  border-color: #8deef1;
-  background: #8deef1;
+.career-page--teclab .career-button--precio:hover {
+  border-color: #fff;
+  background: #e8f2ff;
   color: var(--teclab-navy);
 }
 
-.career-page--teclab .career-button--precio:hover,
+.career-page--teclab .career-button--precio:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+}
+
 .career-page--teclab .career-button--ghost:hover,
 .career-page--teclab .career-button--info:hover {
   border-color: var(--career-accent);

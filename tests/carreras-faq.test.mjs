@@ -115,7 +115,7 @@ test('la preinscripción sigue a las preguntas frecuentes y el precio va antes d
   assert.ok(posicion('prueba-preinscripcion') < posicion('prueba-contacto'));
   assert.ok(posicion('prueba-contacto') < posicion('career-precio'));
   // El encabezado baja al precio, y las otras carreras quedan debajo.
-  assert.match(html, /href="#precio"/);
+  assert.match(html, /href="#precio"[^>]*>Precio y financiación</);
   assert.ok(posicion('career-precio') < posicion('career-related'));
   assert.match(html, /Data Science/);
 });
@@ -134,17 +134,18 @@ test('con precio, se conservan el enlace a la pareja de la otra casa y la lista'
   assert.match(html, /Data Science/);
 });
 
-test('el precio de la ficha llega del servidor como hueco, sin el panel', () => {
+test('la ficha incluye las preguntas pero no expone importes ni datos de contacto en SSR', () => {
   const PrecioFichaTeclab = cargarTypescript('components/carreras/precio-ficha-teclab.tsx', {
     ...dependencias,
-    '@/components/index/ver-precio-teclab': { PanelVerPrecio: () => React.createElement('div', { id: 'panel-real' }) },
+    '@/components/formularios/casas': { precioPendiente: () => false },
+    '@/components/formularios/financiacion-teclab': {},
     '@/lib/analytics': { avisarConsultaEnviada: () => {} },
   }).default;
   const html = renderToStaticMarkup(React.createElement(PrecioFichaTeclab, { carrera: { ...carrera, nivel: 'Teclab - Gestión' } }));
-  // El panel lee localStorage al iniciar: si viniera en el HTML, la hidratación no coincidiría.
+  assert.match(html, /¿Puedo pagar por mes\?/);
   assert.match(html, /id="precio"/);
   assert.match(html, /career-precio-hueco/);
-  assert.doesNotMatch(html, /panel-real/);
+  assert.doesNotMatch(html, /type="email"|type="tel"|\$[ \u00a0]*\d/);
 });
 
 test('una ficha de Siglo 21 y un curso de Teclab no llevan precio y conservan las relacionadas', () => {

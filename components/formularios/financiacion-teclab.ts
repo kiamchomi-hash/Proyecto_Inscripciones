@@ -68,6 +68,50 @@ export interface LineaFinanciacion {
   detalle: string;
 }
 
+export type ConceptoFicha = { centavos: number; descuento: number | null };
+export type CotizacionFicha = { conceptos: ConceptoFicha[]; vigenteHasta: string };
+
+type Plan = {
+  etiqueta: string;
+  cuotas: number;
+  total: number;
+  cft?: number;
+  cargo?: number;
+};
+
+/** El importe ya incluye los descuentos de la zona. Todos los totales se
+ * mantienen en centavos; se redondea sólo al presentar cada cuota. */
+export function mediosFicha(total: number, completo: boolean, carrera: string, zona: string, vigenteHasta: string) {
+  const medios: { nombre: string; planes: Plan[] }[] = [];
+  // Los planes no se renuevan con el arancel. Cada relevamiento debe validar
+  // carrera, vigencia, zona y alcance antes de habilitar sus opciones.
+  if (carrera !== 'tecnicatura-superior-en-programacion' || vigenteHasta !== '2026-12-27') return medios;
+  const sinInteres = (cuotas: number): Plan => ({
+    etiqueta: cuotas === 1 ? '1 pago' : `${cuotas} cuotas`, cuotas, total, cft: 0,
+  });
+  const conInteres = (cuotas: 3 | 6): Plan => {
+    const tasa = cuotas === 3 ? RESTO.tres : RESTO.seis;
+    return { etiqueta: `${cuotas} cuotas`, cuotas, total: Math.round(total * (1 + tasa.interes / 100)), cft: tasa.cft };
+  };
+  for (const tarjeta of ['Visa', 'Mastercard']) {
+    medios.push({ nombre: `${tarjeta} · Banco Galicia`, planes: (completo ? [1, 3, 6, 7] : [1, 3]).map(sinInteres) });
+  }
+  medios.push({ nombre: 'American Express · Banco Galicia', planes: [sinInteres(1)] });
+  const naranja = completo ? [1, 6, 8] : [1];
+  medios.push({ nombre: 'Naranja X', planes: [...naranja.map(sinInteres), { etiqueta: 'Plan Z', cuotas: 0, total }] });
+  medios.push({ nombre: 'Visa · Otro banco', planes: [sinInteres(1), conInteres(3), ...(completo ? [conInteres(6)] : [])] });
+  // Las dos modalidades de suscripción se verificaron sólo en esta franja.
+  if (zona === 'conurbano') {
+    const cuotas = completo ? 6 : 3;
+    const cargo = Math.round(total / 4);
+    medios.push({ nombre: 'Suscripción', planes: [
+      { etiqueta: 'Cargo aparte', cuotas, total: total + cargo, cargo },
+      { etiqueta: 'Cargo incluido', cuotas, total: total + cargo, cargo: 0 },
+    ] });
+  }
+  return medios;
+}
+
 /**
  * Las opciones generales, una línea por medio. El CFT va siempre al lado del
  * interés: la normativa de publicidad de financiación lo exige visible cuando

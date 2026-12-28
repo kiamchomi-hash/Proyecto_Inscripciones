@@ -1,0 +1,302 @@
+/* Fichas con cotización: el mismo espacio para las dos variantes del botón. */
+@media(max-width:900px){
+ .career-page--teclab .career-hero .career-hero-copy,
+ .career-page--teclab .career-hero .career-hero-copy :is(h1,.career-hero-intro){margin-inline:auto}
+ .career-page--teclab .career-hero .career-hero-intro{text-align:center;text-wrap:balance}
+}
+@media(min-width:641px) and (max-width:900px){
+ .career-page--teclab .career-hero .career-hero-actions{justify-content:center;flex-wrap:wrap;flex-wrap:balance}
+}
+@media(max-width:690px){
+ .career-page--teclab .career-hero .career-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px 8px}
+ .career-page--teclab .career-hero-actions .career-button{min-width:0;width:100%;min-height:50px;height:auto;line-height:1.2;text-align:center;justify-content:center;padding:7px 6px;gap:4px;font-size:clamp(12px,3.25vw,14px);text-wrap:balance}
+ .career-page--teclab .career-hero-actions .career-button svg{flex:none}
+}
+/* El buscador, el desglose y la preinscripción comparten la tarjeta blanca. */
+#precio {
+ --tinta:#0c1824;--marca:#0055f0;--agua:#4ae2e7;--claro:#f0f0f6;--texto:#c8d0dc;
+ font: 400 16px/1.5 var(--teclab-fuente);color:white;
+ padding:14px 0 32px;overflow-anchor:none
+}
+#precio *,#precio *:before,#precio *:after{box-sizing:border-box}
+#precio :is(h2,h3,p,ol){margin:0;padding:0;text-align:left;text-transform:none;color:inherit}
+#precio button,#precio summary,#precio label {cursor:pointer;touch-action:manipulation}
+#precio button {font:600 15px/1.3 var(--teclab-fuente);border:0;min-height:44px;padding:10px 16px;border-radius:8px;color:inherit;background:transparent}
+#precio svg{flex:none}
+#precio #medio{font:500 16px var(--teclab-fuente);color:var(--tinta);background:white;border:1px solid #869cb6;border-radius:8px;width:100%;min-height:46px;padding:8px 12px;margin-bottom:12px;appearance:auto}
+#precio .planes[hidden]{display:none}
+#precio .planes:not(:has(:nth-child(3))) button{font-size:14px;white-space:normal}
+#precio :focus-visible {outline:3px solid currentColor;outline-offset:3px}
+#precio #vista{max-width:1112px;margin:auto;padding:34px 40px;background:var(--teclab-navy-claro);border-radius:18px}
+#precio h2 {font:700 clamp(36px,3.6vw,52px)/1.09 var(--teclab-fuente);letter-spacing:-.045em}
+#precio h2 span{display:block;color:var(--agua)}
+#precio h3{font:700 23px/1.25 var(--teclab-fuente);letter-spacing:-.033em}
+#precio .dos {display:grid;grid-template-columns:1fr 1.12fr;gap:4%;align-items:center}
+#precio .dudas {margin-top:25px}
+#precio details {border-top:1px solid #3d5269}
+#precio details:last-of-type{border-bottom:1px solid #3d5269}
+#precio summary {display:flex;align-items:center;justify-content:space-between;gap:14px;list-style:none;min-height:62px;padding:15px 0;font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.018em}
+#precio summary::-webkit-details-marker{display:none}
+#precio summary:after {content:'+';color:var(--agua);font-size:26px;line-height:1;font-weight:400}
+#precio details[open] summary:after {content:'−'}
+#precio summary:hover,#precio details[open] summary{color:var(--agua)}
+#precio details p{color:var(--texto);padding:0 22px 20px 0;line-height:1.55}
+#precio .papel {background:white;color:var(--tinta);border-radius:13px; color-scheme:light}
+#precio .calculadora {padding:25px 28px}
+#precio .desglose{width:100%;border-spacing:0;table-layout:fixed;margin:13px 0 0;line-height:1.3;font-size:15px;font-variant-numeric:tabular-nums}
+#precio .desglose th,#precio .desglose td{padding:9px 2px;text-align:center;font-weight:600;border-bottom:1px solid #d0dbe7}
+#precio .desglose th:first-child{text-align:left;padding-left:0;font-weight:500;width:32%}
+#precio .desglose td{cursor:pointer;white-space:nowrap}
+#precio .desglose thead th:not(:first-child){padding:0 1px 0}
+#precio .desglose label{padding:9px 0;justify-content:center;gap:6px;min-height:44px;border-radius:8px 8px 0 0;background:#e8edf6;border:0;box-shadow:none;font-size:16px}
+#precio .desglose label:has(:checked){background:var(--marca);color:white}
+#precio .desglose input[type=radio]{width:16px;height:16px;accent-color:#003486}
+#precio .desglose input:checked{accent-color:white;color-scheme:dark}
+#precio .desglose:has([value="0"]:checked) td:nth-child(2):not(.diferido),#precio .desglose:has([value="1"]:checked) td:nth-child(3){background:#e8f2ff;color:#003eac;font-weight:700}
+#precio .desglose td.diferido{white-space:normal;font-weight:500;font-size:14px;background:#eef0f3;color:#505969;padding-inline:7px}
+#precio .desglose .neto{display:block}
+#precio .desglose .rebaja{display:inline-block;margin-top:4px;border-radius:5px;padding:2px 6px;font-size:13px;line-height:1.28;font-weight:600;color:#084f58;background:#bdf4f5}
+#precio .vigencia{font-size:13px;line-height:1.45;color:#40546b;margin:8px 0 15px}
+@media(max-width:369px){#precio .desglose .rebaja{padding-inline:3px;font-size:12px}}
+@supports not (accent-color: auto){
+ #precio .desglose label{position:relative}
+ #precio .desglose input{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+ #precio .desglose input+span:before{content:'';display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid currentColor;margin-right:4px}
+ #precio .desglose input:checked+span:before{background:white;box-shadow:inset 0 0 0 2px var(--marca)}
+ #precio .desglose input:focus-visible+span{outline:2px solid currentColor}
+}
+#precio label {display:flex;align-items:center;gap:13px;border:1px solid #a9b9cd;border-radius:9px;padding:12px 16px;font-weight:600;line-height:1.3}
+#precio label:hover,#precio label:has(:checked){border-color:var(--marca);background:#edf4ff}
+#precio label:has(:checked){box-shadow:inset 0 0 0 1px var(--marca)}
+#precio input[type=radio]{accent-color:var(--marca);width:19px;height:19px;margin:0;flex:none}
+#precio .planes {display:flex;gap:3px;border-radius:10px;padding:4px;background:#e8edf6;color:var(--tinta)}
+#precio .planes button{flex:1;min-height:44px;padding:7px 4px;white-space:nowrap}
+#precio .planes button:hover{background:#d3def2}
+#precio .planes button[aria-pressed=true] {background:var(--marca);color:white}
+#precio .cuotas-linea{background:var(--tinta);color:var(--agua);border-radius:10px;padding:13px 16px;font-size:clamp(21px,2vw,27px);line-height:1.25;font-weight:700;margin-top:12px;letter-spacing:-.025em}
+#precio .cuotas-linea span{white-space:nowrap}
+#precio .condicion{font-size:15px;line-height:1.45;color:#40546b;margin-top:2px}
+#precio .cuotas-linea :is(.condicion,.cargo){color:white;font-weight:500;letter-spacing:0;font-size:15px}
+@media(max-width:1000px){
+ #precio #vista{padding:25px}
+ #precio .dos{gap:25px;grid-template-columns:1fr 1fr}
+ #precio .calculadora{padding:22px}
+}
+@media(max-width:800px){
+ #precio {width:calc(100% - 24px);padding-top:10px}
+ #precio .dos {display:grid;grid-template-columns:minmax(0,1fr)}
+ #precio #vista {padding:0;background:transparent;max-width:550px}
+ #precio .izq{padding:10px 6px 0}
+ #precio h2 {font-size:clamp(27px,8.4vw,32px)}
+ #precio h2 span{display:block}
+ #precio h3 {font-size:21px}
+ #precio .dudas {margin-top:17px}
+ #precio summary {min-height:50px;font-size:16px;padding:12px 0;gap:10px}
+ #precio details p{padding:0 12px 16px 0;font-size:15px}
+ #precio .dos{gap:18px}
+ #precio .calculadora {padding:19px 16px}
+ #precio label{padding:12px 10px;gap:10px;font-size:16px}
+ #precio .planes button {padding:7px 2px;font-size:14px}
+ #precio .cuotas-linea{font-size:clamp(19px,5.8vw,24px);padding:12px}
+}
+@media(max-width:530px),(min-width:801px) and (max-width:1040px){
+ #precio .desglose{font-size:14px;letter-spacing:-.02em}
+ #precio .desglose td.diferido{font-size:13px}
+ #precio .desglose label{font-size:14px;gap:4px}
+ #precio .desglose input[type=radio]{width:14px;height:14px}
+}
+@media(max-width:369px){
+ #precio .desglose label{flex-direction:column;font-size:13px}
+ #precio .desglose td{font-size:13px}
+ #precio .desglose th:first-child{font-size:13px}
+}
+@media(max-width:410px), (min-width:801px) and (max-width:920px){
+ #precio .planes{display:grid;grid-template-columns:1fr 1fr}
+}
+#precio [hidden]{display:none!important}
+#precio #panel{min-width:0;scroll-margin-top:calc(var(--navbar-height, 60px) + 1rem)}
+#precio .dos{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start}
+#precio .izq{padding-top:16px}
+#precio #consulta p,#precio .pendiente{font-size:16px;line-height:1.45;color:#354861;margin-top:7px}
+#precio #consulta label,#precio label.tipo{display:block;padding:0;margin:0 0 5px;background:none;border:0;border-radius:0;font-size:15px;font-weight:600}
+#precio :is(#consulta,#rapida) :is(input,select),#precio #medio{display:block;appearance:auto;padding:8px 10px;min-height:48px;font:400 16px/1.3 var(--teclab-fuente);margin:0;border:1px solid #75849a;border-radius:8px;color:var(--tinta);background:#fff;width:100%;min-width:0;text-overflow:ellipsis}
+#precio #consulta select:disabled{background:#f1f3f7;color:#4c5d73;opacity:1}
+#precio #consulta :is(input,select):is(:user-invalid,[aria-invalid=true]){border-color:#af203c;background:#fff3f4}
+#precio #consulta .aclaracion,#precio #aviso{font-size:14px;line-height:1.45;color:#40546b;margin:8px 0 13px}
+#precio #aviso:not(:empty){color:#99243b}
+#precio .ubicacion{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px;color:#163356;font-weight:600;background:#e8f2ff;border-radius:999px;padding-inline:20px;line-height:1.3}
+#precio #editar{padding:0;color:#0043bf;text-decoration:underline;text-underline-offset:3px;min-height:48px}
+#precio .desglose label{min-height:48px}
+#precio .desglose td{height:58px}
+#precio .vigencia{font-size:14px;margin-bottom:8px}
+#precio .planes{margin-top:10px;flex-wrap:wrap}
+#precio .planes button{min-height:48px;font-size:14px;background:#fff;box-shadow:inset 0 0 0 1px #c3d2e6}
+#precio .planes button:hover:not([aria-pressed=true]){background:#f2f7ff;box-shadow:inset 0 0 0 1px #7ea3dd}
+#precio .planes button[aria-pressed=true]{box-shadow:none}
+#precio .financiado{font-size:16px;margin-top:6px;color:#f0f0f6;letter-spacing:0}
+#precio .cuotas-linea span{white-space:normal}
+#precio .papel :focus-visible{outline-color:#0055f0}
+#precio #por-lugar{margin-top:20px}
+#precio #consulta input{padding-inline:14px;min-height:52px}
+#precio #otra-via,#precio #todas{padding:0;font-size:15px;min-height:48px;color:#0043bf;text-decoration:underline;text-underline-offset:3px}
+#precio #otra-via{display:flex;align-items:center;gap:8px;margin-top:4px}
+#precio #otra-via::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
+#precio #otra-via[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
+#precio #por-celular{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;overflow:hidden;transition:grid-template-rows .24s ease-out,opacity .2s ease-out,visibility 0s .24s}
+#precio #por-celular:not([inert]){visibility:visible;opacity:1;grid-template-rows:1fr;transition-delay:0s}
+#precio .campos-tel{min-width:0;min-height:0}
+@supports (interpolate-size:allow-keywords){
+ #precio #por-celular{display:block;interpolate-size:allow-keywords;block-size:0;transition-property:block-size,opacity,visibility}
+ #precio #por-celular:not([inert]){block-size:auto}
+}
+@media(prefers-reduced-motion:reduce){#precio #por-celular{transition:none}}
+#precio #consulta .campos-tel label{padding-top:6px}
+#precio .linea-tel{display:flex;align-items:stretch;border-radius:8px;border:1px solid #75849a;background:white;overflow:hidden;margin:2px}
+#precio .linea-tel:focus-within{outline:2px solid #0055f0;outline-offset:0}
+#precio .prefijo{position:relative;display:flex;align-items:center;gap:8px;white-space:nowrap;padding-inline:12px;color:#0c1824;background:#f0f5fc;border-right:1px solid #9bacbf;font-size:16px;font-weight:600}
+#precio .prefijo img{width:28px;height:21px;object-fit:contain;border-radius:2px}
+#precio :is(#consulta,#rapida) .prefijo select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+#precio .prefijo:focus-within{box-shadow:inset 0 0 0 2px #0055f0}
+#precio :is(#consulta,#rapida) .linea-tel input{border:none;border-radius:0;min-height:50px;outline:none;flex:1;padding-inline:10px;font-variant-numeric:tabular-nums}
+#precio #consulta #ayuda-tel{margin-block:8px 2px}
+#precio #consulta:has(#otra-via[aria-expanded=true]) #coincidencias{max-height:242px}
+@media(max-width:490px){
+ #precio .prefijo{padding-inline:8px;gap:5px;font-size:15px}
+ #precio .prefijo img{width:24px;height:18px}
+ #precio :is(#consulta,#rapida) .linea-tel input{padding-inline:7px}
+ #precio #consulta:has(#otra-via[aria-expanded=true]) #coincidencias{max-height:242px}
+}
+#precio #filtro{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
+#precio #filtro span{font-weight:600}
+#precio #aviso:empty{display:none}
+#precio #aviso:not(:empty){color:#354861;margin:12px 0 4px}
+#precio #coincidencias{display:grid;gap:6px}
+#precio #coincidencias:not(:empty){margin-top:12px}
+#precio #coincidencias button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:9px 12px;text-align:left;color:#10325e;background:#e8f2ff;font-weight:500}
+#precio #coincidencias button span{font-weight:700;white-space:nowrap;color:#0043bf}
+#precio #coincidencias button:hover{background:#d5e7ff}
+#precio .dos{align-items:start}
+#precio #donde{text-align:center;text-wrap:balance}
+#precio .dos{--alto:800px}
+#precio #panel{min-height:var(--alto);padding-block:16px}
+#precio .izq{display:flex;flex-direction:column;height:var(--alto);min-width:0}
+#precio .izq h2{flex:none}
+#precio .dudas{min-height:0;overflow-y:auto;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#7592ad transparent}
+#precio .dudas summary:focus-visible{outline-offset:-3px}
+@media(max-width:800px){
+ #precio .izq{height:auto}
+ #precio .dudas{height:clamp(340px,calc(560px - 50vw),402px)}
+}
+@supports (interpolate-size:allow-keywords){
+ @media(prefers-reduced-motion:no-preference){
+  #precio .dudas details::details-content{interpolate-size:allow-keywords;overflow:clip;contain:layout;transition:block-size .22s ease-in-out,content-visibility .22s allow-discrete}
+  #precio .dudas details:not([open])::details-content{block-size:0}
+ }
+}
+#precio .ubicacion{margin:0 0 8px;min-height:48px}
+#precio #inicio-minimo{font-size:16px;line-height:1.38;color:#20364d;text-align:center;text-wrap:balance}
+#precio #elegir-pago{font-size:22px;line-height:1.2;margin:14px 0 11px;letter-spacing:-.034em;color:#0043bf;font-weight:800;text-align:center;text-wrap:balance}
+#precio .desglose{margin-top:0}
+#precio .desglose thead th{padding-bottom:7px}
+#precio .desglose thead th:nth-child(2){padding-right:4px}
+#precio .desglose thead th:nth-child(3){padding-left:4px}
+#precio .desglose thead label{background:#eef5ff;border:2px solid #0055f0;border-radius:9px;color:#0043bf;font-weight:700;box-shadow:none}
+#precio .desglose thead label:has(:checked){background:#0055f0;color:white}
+#precio .desglose thead label:has(:focus-visible){outline:2px solid #092950;outline-offset:2px}
+#precio .desglose tbody :is(th,td){padding-block:4px;height:52px}
+#precio #cotizacion{container-type:inline-size}
+#precio #suma{display:grid;grid-template-columns:32% 34% 34%;align-items:center;margin:8px 0 6px;background:#e8f2ff;color:#10294b;border-radius:10px;font-size:18px;font-weight:700;min-height:48px}
+#precio #suma span{padding-left:12px}
+#precio #monto{display:grid;place-items:center;min-width:0;min-height:44px;white-space:nowrap;color:#0043bf;border-radius:9px;font-size:16px;font-size:clamp(14px,5.1cqw,24px);line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums;translate:50% 0}
+#precio #suma[data-columna] #monto{background:#0055f0;color:white}
+#precio #suma[data-columna="0"] #monto{translate:0 0}
+#precio #suma[data-columna="1"] #monto{translate:100% 0}
+@media(prefers-reduced-motion:no-preference){
+ #precio #monto{transition:translate .26s cubic-bezier(.2,.75,.23,1),background-color .18s,color .18s}
+}
+@media(prefers-reduced-motion:reduce){
+ #precio :is(#monto,#por-celular){transition-property:none!important}
+}
+#precio #medio:disabled{color:#51627a;background:#eef1f5;opacity:1;cursor:not-allowed}
+#precio .desglose label:not(:has(:checked)):hover{background:#d3e6ff}
+#precio .vigencia{padding-bottom:6px;border-bottom:1px solid #ccd6e3;margin:4px 0 6px;text-align:center;text-wrap:balance}
+#precio .planes{min-height:56px;margin-top:7px}
+#precio #cotizacion .cuotas-linea{margin-top:7px}
+#precio #consulta{padding-top:24px}
+#precio #consulta #coincidencias{max-height:396px;overflow:auto;scrollbar-color:#7890ab #e8f2ff}
+#precio #coincidencias .grupo{font-size:15px;font-weight:600}
+#precio #coincidencias .grupo~button{background:none;min-height:48px;border-top:1px solid #ccd6e3;border-radius:0;padding-inline:3px}
+#precio #coincidencias .grupo~button:after{content:'›';color:#0043bf;font-size:22px}
+#precio #coincidencias .grupo~button:hover{background:#e8f2ff}
+#precio #coincidencias button:focus-visible{outline-offset:-3px}
+#precio #cotizacion .condicion{font-size:14px}
+@media(max-width:530px),(min-width:801px) and (max-width:1040px){
+ #precio .dos{--alto:870px}
+ #precio .ubicacion{padding-inline:15px;font-size:14px}
+ #precio #suma{font-size:16px}
+ #precio #cotizacion .planes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center}
+ #precio #cotizacion .planes:has(:nth-child(3)):not(:has(:nth-child(4))){display:grid}
+ #precio .vigencia{font-size:13px}
+ #precio #inicio-minimo{font-size:15px}
+ #precio #elegir-pago{font-size:18px;margin:12px 0 10px}
+ #precio .desglose thead label{gap:3px;font-size:13px}
+ #precio .desglose thead th:nth-child(2){padding-right:2px}
+ #precio .desglose thead th:nth-child(3){padding-left:2px}
+}
+@media(max-width:360px){
+ #precio .dos{--alto:920px}
+}
+@media(max-width:800px){
+ #precio .dos{grid-template-columns:minmax(0,1fr)}
+ #precio .izq{padding-top:6px}
+ #precio .desglose label{padding-inline:0}
+}
+@media(max-width:490px),(min-width:801px) and (max-width:960px){
+ #precio .par.zona{grid-template-columns:minmax(0,1fr)}
+ #precio .desglose label{font-size:14px}
+}
+@media(max-width:369px){
+ #precio .calculadora{padding-inline:12px}
+ #precio .desglose label{font-size:13px}
+ #precio .desglose td{white-space:normal}
+ #precio .planes:has(:nth-child(3)):not(:has(:nth-child(4))){display:grid}
+}
+#precio #acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;scroll-margin-block:78px 32px}
+#precio #acciones>*,#precio #rapida button[type=submit]{display:flex;align-items:center;justify-content:center;min-height:54px;background:#0055f0;color:white;border-radius:999px;text-decoration:none;text-align:center;text-wrap:balance;font:700 15px/1.22 var(--teclab-fuente);padding:8px;min-width:0}
+#precio #acciones #consultar-wa{background:#25d366;color:#0c1824}
+#precio #acciones>*:hover,#precio #rapida button[type=submit]:hover{filter:brightness(.94)}
+#precio #regresar{padding:0;justify-self:start;color:#0043bf;min-height:48px;text-decoration:underline;text-underline-offset:3px}
+#precio .resumen-rapida{display:grid;gap:3px;text-align:center;padding:12px 16px;background:#e8f2ff;color:#163356;border-radius:18px;font-size:15px;line-height:1.35}
+#precio .captcha-rapida{position:relative;min-height:71px;min-width:0}
+@container (max-width:400px){
+ #precio #acciones{gap:8px}
+ #precio #acciones>*{font-size:clamp(13px,4.5cqw,15px);padding-inline:3px}
+}
+
+#precio #rapida .career-form-rapido {
+  padding: 0;
+  margin: 0;
+  background: white;
+}
+#precio #rapida form { margin-top: 16px; }
+#precio #rapida .career-form-rapido-fila { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#precio #rapida label { display: grid; gap: 5px; border: 0; padding: 0; background: white; }
+#precio #rapida label span { color: var(--tinta); font-size: 15px; font-weight: 600; }
+#precio #rapida .career-form-rapido-error { color: #99243b; }
+#precio #rapida .career-form-rapido-confirmacion { background: white; color: #0055f0; }
+#precio #rapida .career-form-rapido-check { width: 72px; height: 72px; }
+#precio #rapida .career-form-rapido-aviso {
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 22px;
+  text-align: center;
+  text-wrap: balance;
+}
+#precio #panel:has(.pendiente, .sin-planes, #sin-precio) { min-height: 0; }
+#precio .dos:has(.pendiente, .sin-planes, #sin-precio) .izq { height: auto; }
+#precio #sin-precio p { padding-block: 12px; }
+#precio .sin-planes { padding-top: 12px; text-align: center; }
+#precio #panel { container-type: inline-size; }
+#precio .desglose td:not(.diferido) { cursor: pointer; }
+#precio #cotizacion .planes button { white-space: normal; }
+#precio #panel .neto { white-space: normal; overflow-wrap: anywhere; }

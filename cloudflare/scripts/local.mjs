@@ -57,7 +57,7 @@ export function comandoLocal(nombre) {
       'tests/llms-txt.test.mjs', 'tests/markdown.test.mjs'],
     datos: ['--test', '--test-concurrency=1', 'tests/datos.test.mjs', 'tests/concurrencia.test.mjs'],
     control: ['--test', '--test-concurrency=1', 'tests/rate-limit.test.mjs', 'tests/contadores.test.mjs', 'tests/migraciones.test.mjs'],
-    api: ['--test', '--test-concurrency=1', 'tests/formularios.test.mjs', 'tests/precio-zonas.test.mjs',
+    api: ['--test', '--test-concurrency=1', 'tests/formularios.test.mjs', 'tests/precio-zonas.test.mjs', 'tests/cotizacion-teclab.test.mjs',
       'tests/operativa.test.mjs', 'tests/upgrade-outbox.test.mjs', 'tests/upgrade-tablas.test.mjs',
       'tests/apoyo-faq-baja.test.mjs'],
     // Crons de newsletter, recordatorios y vigilancia con transporte doble:
@@ -69,6 +69,7 @@ export function comandoLocal(nombre) {
     telemetria: ['--test', '--test-concurrency=1', 'tests/telemetria.test.mjs', 'tests/analitica.test.mjs',
       'tests/whatsapp-clicks.test.mjs', 'tests/calendario-salidas.test.mjs', 'tests/vocacional-embudo.test.mjs',
       'tests/vocacional-ctas.test.mjs', 'tests/teclab-embudo.test.mjs', 'tests/hero-ab.test.mjs',
+      'tests/precio-teclab-ab.test.mjs',
       'tests/digest-teclab.test.mjs',
       'tests/digest-vocacional-calendario.test.mjs',
       'tests/digest-hero-ab.test.mjs'],

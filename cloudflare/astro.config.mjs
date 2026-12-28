@@ -97,10 +97,12 @@ export default defineConfig({
         // modal al volver de la home) se autoriza por este hash. Cambiar ese
         // script exige recalcularlo; el smoke de navegador lo detecta. El
         // segundo es la asignación de variante del A/B del formulario en el
-        // hero (cookie cau_hero_ab), que también es inline.
+        // hero (cookie cau_hero_ab); el tercero, el reparto independiente
+        // del botón «Precio y financiación» (cau_precio_teclab_ab).
         hashes: [
           'sha256-DBHjmpHfs7IBQWm6uaIhjr5xOCXIW9Eno/AeJfzOOAo=',
           'sha256-vETUwIITHV17BLJLep1CKvBa2jH59w7YiaLP05B3fCg=',
+          'sha256-16FPx2KWozpZE1oB+Db4iWm8ONbafvbgO92lVjpIHEo=',
         ],
       },
       styleDirective: {

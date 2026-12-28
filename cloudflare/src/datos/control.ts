@@ -46,6 +46,10 @@ export async function consumirCupoFormulario(db: D1Database, kind: string, ip: s
   return comprobarCupo(db, await claveHash(kind, ip), 5, 600);
 }
 
+export async function consumirCupoCotizacion(db: D1Database, ip: string) {
+  return comprobarCupo(db, await claveHash('cotizacion-teclab', ip), 60, 600);
+}
+
 export async function consumirCupoAlerta(db: D1Database, evento: string, ip: string) {
   if (!Object.hasOwn(MAXIMOS_ALERTA, evento)) throw new TypeError('Evento desconocido.');
   return comprobarCupo(db, await claveHash(`analytics-alert:${evento}`, ip), MAXIMOS_ALERTA[evento as keyof typeof MAXIMOS_ALERTA], 600);

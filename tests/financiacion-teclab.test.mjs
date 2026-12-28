@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { financiacionGeneral, rangoCuotas } from '../components/formularios/financiacion-teclab.ts';
+import { financiacionGeneral, mediosFicha, rangoCuotas } from '../components/formularios/financiacion-teclab.ts';
+
+test('la ficha distingue planes del mínimo y del cuatrimestre y no duplica el cargo', () => {
+  const opciones = (completo, programacion = true, conurbano = true) =>
+    Object.fromEntries(mediosFicha(10000, completo, programacion ? 'tecnicatura-superior-en-programacion' : 'otra',
+      conurbano ? 'conurbano' : 'caba', '2026-12-27').map(m => [m.nombre, m.planes]));
+  const parcial = opciones(false);
+  const todo = opciones(true);
+  const cuotas = planes => planes.map(p => p.cuotas);
+  for (const marca of ['Visa', 'Mastercard']) {
+    assert.deepEqual(cuotas(parcial[`${marca} · Banco Galicia`]), [1, 3]);
+    assert.deepEqual(cuotas(todo[`${marca} · Banco Galicia`]), [1, 3, 6, 7]);
+  }
+  assert.deepEqual(cuotas(parcial['Naranja X']), [1, 0]);
+  assert.deepEqual(cuotas(todo['Naranja X']), [1, 6, 8, 0]);
+  assert.deepEqual(todo['Visa · Otro banco'].map(p => [p.total, p.cft]), [[10000, 0], [10741, 53.95], [11299, 52.96]]);
+  assert.deepEqual(parcial.Suscripción.map(p => [p.cuotas, p.total, p.cargo]), [[3, 12500, 2500], [3, 12500, 0]]);
+  assert.equal(opciones(true, true, false).Suscripción, undefined);
+  assert.equal(opciones(false, false)['Visa · Banco Galicia'], undefined);
+  assert.deepEqual(opciones(true, false), {});
+  assert.deepEqual(mediosFicha(10000, true, 'tecnicatura-superior-en-programacion', 'caba', '2026-12-28'), []);
+});
 
 // El rango de cuotas: las 7 sin interés abajo y las 6 con el interés más alto
 // arriba. Con el total del simulador da su misma cuota (143.928,57 a 7 y

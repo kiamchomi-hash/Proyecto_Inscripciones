@@ -31,7 +31,11 @@ export default function StickyEnrollmentCta({ destino, texto }: Props) {
         const heroQuedoAtras = ctaDelHero.getBoundingClientRect().bottom <= 0;
         const rect = formulario.getBoundingClientRect();
         const formularioFueraDeVista = rect.top >= window.innerHeight || rect.bottom <= 0;
-        setVisible(heroQuedoAtras && formularioFueraDeVista);
+        // En Teclab la tarjeta de precio tiene su propia preinscripción. La
+        // barra fija no debe cubrir las cuotas, sus acciones ni el captcha.
+        const panel = document.querySelector('#precio #panel')?.getBoundingClientRect();
+        const precioVisible = panel && panel.top < window.innerHeight && panel.bottom > 0;
+        setVisible(heroQuedoAtras && formularioFueraDeVista && !precioVisible);
       });
     };
 

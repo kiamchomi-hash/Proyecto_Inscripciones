@@ -22,6 +22,15 @@ const filas = db => db.prepare(
   'SELECT fecha, carrera, variante, evento, movil, veces FROM precio_teclab_ab ORDER BY variante, evento',
 ).all().then(r => r.results);
 
+test('la CSP autoriza la asignación inline de precio sin permitir cualquier script', () => {
+  const layout = readFileSync(new URL('../src/layouts/Sitio.astro', import.meta.url), 'utf8');
+  const config = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8');
+  const cuerpo = layout.split('{precioAb && (')[1].split('}}>')[1].split('</script>')[0];
+  // Envoltura que produce Astro para is:inline con define:vars.
+  const script = `(function(){const precioAbCookie = "${PRECIO_TECLAB_AB_COOKIE}";\nconst precioAbDias = ${PRECIO_TECLAB_AB_DIAS};\nconst precioAbUmbral = 0.5;\n${cuerpo}})();`;
+  assert.ok(config.includes(`'sha256-${createHash('sha256').update(script).digest('base64')}'`));
+});
+
 test('reparte el experimento 50/50 y conserva una cookie independiente por 30 días', () => {
   assert.equal(PRECIO_TECLAB_AB_COOKIE, 'cau_precio_teclab_ab');
   assert.equal(PRECIO_TECLAB_AB_DIAS, 30);

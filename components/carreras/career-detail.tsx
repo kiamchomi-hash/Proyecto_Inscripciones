@@ -207,7 +207,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
   // llevan y las anunciadas «Próximamente» todavía no las tienen.
   const resoluciones = isTeclab ? getResolucionesTeclab(carrera) : null;
   const articula = articulaConSiglo21(carrera);
-  // Las tecnicaturas de Teclab con inscripción abierta llevan «Ver precio» en la
+  // Las tecnicaturas de Teclab con inscripción abierta llevan «Precio y financiación» en la
   // ficha, al final y antes de las relacionadas (ver precio-ficha-teclab.tsx).
   // Las anunciadas todavía no tienen precio.
   const conPrecio = isTeclab && !carrera.proximamente;
@@ -495,7 +495,7 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
               </a>
               {conPrecio && (
                 <a href={`#${ANCLA_PRECIO}`} className="career-button career-button--precio">
-                  Ver precio
+                  Precio y financiación
                 </a>
               )}
               {conMaterialTeclab && (
