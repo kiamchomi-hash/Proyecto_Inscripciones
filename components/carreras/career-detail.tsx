@@ -545,7 +545,8 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 className="career-button career-button--primary"
                 data-career-primary-cta
               >
-                {carrera.proximamente ? 'Preinscribite' : 'Quiero inscribirme'} <ArrowIcon />
+                {carrera.proximamente ? 'Preinscribite' : 'Quiero inscribirme'}
+                {!isTeclab && <ArrowIcon />}
               </a>
               {conPrecio && (
                 <a href={`#${ANCLA_PRECIO}`} className="career-button career-button--precio">
@@ -903,9 +904,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                   preinscripción, que es el único formulario. */}
               <a href="#preinscripcion">
                 {carrera.proximamente ? 'Preinscribite' : 'Quiero inscribirme'}
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
               </a>
             </section>
           )}

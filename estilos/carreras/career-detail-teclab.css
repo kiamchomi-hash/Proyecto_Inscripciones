@@ -1184,44 +1184,67 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
   font-weight: 600;
 }
 
-/* Degradé en movimiento con halo que respira, compartido por el CTA del
-   encabezado y el del panel lateral. El relleno se queda en la familia del
-   cian: el texto va en navy y sobre azul puro no llegaría a contraste AA. El
-   azul aparece en el halo, no debajo de las letras. */
-@keyframes teclab-cta-degrade {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
+/* El fondo del CTA principal de Teclab transmite avance sin flecha ni
+   chevrones: la luz se concentra a la derecha y un barrido diagonal cruza el
+   botón al aparecer y al pasar el puntero. El relleno se queda en la familia
+   del cian: el texto va en navy y sobre azul puro no llegaría a contraste AA.
+   El azul aparece en el halo, no debajo de las letras. */
+@keyframes teclab-cta-barrido {
+  0% { background-position: 100% 50%; opacity: 0; }
+  18% { opacity: 1; }
+  100% { background-position: 0% 50%; opacity: 0; }
 }
 
 /* El halo respira con la opacidad de una capa y no animando box-shadow: la
-   sombra animada (y el degradé infinito) repintaban el botón en cada cuadro,
-   ~450 ms de trabajo cada 5 s con la ficha quieta (medido el 22/11/2026). La
-   opacidad la resuelve el compositor: en reposo quedan ~15 ms. */
+   sombra animada repintaba el botón en cada cuadro, ~450 ms de trabajo cada
+   5 s con la ficha quieta (medido el 22/11/2026). La opacidad la resuelve el
+   compositor: en reposo quedan ~15 ms. */
 @keyframes teclab-cta-halo {
   0%, 100% { opacity: 0; }
   50% { opacity: 1; }
 }
 
 .career-page--teclab :is(.career-button--primary, .career-aside-cta > a:first-of-type) {
-  background-image: linear-gradient(
-    100deg,
-    #1ec8e6 0%,
-    var(--career-accent) 30%,
-    var(--career-accent-bright) 52%,
-    var(--career-accent) 72%,
-    #1ec8e6 100%
-  );
-  background-size: 220% 100%;
-  background-position: 0% 50%;
+  background-color: var(--career-accent);
+  background-image:
+    radial-gradient(
+      130% 160% at 86% 50%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.22) 32%,
+      rgba(255, 255, 255, 0) 58%
+    ),
+    linear-gradient(102deg, #12b3d5 0%, #1ec8e6 28%, #4ee3e9 62%, #2ad4e2 82%, #19c0dd 100%);
   color: var(--teclab-navy);
   position: relative;
   isolation: isolate;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.22),
     0 8px 24px -8px rgba(74, 226, 231, 0.45);
-  /* Dos pasadas al llegar y queda quieto: un degradé que no para repinta para
-     siempre. */
-  animation: teclab-cta-degrade 6s ease-in-out 2 alternate;
+}
+
+.career-page--teclab :is(.career-button--primary, .career-aside-cta > a:first-of-type)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.38) 47%,
+    rgba(255, 255, 255, 0.72) 51%,
+    rgba(255, 255, 255, 0.28) 56%,
+    transparent 64%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: teclab-cta-barrido 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s 1 both;
+}
+
+.career-page--teclab :is(.career-button--primary, .career-aside-cta > a:first-of-type):hover::before {
+  animation: teclab-cta-barrido 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .career-page--teclab :is(.career-button--primary, .career-aside-cta > a:first-of-type)::after {
@@ -1573,6 +1596,7 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
   /* El halo y el degradé quedan quietos: el color está, el movimiento no. */
   .career-page--teclab .career-aside-cta > a:first-of-type,
   .career-page--teclab .career-button--primary,
+  .career-page--teclab :is(.career-button--primary, .career-aside-cta > a:first-of-type)::before,
   .career-page--teclab :is(.career-button--primary, .career-aside-cta > a:first-of-type)::after {
     animation: none;
   }
