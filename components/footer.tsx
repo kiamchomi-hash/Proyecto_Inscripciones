@@ -139,7 +139,7 @@ export default function SiteFooter({ casa = 'cau', fuente = '' }: {
             <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#00c7b1] lg:mb-4 lg:text-xs lg:tracking-widest">Navegación</h2>
             <ul className="grid grid-cols-2 gap-x-4 text-[15px] lg:grid-cols-1 lg:text-sm">
               {enlaces.map(({ href, label }) => (
-                <li key={href} className="border-b border-[rgba(0,199,177,0.1)] [&:nth-last-child(-n+2)]:border-b-0 lg:relative lg:border-b-0 lg:after:absolute lg:after:inset-x-4 lg:after:bottom-0 lg:after:h-px lg:after:bg-[rgba(0,199,177,0.1)] lg:last:after:hidden">
+                <li key={href} className="border-b border-[rgba(0,199,177,0.1)] last:border-b-0 lg:relative lg:border-b-0 lg:after:absolute lg:after:inset-x-4 lg:after:bottom-0 lg:after:h-px lg:after:bg-[rgba(0,199,177,0.1)] lg:last:after:hidden">
                   <Link href={href} className="block min-h-11 px-1 py-3 text-[#c0d5d0] transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:text-white lg:min-h-0 lg:px-0 lg:py-2.5">
                     {label}
                   </Link>
