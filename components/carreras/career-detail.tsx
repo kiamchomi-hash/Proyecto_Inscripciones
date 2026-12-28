@@ -194,6 +194,59 @@ function Hito({ tipo, rotulo, valor }: { tipo: 'certificado' | 'titulo'; rotulo:
   );
 }
 
+// La grilla y el ancho del formulario deciden el corte, no el ancho de ventana.
+// Medir las filas reales evita repetir los puntos de corte del CSS.
+function animarFilasTeclab(grupo: HTMLDivElement | null) {
+  if (!grupo || typeof ResizeObserver === 'undefined' || !grupo.animate) return;
+  const botones = Array.from(grupo.querySelectorAll<HTMLElement>('.career-button'));
+  if (botones.length !== 4) return;
+
+  const movimiento = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const medir = () => botones.map(boton => ({
+    x: boton.offsetLeft, y: boton.offsetTop, ancho: boton.getBoundingClientRect().width,
+  }));
+  let anterior = medir();
+  let animaciones: Animation[] = [];
+  const cancelar = () => animaciones.forEach(animacion => animacion.cancel());
+  const observador = new ResizeObserver(() => {
+    const antes = anterior;
+    cancelar();
+    const ahora = medir();
+    anterior = ahora;
+    const doble = ahora[2].y !== ahora[0].y;
+    if (doble === (antes[2].y !== antes[0].y)) return;
+    if (!movimiento.matches || !antes[0].ancho || !ahora[0].ancho) return;
+
+    animaciones = botones.map((boton, indice) => {
+      const origen = antes[indice];
+      const destino = ahora[indice];
+      const dx = origen.x - destino.x;
+      const dy = origen.y - destino.y;
+      // Separar primero las filas y después ensanchar los botones. En el
+      // camino inverso, juntarlas sólo cuando los cuatro vuelvan a entrar.
+      // Compensar el ancho con el margen conserva el lugar de cada botón
+      // en la fila sin estirar la tipografía ni los iconos con scaleX.
+      const caja = (ancho: number) => ({
+        minWidth: `${ancho}px`, maxWidth: `${ancho}px`,
+        marginRight: `${destino.ancho - ancho - .1}px`, whiteSpace: 'nowrap',
+      });
+      const inicio = { ...caja(origen.ancho), translate: `${dx}px ${dy}px` };
+      const fin = { ...caja(destino.ancho), translate: '0 0' };
+      const paso = doble ? { ...inicio, translate: `${dx}px 0` } : { ...fin, translate: `0 ${dy}px` };
+      return boton.animate([inicio, { ...paso, offset: doble ? .35 : .65 }, fin], {
+        duration: 480, easing: 'cubic-bezier(.4, 0, .2, 1)',
+      });
+    });
+  });
+  observador.observe(grupo);
+  movimiento.addEventListener('change', cancelar);
+  return () => {
+    observador.disconnect();
+    movimiento.removeEventListener('change', cancelar);
+    cancelar();
+  };
+}
+
 export default function CareerDetail({ carrera, relacionadas, equivalente = null, preinscripcion, contacto }: Props & { preinscripcion?: ReactNode; contacto?: ReactNode }) {
   const isTeclabCourse = esCursoTeclab(carrera);
   // Las carreras de Teclab traen su material de la ficha oficial del instituto:
@@ -474,7 +527,10 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 heroAb={!conMaterialTeclab}
               />
             </div>
-            <div className={conPrecio ? 'career-hero-actions career-hero-actions--precio' : 'career-hero-actions'}>
+            <div
+              ref={conPrecio ? animarFilasTeclab : undefined}
+              className={conPrecio ? 'career-hero-actions career-hero-actions--precio' : 'career-hero-actions'}
+            >
               {/* En Teclab, inscripción y precio van antes de WhatsApp y Ver info. */}
               {!conMaterialTeclab && (
                 <a href={waHref} target="_blank" rel="noopener nofollow" className="career-button career-button--whatsapp">

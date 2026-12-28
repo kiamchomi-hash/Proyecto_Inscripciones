@@ -305,7 +305,7 @@
   color: #fff;
 }
 
-/* El botón es blanco en los dos heroes, también en la variante destacada. */
+/* Las dos variantes muestran el mismo botón blanco y llevan al mismo simulador. */
 .career-page--teclab .career-button--precio {
   border-color: #fff;
   background: #fff;
@@ -316,7 +316,7 @@
 
 /* Variante destacada del test 50/50 de acceso al precio y la financiación. */
 html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--precio {
-  box-shadow: 0 0 0 3px var(--career-accent), 0 0 22px rgba(74, 226, 231, 0.56);
+  color: #0049d2;
   font-weight: 800;
 }
 
@@ -324,6 +324,10 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
   border-color: #fff;
   background: #e8f2ff;
   color: var(--teclab-navy);
+}
+
+html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--precio:hover {
+  color: #0039a8;
 }
 
 .career-page--teclab .career-button--precio:focus-visible {
