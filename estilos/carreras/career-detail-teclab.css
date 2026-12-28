@@ -1017,7 +1017,8 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
 
 .career-page--teclab .career-hero-form-panel .career-form-rapido {
   margin: 0;
-  padding: clamp(1rem, 1.8vw, 1.5rem);
+  padding: calc(clamp(1rem, 1.8vw, 1.5rem) - 2px);
+  border: 2px solid var(--career-accent);
   border-radius: 1.25rem;
   background:
     radial-gradient(circle at top left, rgb(74 226 231 / 16%), rgb(240 240 246 / 4%) 35%, transparent 70%),
