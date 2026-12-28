@@ -389,6 +389,10 @@ Esto **no** reabre las tarjetas que ya existen en todo el sitio
 (`.ca-card`, `.news-card`, el panel de beneficios): se tocan sólo si se pide. La
 regla es para lo nuevo y para lo que se rediseñe.
 
+Excepción del 28/12/2026: el degradado de la inscripción rápida del encabezado
+de Teclab está aprobado. El título va centrado, sin barra vertical. El formulario
+del encabezado sólo se muestra en escritorio, junto al título de la carrera.
+
 ### Las cifras no van incrustadas en la bajada
 
 Decidido el 30/10/2026, textual del usuario: «la B es horrible, no lo vuelvas a

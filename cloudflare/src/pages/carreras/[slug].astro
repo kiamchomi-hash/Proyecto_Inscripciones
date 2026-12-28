@@ -60,7 +60,8 @@ const opciones = carreras.map(c => ({ id: c.id, nombre: c.nombre, nivel: c.nivel
 // elige el webp y precargar el original haría baixar los dos.
 const rutaHero = imagenHeroCarrera(carrera);
 const preloadImagen = rutaHero.startsWith('/') && !srcSetDe(rutaHero) ? encodeImagePath(rutaHero) : undefined;
-const preloadFuente = esTeclab(carrera) || esCursoTeclab(carrera)
+const fichaTeclab = esTeclab(carrera) || esCursoTeclab(carrera);
+const preloadFuente = fichaTeclab
   ? '/fuentes/manrope-latin-700.woff2'
   : '/fuentes/bricolage-grotesque-latin-700.woff2';
 ---
@@ -69,7 +70,7 @@ const preloadFuente = esTeclab(carrera) || esCursoTeclab(carrera)
   og={{ tipo: '', titulo, descripcion, url: canonical, imagen: { url: imagen } }}
   twitter={{ tarjeta: 'summary_large_image', titulo, descripcion, imagen }}
   preloadImagen={preloadImagen} preloadFuente={preloadFuente}
-  robots={robotsCarrera(ruta)} heroAb precioAb={esTeclab(carrera) && !carrera.proximamente}>
+  robots={robotsCarrera(ruta)} heroAb={!fichaTeclab} precioAb={esTeclab(carrera) && !carrera.proximamente}>
   {/* `client:idle` y no `client:load`: la ficha viene renderizada del servidor
       y la isla arrastra 331 KB de JS (47 KB de chunk de página) que, con
       `client:load`, se pedían y ejecutaban durante la carga. Medido en red

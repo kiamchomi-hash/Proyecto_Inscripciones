@@ -207,10 +207,10 @@
   max-width: 780px;
 }
 
-/* Test A/B del formulario en el hero. El HTML es el mismo para las dos
+/* Test A/B del formulario en el hero de Siglo 21. El HTML es el mismo para las dos
    variantes (el borde cachea la ficha): el script del <head> deja
    data-hero-ab="a|b" en <html> antes de pintar y acá se muestra u oculta.
-   En móvil y tablet va debajo del texto; desde 1100px ocupa la derecha. */
+   En móvil y tablet va debajo del texto; desde 901px ocupa la derecha. */
 .career-hero-form-panel {
   display: none;
 }
@@ -233,11 +233,6 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido {
   color: #f4f8f7;
   font-family: var(--font-inter), "Inter", sans-serif;
   backdrop-filter: blur(10px);
-}
-
-html[data-hero-ab="b"] .career-page--teclab .career-hero-form-panel .career-form-rapido {
-  border-color: rgba(120, 165, 255, .3);
-  background: #0c2b52;
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido-titulo {
@@ -347,12 +342,6 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido-confirmacion 
   gap: .75rem;
   color: var(--career-accent);
   text-align: center;
-}
-
-/* En Teclab la variante B mueve la inscripción rápida al hero: la copia del
-   lateral no se repite. En móvil el lateral ya no se ve. */
-html[data-hero-ab="b"] .career-page--teclab .career-aside-cta--rapido .career-form-rapido {
-  display: none;
 }
 
 @media (min-width: 901px) {

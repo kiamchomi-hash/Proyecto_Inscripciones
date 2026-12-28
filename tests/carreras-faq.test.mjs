@@ -17,14 +17,20 @@ const dependencias = {
   'next/image': { default: vacio, __esModule: true },
   'next/link': { default: ({ children, prefetch: _prefetch, ...props }) => React.createElement('a', props, children), __esModule: true },
   '@/components/index/aviso-inicio-teclab': { default: vacio, __esModule: true },
-  './career-info-button': { default: vacio, __esModule: true },
+  './career-info-button': {
+    default: () => React.createElement('button', { className: 'career-button career-button--info' }, 'Ver info'),
+    __esModule: true,
+  },
   './alt-portadas': altPortadas,
   './sticky-enrollment-cta': { default: vacio, __esModule: true },
   './resaltar-inscripcion': { default: vacio, __esModule: true },
   '@/components/index/resoluciones-teclab': cargarTypescript('components/index/resoluciones-teclab.ts', {}),
   '@/components/index/planes-teclab': cargarTypescript('components/index/planes-teclab.ts', {}),
   './descargar-plan': { default: vacio, __esModule: true },
-  './formulario-rapido': { default: vacio, __esModule: true },
+  './formulario-rapido': {
+    default: ({ casa, heroAb }) => React.createElement('form', { 'data-rapida': casa, 'data-experimento': heroAb || undefined }),
+    __esModule: true,
+  },
   './precio-ficha-teclab': {
     default: () => React.createElement('section', { id: 'precio', className: 'career-precio' }),
     ANCLA_PRECIO: 'precio',
@@ -116,6 +122,10 @@ test('la preinscripción sigue a las preguntas frecuentes y el precio va antes d
   assert.ok(posicion('prueba-contacto') < posicion('career-precio'));
   // El encabezado baja al precio, y las otras carreras quedan debajo.
   assert.match(html, /href="#precio"[^>]*>Precio y financiación</);
+  const acciones = html.slice(posicion('career-hero-actions--precio'), posicion('</header>'));
+  assert.deepEqual(acciones.match(/career-button--\w+/g), [
+    'career-button--primary', 'career-button--precio', 'career-button--whatsapp', 'career-button--info',
+  ]);
   assert.ok(posicion('career-precio') < posicion('career-related'));
   assert.match(html, /Data Science/);
 });
@@ -159,6 +169,15 @@ test('una ficha de Siglo 21 y un curso de Teclab no llevan precio y conservan la
   }
 });
 
+test('Teclab conserva las dos rápidas sin participar del A/B del hero de Siglo 21', () => {
+  for (const [nivel, cantidad] of [['Teclab - Gestión', 2], ['Teclab - Tecnología', 2], [teclab.NIVEL_CURSO_TECLAB, 1], ['Grado', 1]]) {
+    const html = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: { ...carrera, nivel }, relacionadas: [] }));
+    assert.equal(html.match(/data-rapida=/g)?.length, cantidad, nivel);
+    assert.equal(html.includes('data-experimento="true"'), nivel === 'Grado', nivel);
+    assert.match(html, /class="career-hero-form-panel"><form data-rapida=/);
+  }
+});
+
 test('en las tecnicaturas, «Empezá ahora» y la inscripción rápida son una sola tarjeta', () => {
   const tecnicatura = { ...carrera, nombre: 'Tecnicatura Superior en Seguros', nivel: 'Teclab - Gestión', slides: [faq] };
   const html = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: tecnicatura, relacionadas: [] }));
@@ -182,7 +201,7 @@ test('una anunciada de Teclab no tiene precio y conserva las relacionadas', () =
     carrera: anunciada,
     relacionadas: [{ id: 1, nombre: 'Data Science', prefix: null }],
   }));
-  assert.doesNotMatch(html, /career-precio|href="#precio"/);
+  assert.doesNotMatch(html, /career-precio|href="#precio"|career-hero-actions--precio/);
   assert.match(html, /career-related/);
 });
 

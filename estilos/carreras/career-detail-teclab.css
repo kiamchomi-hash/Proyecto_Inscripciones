@@ -62,12 +62,40 @@
     padding-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
   }
 
-  /* Teclab tiene cuatro botones en el hero (Ver precio de mas): suman unos
-     835px y con el tope general de 780px «Ver info» caia a otra linea. El
-     titulo y la bajada tienen su propio ancho maximo, asi que esto solo
-     ensancha la fila de botones. */
-  .career-page--teclab .career-hero-copy {
-    max-width: 880px;
+  /* El formulario ocupa su propia columna: si aparece un error o el desafío
+     de seguridad, crece la portada y no se pisa la marca de Teclab. */
+  .career-page--teclab .career-hero .career-hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 360px);
+    column-gap: clamp(24px, 3vw, 48px);
+    width: 100%;
+    max-width: none;
+    align-items: start;
+  }
+
+  .career-page--teclab .career-hero-copy > :not(.career-hero-form-panel) {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .career-page--teclab .career-hero-copy > .career-hero-form-panel {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+  }
+
+  .career-page--teclab .career-hero-copy:has(> .career-kicker) > .career-hero-form-panel {
+    grid-row-end: span 4;
+  }
+
+  .career-page--teclab .career-hero-copy > .career-hero-actions {
+    align-self: end;
+  }
+
+  .career-page--teclab .career-hero-copy h1 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -230,10 +258,21 @@
   color: var(--teclab-navy);
 }
 
-.career-page--teclab .career-button--ghost,
-.career-page--teclab .career-button--info {
+.career-page--teclab .career-button--ghost {
   border-color: var(--teclab-azul);
   background: rgba(12, 24, 36, 0.86);
+  color: #fff;
+}
+
+.career-page--teclab .career-button--info {
+  border-color: transparent;
+  background: var(--teclab-azul);
+  color: #fff;
+}
+
+.career-page--teclab .career-button--info:hover {
+  background: #0044c0;
+  border-color: transparent;
   color: #fff;
 }
 
@@ -263,8 +302,7 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
   outline-offset: 6px;
 }
 
-.career-page--teclab .career-button--ghost:hover,
-.career-page--teclab .career-button--info:hover {
+.career-page--teclab .career-button--ghost:hover {
   border-color: var(--career-accent);
   background: var(--teclab-navy-claro);
   color: #fff;
@@ -968,6 +1006,66 @@ html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--pre
   .career-page--teclab .career-form-rapido-check-trazo {
     stroke-dashoffset: 0;
   }
+}
+
+/* Portada: título centrado. El degradado sobre base opaca
+   adapta «Tarjetas de vidrio teñido» de Weaviate (https://weaviate.io/)
+   y está aprobado sólo para este formulario. */
+.career-page--teclab :is(.career-hero-form-panel, .career-aside-cta--rapido) .career-form-rapido-titulo {
+  text-align: center;
+}
+
+.career-page--teclab .career-hero-form-panel .career-form-rapido {
+  margin: 0;
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at top left, rgb(74 226 231 / 16%), rgb(240 240 246 / 4%) 35%, transparent 70%),
+    linear-gradient(145deg, rgb(0 85 240 / 44%), transparent 74%),
+    var(--teclab-navy-claro);
+}
+
+.career-page--teclab .career-hero-form-panel .career-form-rapido-titulo {
+  margin-bottom: 1.1rem;
+  font-size: max(21px, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.career-page--teclab .career-hero-form-panel label > span {
+  font-size: max(14px, .8rem);
+  font-weight: 600;
+  color: var(--teclab-papel);
+}
+
+.career-page--teclab .career-hero-form-panel input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: max(48px, 2.75rem);
+  background: var(--teclab-papel);
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  color: var(--teclab-navy);
+  color-scheme: light;
+  font-size: max(16px, 1rem);
+}
+
+.career-page--teclab .career-hero-form-panel button {
+  min-height: max(50px, 2.85rem);
+  margin-top: .2rem;
+  background: linear-gradient(110deg, var(--career-accent-bright), var(--career-accent));
+  font-size: max(16px, 1rem);
+  font-weight: 700;
+}
+
+.career-page--teclab .career-hero-form-panel button:focus-visible {
+  outline: 2px solid var(--teclab-papel);
+  outline-offset: 3px;
+}
+
+.career-page--teclab .career-hero-form-panel .career-form-rapido-confirmacion {
+  padding: 1.25rem;
+  text-align: center;
 }
 
 /* «Empezá ahora» con la inscripción rápida adentro (05/12/2026): la tarjeta

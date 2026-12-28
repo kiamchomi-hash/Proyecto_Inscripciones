@@ -464,20 +464,18 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                   ? `Estudiá ${nombreCompleto} 100% online con Teclab.`
                   : `Estudiá ${nombreCompleto} a distancia con la Universidad Siglo 21.`)}
             </p>
-            {/* Test A/B: el panel existe en el HTML para las dos variantes y el
-                script del <head> decide con la cookie si se ve (B) o no (A).
-                En móvil va antes de los botones; desde 901px, a la derecha. */}
+            {/* En Teclab se muestra sólo en escritorio, junto al título.
+                Sólo Siglo 21 conserva la prueba de ubicación. */}
             <div className="career-hero-form-panel">
               <FormularioRapido
                 casa={conMaterialTeclab ? 'teclab' : 'siglo21'}
                 carrera={carrera.nombre}
                 carreraId={carrera.id}
-                heroAb
+                heroAb={!conMaterialTeclab}
               />
             </div>
-            <div className="career-hero-actions">
-              {/* En Teclab la inscripción va primero: es lo que se lee antes, y
-                  WhatsApp queda segundo con su verde de plataforma. */}
+            <div className={conPrecio ? 'career-hero-actions career-hero-actions--precio' : 'career-hero-actions'}>
+              {/* En Teclab, inscripción y precio van antes de WhatsApp y Ver info. */}
               {!conMaterialTeclab && (
                 <a href={waHref} target="_blank" rel="noopener nofollow" className="career-button career-button--whatsapp">
                   Consultar por WhatsApp

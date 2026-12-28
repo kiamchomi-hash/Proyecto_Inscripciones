@@ -33,11 +33,7 @@ export default function FormularioRapido({
   casa: CasaId;
   carrera: string;
   carreraId: number;
-  /**
-   * La copia del hero del test A/B. Corre la impresión (también cuando la
-   * variante A la oculta). El evento de envío lo mandan las rápidas de la
-   * ficha (hero o lateral): la variante vigente decide a cuál suma.
-   */
+  /** Sólo el encabezado de Siglo 21 sigue en la prueba de ubicación. */
   heroAb?: boolean;
   desdePrecio?: { telefono: string; residencia: string };
 }) {
@@ -94,9 +90,7 @@ export default function FormularioRapido({
       if (!respuesta.ok) throw new Error(String(respuesta.status));
       idem.limpiar();
       avisarConsultaEnviada();
-      // La rápida del lateral de Teclab (variante A) y la del hero (B) miden
-      // el mismo tipo de envío; la variante vigente decide a cuál suma.
-      if (!desdePrecio) trackHeroAbEnvio(casa);
+      if (heroAb) trackHeroAbEnvio(casa);
       setListo(true);
       setToken('');
       setValores({ nombre: '', apellido: '', email: '', telefono: '' });
@@ -109,7 +103,7 @@ export default function FormularioRapido({
     } finally {
       setEnviando(false);
     }
-  }, [casa, carrera, carreraId, desdePrecio, enviando, idem, listo, token, valores]);
+  }, [casa, carrera, carreraId, enviando, heroAb, idem, listo, token, valores]);
 
   // Una impresión por ficha vista: en la variante A el panel está oculto por
   // CSS pero este efecto corre igual, porque hace falta el denominador.
@@ -151,7 +145,7 @@ export default function FormularioRapido({
           <strong>{carrera}</strong><span>{desdePrecio.residencia}</span>
         </div>
       ) : <p className="career-form-rapido-titulo" id={tituloId}>Inscripción rápida</p>}
-      <form onSubmit={alEnviar} noValidate className={listo ? 'career-form-rapido-form--oculto' : undefined} inert={listo} aria-hidden={listo || undefined}>
+      <form aria-labelledby={tituloId} onSubmit={alEnviar} noValidate className={listo ? 'career-form-rapido-form--oculto' : undefined} inert={listo} aria-hidden={listo || undefined}>
         <div className="career-form-rapido-fila">
           <label>
             <span>Nombre</span>

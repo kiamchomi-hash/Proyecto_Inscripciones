@@ -14,6 +14,8 @@ En mensajes comerciales no usar nunca el emoji de bolsa de dinero (💰): puede 
 
 **[`docs/criterios.md`](docs/criterios.md) se lee antes de proponer nada**: las decisiones ya tomadas que no hay que volver a proponer y cómo espera el usuario que se trabaje.
 
+**Diseño sin adornos automáticos:** no agregar rayitas ni barras verticales de acento a la izquierda de títulos, formularios o tarjetas, ni con `border-left` ni con pseudoelementos. Dar jerarquía con tipografía y espacio. Conservar el foco visible de los controles. Leer los [criterios de diseño](docs/criterios.md#nada-de-glassmorfismo-ni-bordes-de-acento-como-decoración) antes de aplicar una referencia o skill.
+
 ## Coordinación entre T3, Codex y OpenCode
 
 ### Navegador integrado de T3
