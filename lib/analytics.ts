@@ -13,6 +13,10 @@
 
 import { track } from '@/lib/analytics-destino';
 import { varianteHeroAbActual, HERO_AB_EVENTO, type HeroAbCasa } from '@/lib/hero-ab';
+import {
+  PRECIO_TECLAB_AB_EVENTO, EVENTO_PRECIO_TECLAB_SOLICITADO,
+  variantePrecioTeclabAbActual, type EventoPrecioTeclabAb,
+} from '@/lib/precio-teclab-ab';
 import { EVENTOS_VOCACIONAL_MEDIDOS, EVENTO_VOCACIONAL_CTA } from '@/lib/vocacional-analytics';
 
 /** Desde dónde se envió la consulta, para distinguir cada superficie de captación. */
@@ -168,6 +172,24 @@ export function trackHeroAbEnvio(casa: HeroAbCasa) {
   if (!variante) return;
   track(HERO_AB_EVENTO, { casa, variante, momento: 'envio' });
   enviarEventoServidor(HERO_AB_EVENTO, { casa, variante, momento: 'envio' });
+}
+
+/** Contadores agregados del acceso al precio: nunca incluye datos del formulario. */
+export function trackPrecioTeclabAb(carrera: string, evento: EventoPrecioTeclabAb) {
+  const variante = variantePrecioTeclabAbActual();
+  if (!variante) return;
+  enviarEventoServidor(PRECIO_TECLAB_AB_EVENTO, {
+    carrera, variante, evento, movil: esDispositivoMovil() ? 1 : 0,
+  });
+}
+
+/** Solicitud de precio confirmada; también permite al embudo contar el abandono. */
+export function trackSolicitudPrecioTeclabAb(carrera: string) {
+  trackPrecioTeclabAb(carrera, 'precio-solicitado');
+  if (typeof window !== 'undefined') {
+    document.documentElement.dataset.precioTeclabSolicitado = 'si';
+    window.dispatchEvent(new Event(EVENTO_PRECIO_TECLAB_SOLICITADO));
+  }
 }
 
 export function trackPreguntaFaq(modo: string) {

@@ -6,6 +6,8 @@ import { registrarEventoTeclab } from '../datos/teclab-embudo.ts';
 import { registrarClickWhatsapp } from '../datos/whatsapp.ts';
 import { registrarHeroAb } from '../datos/hero-ab.ts';
 import { HERO_AB_EVENTO } from '../../../lib/hero-ab.ts';
+import { registrarPrecioTeclabAb } from '../datos/precio-teclab-ab.ts';
+import { PRECIO_TECLAB_AB_EVENTO } from '../../../lib/precio-teclab-ab.ts';
 import { EVENTO_VOCACIONAL_CTA } from '../../../lib/vocacional-analytics.ts';
 import { clasificarCanal, ETIQUETAS_CANAL } from '../../../lib/canal-referente.ts';
 import { catalogoLiviano, carreraPorSlug } from '../datos/carreras.ts';
@@ -201,6 +203,14 @@ export async function manejarAlertaAnalytics(
     if (evento === HERO_AB_EVENTO) {
       if (!db) return respuesta({ ok: false });
       const contado = await registrarHeroAb(db, cuerpo.datos, ipConfiable(request));
+      return respuesta({ ok: contado });
+    }
+
+    // Experimento del CTA de precio de Teclab: sólo agregados por carrera,
+    // variante, momento y dispositivo; nunca avisa por Telegram.
+    if (evento === PRECIO_TECLAB_AB_EVENTO) {
+      if (!db) return respuesta({ ok: false });
+      const contado = await registrarPrecioTeclabAb(db, cuerpo.datos, ipConfiable(request));
       return respuesta({ ok: contado });
     }
 

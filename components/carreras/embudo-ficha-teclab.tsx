@@ -1,11 +1,16 @@
 'use client';
 
 import { useEffect } from 'react';
-import { EVENTO_CONSULTA_ENVIADA, trackEmbudoTeclab } from '@/lib/analytics';
+import {
+  EVENTO_CONSULTA_ENVIADA, trackEmbudoTeclab, trackPrecioTeclabAb,
+} from '@/lib/analytics';
 import {
   PASOS_FICHA_TECLAB, SECCIONES_FICHA_TECLAB,
   crearMedicionTeclab, ctaDelEnlace, type PasoTeclab,
 } from '@/lib/teclab-embudo';
+import {
+  EVENTO_PRECIO_TECLAB_SOLICITADO, variantePrecioTeclabAbActual,
+} from '@/lib/precio-teclab-ab';
 
 /**
  * Recorrido de la ficha de una carrera de Teclab: hasta qué sección baja la
@@ -30,6 +35,11 @@ export default function EmbudoFichaTeclab({ slug }: { slug: string }) {
       (evento, paso) => trackEmbudoTeclab('ficha', slug, evento, paso),
       ['whatsapp', 'relacionada', 'consulta'],
     );
+    const variantePrecio = variantePrecioTeclabAbActual();
+    let precioVisto = false;
+    let precioSolicitado = document.documentElement.dataset.precioTeclabSolicitado === 'si';
+    let precioClic = false;
+    if (variantePrecio) trackPrecioTeclabAb(slug, 'asignado');
     const orden = (paso: PasoTeclab) => (PASOS_FICHA_TECLAB as readonly string[]).indexOf(paso);
     // La portada es la entrada: cuenta apenas carga, aunque la visita rebote.
     medicion.alcanzar('portada');
@@ -53,6 +63,10 @@ export default function EmbudoFichaTeclab({ slug }: { slug: string }) {
         if (desde === undefined) visibleDesde.set(paso, ahora);
         else if (ahora - desde >= PERMANENCIA_MS) {
           medicion.alcanzar(paso);
+          if (paso === 'precio' && variantePrecio && !precioVisto) {
+            precioVisto = true;
+            trackPrecioTeclabAb(slug, 'precio-visto');
+          }
           if (orden(paso) > orden(masHondo)) masHondo = paso;
         }
       }
@@ -84,13 +98,23 @@ export default function EmbudoFichaTeclab({ slug }: { slug: string }) {
       // Lo de adentro del modal de la carrera lo mide el modal.
       if (objetivo?.closest?.('dialog')) return;
       const enlace = objetivo?.closest?.('a[href]');
+      if (variantePrecio && enlace?.matches('.career-button--precio') && !precioClic) {
+        precioClic = true;
+        trackPrecioTeclabAb(slug, 'precio-clic');
+      }
       const destino = enlace ? ctaDelEnlace(enlace.getAttribute('href') ?? '', ruta) : null;
       if (destino) medicion.cta(destino, seccionActual());
     };
 
     const alConsultar = () => medicion.cta('consulta', seccionActual());
+    const alPedirPrecio = () => {
+      if (!variantePrecio) return;
+      precioSolicitado = true;
+    };
     const alSalir = (evento: PageTransitionEvent) => {
-      if (!evento.persisted) medicion.cerrar(masHondo);
+      if (evento.persisted) return;
+      medicion.cerrar(masHondo);
+      if (variantePrecio && precioVisto && !precioSolicitado) trackPrecioTeclabAb(slug, 'abandono');
     };
 
     revisar();
@@ -98,6 +122,7 @@ export default function EmbudoFichaTeclab({ slug }: { slug: string }) {
     window.addEventListener('resize', alDesplazar, { passive: true });
     document.addEventListener('click', alHacerClic, true);
     window.addEventListener(EVENTO_CONSULTA_ENVIADA, alConsultar);
+    window.addEventListener(EVENTO_PRECIO_TECLAB_SOLICITADO, alPedirPrecio);
     window.addEventListener('pagehide', alSalir);
     return () => {
       window.clearInterval(reloj);
@@ -105,6 +130,7 @@ export default function EmbudoFichaTeclab({ slug }: { slug: string }) {
       window.removeEventListener('resize', alDesplazar);
       document.removeEventListener('click', alHacerClic, true);
       window.removeEventListener(EVENTO_CONSULTA_ENVIADA, alConsultar);
+      window.removeEventListener(EVENTO_PRECIO_TECLAB_SOLICITADO, alPedirPrecio);
       window.removeEventListener('pagehide', alSalir);
     };
   }, [slug]);

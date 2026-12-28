@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { PanelVerPrecio } from '@/components/index/ver-precio-teclab';
 import { numeroWhatsAppDe } from '@/lib/whatsapp';
-import { avisarConsultaEnviada } from '@/lib/analytics';
+import { avisarConsultaEnviada, trackSolicitudPrecioTeclabAb } from '@/lib/analytics';
 import { carreraToSlug, type Carrera } from '@/components/index/types';
 import { mensajeWhatsAppPrecioVisto, mensajeWhatsAppPrecios } from './career-content';
 import { tieneInscripcionPropia } from './inscripcion-carrera';
@@ -106,7 +106,10 @@ export default function PrecioFichaTeclab({ carrera }: { carrera: Carrera }) {
           waHref={whatsapp(mensajeWhatsAppPrecios(carrera))}
           waHrefPrecioVisto={whatsapp(mensajeWhatsAppPrecioVisto(carrera))}
           activo={activo}
-          onPedidoRegistrado={avisarConsultaEnviada}
+          onPedidoRegistrado={() => {
+            avisarConsultaEnviada();
+            trackSolicitudPrecioTeclabAb(carreraToSlug(carrera));
+          }}
         />
       ) : (
         // Reserva el alto del formulario para que su llegada no empuje el pie.

@@ -206,8 +206,12 @@ export default function FormularioRapido({
       </form>
       {listo && (
         <div className="career-form-rapido-confirmacion" role="status">
-          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l4 4L19 6" /></svg>
-          <p className="career-form-rapido-aviso">Recibimos tus datos.</p>
+          <svg className="career-form-rapido-check" aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path className="career-form-rapido-check-trazo" d="M5 12l4 4L19 6" />
+          </svg>
+          <p className="career-form-rapido-aviso">
+            {casa === 'teclab' ? 'Un asesor se comunicará a la brevedad.' : 'Recibimos tus datos.'}
+          </p>
         </div>
       )}
     </section>

@@ -141,6 +141,16 @@ async function leerHeroAb() {
     ORDER BY casa, variante, momento`);
 }
 
+// ── D1: el A/B del CTA de precio de Teclab ───────────────────────────────────
+
+async function leerPrecioTeclabAb() {
+  return consultar(`SELECT carrera, variante, evento, movil, sum(veces) AS veces
+    FROM precio_teclab_ab
+    WHERE fecha BETWEEN '${DESDE}' AND '${HASTA}'
+    GROUP BY carrera, variante, evento, movil
+    ORDER BY carrera, variante, evento, movil`);
+}
+
 // ── D1: las consultas que entraron de verdad ────────────────────────────────
 
 async function leerConsultas() {
@@ -287,7 +297,7 @@ console.log(`LEADS - ultimos ${DIAS} dias (${dm(DESDE)} al ${dm(HASTA)})`);
 // Cada fuente se lee aparte: son tres servicios distintos y ninguno depende de
 // otro. El error se guarda como valor en vez de cortar, para que la caida de
 // uno no se lleve puestos los otros.
-const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embudoVocacional, ctasVocacional, embudoTeclab, heroAb] = await Promise.all([
+const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embudoVocacional, ctasVocacional, embudoTeclab, heroAb, precioTeclabAb] = await Promise.all([
   leerClicksWhatsapp().then(d => (fuentesLeidas.push('d1'), d), e => e),
   leerAvisos().catch(e => e),
   leerConsultas().catch(e => e),
@@ -298,6 +308,7 @@ const [clicks, avisosLeidos, consultas, visitas, google, salidasCalendario, embu
   leerCtasVocacional().catch(e => e),
   leerEmbudoTeclab().catch(e => e),
   leerHeroAb().catch(e => e),
+  leerPrecioTeclabAb().catch(e => e),
 ]);
 
 // ── 1. Clics a WhatsApp ─────────────────────────────────────────────────────
@@ -556,6 +567,34 @@ if (heroAb instanceof Error) {
   }
   console.log('  A: hero actual. B: hero con el formulario de nombre, apellido, mail y telefono.');
   console.log('  La variante sale de la cookie cau_hero_ab; las vistas las manda tambien la A.');
+}
+
+// ── 3 quater. A/B del botón de precio Teclab ─────────────────────────────────
+
+titulo('A/B del botón de precio Teclab', 'D1, en vivo: recorrido y pedidos por variante');
+
+if (precioTeclabAb instanceof Error) {
+  noDisponible(precioTeclabAb);
+} else if (precioTeclabAb.length === 0) {
+  console.log('  Ningún evento en la ventana.');
+} else {
+  const carreras = [...new Set(precioTeclabAb.map(f => f.carrera))];
+  for (const carrera of carreras) {
+    console.log(`\n  ${limpio(carrera)}`);
+    for (const variante of ['control', 'destacado']) {
+      const suma = evento => precioTeclabAb
+        .filter(f => f.carrera === carrera && f.variante === variante && f.evento === evento)
+        .reduce((total, f) => total + Number(f.veces), 0);
+      const asignados = suma('asignado');
+      const vistos = suma('precio-visto');
+      const clics = suma('precio-clic');
+      const pedidos = suma('precio-solicitado');
+      const abandonos = suma('abandono');
+      console.log(`    ${variante.padEnd(10)} ${String(num(asignados)).padStart(6)} asignados  ${String(num(vistos)).padStart(6)} llegaron  ${String(num(clics)).padStart(5)} clics  ${String(num(pedidos)).padStart(5)} pedidos  ${String(num(abandonos)).padStart(5)} abandonos`);
+    }
+  }
+  console.log('  Reparto independiente del A/B del hero; el botón conserva texto y destino.');
+  console.log('  «Abandono» es agregado: llegó a precio y se fue sin solicitarlo.');
 }
 
 // ── 4. Consultas del formulario ─────────────────────────────────────────────

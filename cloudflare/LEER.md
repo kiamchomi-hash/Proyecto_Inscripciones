@@ -1221,6 +1221,28 @@ rápido en el hero. La variante se elige en el navegador; el HTML es el mismo.
   `src/operativa/digest-hero-ab.ts`: vistas, envíos y tasa por casa y variante.
   Sin actividad no sale; si la tabla falla, el resto del resumen sale igual.
 
+## A/B del botón de precio de Teclab (27/12/2026)
+
+En las fichas de carreras Teclab activas, la cookie independiente
+`cau_precio_teclab_ab` asigna 50/50 durante 30 días. `control` mantiene el CTA
+actual y `destacado` cambia sólo su estilo; texto y destino siguen iguales.
+No modifica `cau_hero_ab`.
+
+- `migrations/0028_precio_teclab_ab.sql` crea `precio_teclab_ab`, con agregados
+  diarios por carrera, variante, evento y dispositivo: asignación, llegada al
+  precio, clic, pedido y abandono. No almacena visitas, IP ni datos personales.
+- `lib/analytics.ts` envía esos eventos a `POST /api/alertas-analytics`;
+  `src/datos/precio-teclab-ab.ts` valida valores cerrados y aplica cupo de
+  240 eventos por IP cada 600 segundos mediante digest, sin guardar la IP.
+- El abandono es un contador agregado: la ficha llegó a la sección de precio y
+  se cerró sin pedido. `npm run leads` muestra el recorrido por ficha y variante.
+- La confirmación del formulario rápido de Teclab dice «Un asesor se comunicará
+  a la brevedad.» y anima la marca de verificación, respetando movimiento
+  reducido.
+
+**Migración aplicada en producción** con `node herramientas/d1.mjs --archivo
+cloudflare/migrations/0028_precio_teclab_ab.sql --escribir` el 27/12/2026.
+
 ## Recorrido de las carreras de Teclab en D1 (23/11/2026)
 
 `whatsapp_clicks` dice cuántos tocaron WhatsApp y desde qué ruta, pero no en

@@ -245,6 +245,21 @@
   color: #fff;
 }
 
+/* Variante destacada del test 50/50 de acceso al precio y la financiación. */
+html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--precio {
+  border-color: var(--career-accent);
+  background: var(--career-accent);
+  color: var(--teclab-navy);
+  box-shadow: 0 0 0 2px rgba(74, 226, 231, 0.18), 0 8px 24px rgba(74, 226, 231, 0.2);
+  font-weight: 800;
+}
+
+html[data-precio-teclab-ab="destacado"] .career-page--teclab .career-button--precio:hover {
+  border-color: #8deef1;
+  background: #8deef1;
+  color: var(--teclab-navy);
+}
+
 .career-page--teclab .career-button--precio:hover,
 .career-page--teclab .career-button--ghost:hover,
 .career-page--teclab .career-button--info:hover {
@@ -911,6 +926,46 @@
   gap: 0.75rem;
   color: var(--career-accent);
   text-align: center;
+}
+
+.career-page--teclab .career-form-rapido-check {
+  animation: career-form-rapido-check-entrada 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.career-page--teclab .career-form-rapido-check-trazo {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: career-form-rapido-check-trazo 420ms ease-out 160ms forwards;
+}
+
+.career-page--teclab .career-form-rapido-aviso {
+  animation: career-form-rapido-aviso-entrada 260ms ease-out 180ms both;
+}
+
+@keyframes career-form-rapido-check-entrada {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes career-form-rapido-check-trazo {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes career-form-rapido-aviso-entrada {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-page--teclab .career-form-rapido-check,
+  .career-page--teclab .career-form-rapido-check-trazo,
+  .career-page--teclab .career-form-rapido-aviso {
+    animation: none;
+  }
+
+  .career-page--teclab .career-form-rapido-check-trazo {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* «Empezá ahora» con la inscripción rápida adentro (05/12/2026): la tarjeta

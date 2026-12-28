@@ -7,6 +7,9 @@ import Navbar from '../entrega/Navbar.astro';
 import { configTurnstile } from '../entrega/entorno-publico.ts';
 import { ACCION_FORMULARIOS } from '../entrega/turnstile.ts';
 import { HERO_AB_COOKIE, HERO_AB_DIAS } from '@/lib/hero-ab';
+import {
+  PRECIO_TECLAB_AB_COOKIE, PRECIO_TECLAB_AB_DIAS, PRECIO_TECLAB_AB_UMBRAL,
+} from '@/lib/precio-teclab-ab';
 import '@/estilos/globals.css';
 import '@/estilos/navbar.css';
 import '@/estilos/fuentes.css';
@@ -74,9 +77,11 @@ export interface Props {
   preloadFuente?: string;
   /** Ficha de carrera: activa el reparto A/B del formulario en el hero. */
   heroAb?: boolean;
+  /** Ficha Teclab con precio: activa el A/B independiente del botón de precio. */
+  precioAb?: boolean;
 }
 
-const { titulo, descripcion, canonical, ruta = '/', palabrasClave, og, twitter, robots, preloadImagen, preloadFuente, heroAb = false } = Astro.props;
+const { titulo, descripcion, canonical, ruta = '/', palabrasClave, og, twitter, robots, preloadImagen, preloadFuente, heroAb = false, precioAb = false } = Astro.props;
 const SITIO = 'https://www.siglo21sur.com';
 
 // Las palabras clave del layout son las de `app/layout.tsx`, escritas igual.
@@ -306,6 +311,36 @@ const beaconAnalytics = /(^|\.)siglo21sur\.com$/.test(Astro.url.hostname) ? BEAC
             variante = 'a';
           }
           document.documentElement.dataset.heroAb = variante;
+        })();
+      </script>
+    )}
+    {precioAb && (
+      <script is:inline define:vars={{
+        precioAbCookie: PRECIO_TECLAB_AB_COOKIE,
+        precioAbDias: PRECIO_TECLAB_AB_DIAS,
+        precioAbUmbral: PRECIO_TECLAB_AB_UMBRAL,
+      }}>
+        (function () {
+          var variante = '';
+          try {
+            var partes = document.cookie.split(';');
+            for (var i = 0; i < partes.length; i++) {
+              var par = partes[i].trim().split('=');
+              if (par[0] === precioAbCookie && (par[1] === 'control' || par[1] === 'destacado')) {
+                variante = par[1];
+                break;
+              }
+            }
+            if (!variante) {
+              variante = Math.random() < precioAbUmbral ? 'control' : 'destacado';
+              var seguro = location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = precioAbCookie + '=' + variante + '; Max-Age=' + (precioAbDias * 86400)
+                + '; Path=/; SameSite=Lax' + seguro;
+            }
+          } catch (error) {
+            variante = 'control';
+          }
+          document.documentElement.dataset.precioTeclabAb = variante;
         })();
       </script>
     )}
