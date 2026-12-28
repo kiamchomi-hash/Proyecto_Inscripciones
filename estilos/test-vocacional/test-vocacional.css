@@ -16,21 +16,25 @@
 .vocacional-shell { width: 100%; }
 
 /* Portada */
+.vocacional-page:has(.vocacional-intro) {
+  --tv-fondo: radial-gradient(ellipse 115% 85% at 50% 8%, #086659, #0b4743 48%, #062627 100%);
+}
 .vocacional-intro {
   display: flex; align-items: center; min-height: calc(100vh - var(--navbar-height));
   padding: clamp(2rem, 4vh, 3.5rem) clamp(1.25rem, 6vw, 7rem);
 }
 .vocacional-intro-layout {
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(420px, .9fr);
-  align-items: center; gap: clamp(3rem, 6vw, 7rem); width: min(100%, 1420px); margin-inline: auto;
+  --separacion: clamp(1.5rem, 4vw, 4rem);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center; width: min(100%, 1360px); margin-inline: auto;
 }
 .vocacional-intro-copy {
-  max-width: 650px; padding: .25rem clamp(1.5rem, 3vw, 3rem) .5rem 0;
+  padding: .25rem var(--separacion) .5rem 0;
   border-right: 1px solid rgb(167 139 250 / 35%);
 }
 .vocacional-intro h1 {
-  max-width: 520px; margin: 0; color: var(--tv-cream);
-  font: 800 clamp(2.2rem, 3.6vw, 3.4rem)/1.12 var(--font-inter), sans-serif; letter-spacing: -.04em;
+  max-width: 520px; margin: 0 auto; text-align: center; text-wrap: balance; color: var(--tv-cream);
+  font: 800 clamp(2.2rem, 4.3vw, 4rem)/1.12 var(--font-inter), sans-serif; letter-spacing: -.04em;
 }
 .vocacional-title-highlight {
   display: inline-block; padding: .04em .18em .08em; border: 2px solid #111b20; border-radius: 7px;
@@ -43,17 +47,18 @@
   background: var(--tv-cream); color: #123b36; font-weight: 900; text-transform: uppercase;
   line-height: 1.1; vertical-align: middle;
 }
-.vocacional-meta { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.35rem 0 1.6rem; }
+.vocacional-meta { display: flex; gap: .65rem; margin: 1.35rem 0 1.6rem; }
 .vocacional-meta span {
-  padding: .48rem .85rem; border: 1px solid rgb(143 183 176 / 30%); border-radius: 999px;
-  background: rgb(22 63 60 / 72%); color: #fff; font-size: .85rem; font-weight: 800;
+  flex: 1 1 0; text-align: center; padding: .48rem .5rem; border-radius: 999px;
+  background: var(--tv-cyan); color: #082326; font-size: .85rem; font-weight: 800;
 }
 .vocacional-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 1rem; min-height: 3.35rem;
   padding: .85rem 1.35rem; border: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
   background: var(--tv-green); color: #04221e; font-weight: 900; text-decoration: none; cursor: pointer;
 }
-.vocacional-intro .vocacional-button { clip-path: none; border-radius: 0; }
+.vocacional-intro .vocacional-button { width: 100%; clip-path: none; border-radius: 0; }
+.vocacional-meta span, .vocacional-intro .vocacional-button { border: 2px solid #04221e; }
 .vocacional-button:hover { background: #e4ffae; }
 .vocacional-intro-signal {
   display: flex; flex-direction: column; min-height: 280px; padding: 1.3rem 1.4rem; overflow: hidden;
@@ -66,6 +71,11 @@
 .vocacional-signal-brand { position: relative; flex: 1; min-height: 180px; }
 .vocacional-signal-logo { position: absolute; inset: 0; }
 .vocacional-signal-logo--siglo { background: url('/imagenes/imagenes_cau/siglo21-marca.svg') center / min(88%, 340px) auto no-repeat; }
+@media (width > 760px) {
+  .vocacional-lead { margin-inline: auto; text-align: center; text-wrap: balance; }
+  .vocacional-intro-signal { margin-left: var(--separacion); align-self: stretch; }
+  .vocacional-signal-logo--siglo { background-size: min(92%, 480px) auto; }
+}
 
 /* Preguntas */
 .vocacional-workspace {
@@ -251,22 +261,10 @@
 
 @media (max-width: 760px) {
   .vocacional-page { overflow: visible; }
-  .vocacional-page:has(.vocacional-intro) {
-    --tv-fondo: radial-gradient(ellipse 115% 85% at 50% 8%, #086659, #0b4743 48%, #062627 100%);
-  }
   .vocacional-intro { min-height: auto; padding: 2rem 1.2rem 2.8rem; }
   .vocacional-intro-layout { grid-template-columns: 1fr; gap: 2.5rem; }
-  .vocacional-intro-copy { max-width: none; padding: .25rem 0 .5rem; border-right: 0; }
-  .vocacional-intro h1 {
-    margin-inline: auto; text-align: center; text-wrap: balance; font-size: clamp(2rem, 10vw, 3rem);
-  }
-  .vocacional-meta { flex-wrap: nowrap; }
-  .vocacional-meta span {
-    flex: 1 1 0; justify-content: center; text-align: center;
-    padding-inline: .5rem; background: var(--tv-cyan); color: #082326;
-  }
-  .vocacional-intro .vocacional-button { width: 100%; }
-  .vocacional-meta span, .vocacional-intro .vocacional-button { border: 2px solid #04221e; }
+  .vocacional-intro-copy { padding: .25rem 0 .5rem; border-right: 0; }
+  .vocacional-intro h1 { font-size: clamp(2rem, 10vw, 3rem); }
   .vocacional-intro-signal { min-height: 250px; }
   .vocacional-workspace { grid-template-columns: 1fr; height: auto; min-height: calc(100svh - var(--navbar-height)); overflow: visible; }
   .vocacional-test { min-height: calc(100svh - var(--navbar-height)); padding: 1.2rem; }
