@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { MAPS_URL } from '@/lib/sede';
+import { RUTA_EXCEL } from '@/lib/clases-excel';
 import ImagenResponsiva from '@/components/imagenes/imagen-responsiva';
 import LandingAnalytics from './landing-analytics';
 
@@ -15,6 +16,7 @@ export interface MateriaCard {
 }
 
 const ICONOS: Record<string, React.ReactNode> = {
+  excel: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M3 14h18M10 9v11" /></>,
   matematica: <><path d="M4 7h6M7 4v6" strokeLinecap="round" /><path d="M14 6.5h6M14 17.5h6M14 20.5h6" strokeLinecap="round" /><path d="M4.5 17.5l5 5M9.5 17.5l-5 5" strokeLinecap="round" /></>,
   lengua: <><path d="M4 5.5A1.5 1.5 0 015.5 4H10a2 2 0 012 2v13a1.5 1.5 0 00-1.5-1.5h-5A1.5 1.5 0 014 16z" /><path d="M20 5.5A1.5 1.5 0 0018.5 4H14a2 2 0 00-2 2v13a1.5 1.5 0 011.5-1.5h5A1.5 1.5 0 0020 16z" /></>,
   computacion: <><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16v4" strokeLinecap="round" /></>,
@@ -79,7 +81,13 @@ export default function ClasesApoyoLanding({ materias }: { materias: MateriaCard
 
       <section className="ca-seccion ca-materias-seccion" id="materias" aria-label="Materias disponibles">
         <div className="ca-materias-lista">
-          {materias.map(materia => <Materia key={materia.id} materia={materia} />)}
+          {materias.filter(m => !m.en_construccion).map(materia => <Materia key={materia.id} materia={materia} />)}
+          <Link href={RUTA_EXCEL} className="ca-materia ca-excel" data-clase-materia="excel">
+            <span className="ca-materia-ico"><IconoMateria slug="excel" /></span>
+            <span className="ca-materia-titulo">Excel</span>
+            <span className="ca-materia-accion">Ver clases <Flecha /></span>
+          </Link>
+          {materias.filter(m => m.en_construccion).map(materia => <Materia key={materia.id} materia={materia} />)}
         </div>
       </section>
 

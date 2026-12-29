@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import BarraVentana from './barra-ventana';
 import { trackWhatsappClase } from '@/lib/analytics';
+import { RUTA_EXCEL } from '@/lib/clases-excel';
 
 /* Herramientas: una ventana pixel con la ficha de la herramienta
    elegida en la barra de inventario de abajo. Al elegir Claude aparece su
@@ -55,6 +56,9 @@ export default function Herramientas({ whatsapp, slug }: { whatsapp: string; slu
                 <div className="hr-ficha-texto">
                   <h3 className="hr-ficha-nombre">{h.nombre}</h3>
                   <p className="hr-ficha-uso">{h.texto}</p>
+                  {h.id === 'excel' && activa && (
+                    <a href={RUTA_EXCEL} className="hr-excel">Clases de Excel para finales y prácticos</a>
+                  )}
                 </div>
               </div>
             );

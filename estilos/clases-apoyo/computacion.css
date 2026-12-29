@@ -304,6 +304,7 @@
 @media (max-width: 520px) {
   .cp-encabezado { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; }
   .cp-encabezado .cp-h1 { gap: 10px; justify-self: start; font-size: clamp(18px, 5vw, 22px); }
+  .cp-computacion { display: block; }
   .cp .cp-h1-icono { width: 27px; height: 25px; }
   .cp-barra-titulo { font-size: 0.7rem; letter-spacing: 0.12em; }
   .hr > .cp-barra { grid-template-columns: 50px minmax(0, 1fr) 50px; gap: 8px; padding-inline: 8px; }
@@ -575,6 +576,17 @@
 
 /* ── Botón por tema, con el lenguaje del folleto: crema, letra pixel
    y sombra de bloque. ── */
+
+.hr-excel {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--cp-pixel-vivo);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.hr-excel:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .hr-consultar {
   align-self: flex-start;

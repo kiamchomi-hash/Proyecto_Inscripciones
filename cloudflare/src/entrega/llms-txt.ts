@@ -14,6 +14,7 @@ import {
   CATEGORIES, carreraFullName, carreraToSlug, esCarreraVisible, getCategoryForCarrera,
 } from '../../../components/index/types.ts';
 import { PAGINAS as TEXTOS } from '../../../lib/paginas.ts';
+import { DESCRIPCION_EXCEL, RUTA_EXCEL } from '../../../lib/clases-excel.ts';
 import { BASE } from './sitemap-xml.ts';
 
 // ── Datos ───────────────────────────────────────────────────────────────────
@@ -292,13 +293,8 @@ export function construirLlmsTxt(datos: DatosLlmsTxt): string {
     bloques.push(`## ${seccion.titulo}`, lineas.join('\n'));
   }
 
-  if (datos.materias.length) {
-    const lineas = datos.materias.map(materia => {
-      const { nombre, url, nota } = lineaDeMateria(materia);
-      return `- [${nombre}](${url}): ${nota}`;
-    });
-    bloques.push('## Clases de apoyo', lineas.join('\n'));
-  }
+  const clases = lineasDeClases(datos.materias).map(({ nombre, url, nota }) => `- [${nombre}](${url}): ${nota}`);
+  bloques.push('## Clases de apoyo', clases.join('\n'));
 
   if (datos.articulos.length) {
     const lineas = datos.articulos.map(articulo => {
@@ -325,6 +321,13 @@ export function lineaDeCarrera(carrera: CarreraLlms): { nombre: string; url: str
     url: `${BASE}/carreras/${carreraToSlug(carrera)}`,
     nota: notaDeCarrera(carrera, nombre),
   };
+}
+
+/** Excel tiene ficha propia, sin una agenda ni una materia adicional en D1. */
+export function lineasDeClases(materias: MateriaLlms[]) {
+  return [...materias.map(lineaDeMateria), {
+    nombre: 'Clases de Excel', url: `${BASE}${RUTA_EXCEL}`, nota: DESCRIPCION_EXCEL,
+  }];
 }
 
 /** La línea de una clase de apoyo, igual que la de una carrera. */

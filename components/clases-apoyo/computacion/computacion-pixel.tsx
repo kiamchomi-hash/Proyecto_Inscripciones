@@ -63,7 +63,7 @@ export default function ComputacionPixel({ materia, parrafos }: { materia: Mater
         <VolverAClases compacto />
         <h1 className="cp-h1">
           <Image src="/imagenes/clases-apoyo/computacion/computadora.svg" alt="Computadora" width={27} height={25} unoptimized className="cp-h1-icono" />
-          <strong><NombrePixel texto="Excel y computación" /></strong>
+          <strong>Excel y <span className="cp-computacion"><NombrePixel texto="computación" /></span></strong>
         </h1>
       </header>
 

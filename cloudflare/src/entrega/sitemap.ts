@@ -4,6 +4,7 @@ import {
 import { esTeclab, getPortadaTeclab } from '../../../components/index/teclab.ts';
 import { CARRERAS_NO_INDEXADAS } from './noindex.ts';
 import { BASE, type EntradaSitemap } from './sitemap-xml.ts';
+import { RUTA_EXCEL } from '../../../lib/clases-excel.ts';
 
 // Misma lista, mismo orden y mismos metadatos que `app/sitemap.ts`. Los datos
 // llegan de D1 (`src/datos/sitemap.ts`) y acá sólo se proyectan; ninguna ruta
@@ -113,6 +114,7 @@ export function construirSitemap(datos: DatosSitemap): EntradaSitemap[] {
     },
     { url: `${base}/teclab/test-vocacional`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${base}/clases-apoyo`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${base}${RUTA_EXCEL}`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/contacto`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/faq`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${base}/test-vocacional`, changeFrequency: 'monthly', priority: 0.7 },

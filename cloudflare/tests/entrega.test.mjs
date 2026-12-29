@@ -338,6 +338,44 @@ test('precarga sólo la fuente del título que corresponde a cada ficha', async 
 });
 
 // Integración: build compilado en workerd y D1 efímero, sin red externa.
+test('Excel: página presencial del centro, sin calendario ni marcas de las casas', async t => {
+  const astro = createTestHarness({ workers: [{ configPath: CONFIG }] });
+  t.after(() => astro.close());
+  await astro.listen();
+  const ruta = '/clases-apoyo/computacion/excel';
+  const pagina = await astro.fetch(ruta);
+  assert.equal(pagina.status, 200);
+  assert.ok(pagina.headers.get('link')?.includes(`${ruta}.md`));
+  const html = await pagina.text();
+  assert.match(html, /<body data-solo-centro/);
+  assert.ok(html.includes(`rel="canonical" href="https://www.siglo21sur.com${ruta}"`));
+  assert.match(html, /logo_cau-160\.webp/);
+  assert.match(html, /href="\/clases-apoyo\/computacion"/);
+  assert.match(html, /<h1\b[^>]*>Clases de <em\b[^>]*>Excel<\/em>/);
+  assert.equal(html.match(/<dt\b/g)?.length, 6);
+  assert.equal(html.match(/href="https:\/\/wa\.me\//g)?.length, 1);
+  assert.match(html, /property="og:image" content="https:\/\/www\.siglo21sur\.com\/imagenes\/og\/clases-excel\.jpg"/);
+  assert.doesNotMatch(html, /Siglo 21|Teclab|UFASTA|<form\b|reserva-clase|favicon\.ico/i);
+  const md = await astro.fetch(`${ruta}.md`);
+  assert.equal(md.status, 200);
+  for (const texto of [html, await md.text()]) {
+    assert.doesNotMatch(texto, /verificador|corrección automática/i);
+    for (const dato of ['Guaminí 4876', 'Villa Lugano', 'presenciales', 'BUSCARV', 'simulacros', 'https://wa.me/5491132973801']) {
+      assert.ok(texto.includes(dato), dato);
+    }
+  }
+  const worker = astro.getWorker();
+  await worker.applyD1Migrations('DB');
+  await insertarCatalogo((await worker.getEnv()).DB);
+  for (const origen of ['/clases-apoyo', '/clases-apoyo/computacion']) {
+    const respuesta = await astro.fetch(origen);
+    assert.ok((await respuesta.text()).includes(`href="${ruta}"`), origen);
+  }
+  for (const origen of ['/llms.txt', '/clases-apoyo.md', '/sitemap.xml']) {
+    assert.ok((await (await astro.fetch(origen)).text()).includes(`https://www.siglo21sur.com${ruta}`), origen);
+  }
+});
+
 test('sitemap, robots y cabeceras reales en el build compilado', async t => {
   assert.ok(existsSync(CONFIG),
     'Falta el build de Astro: correr `npm --prefix cloudflare run build` antes de test:entrega.');
@@ -361,6 +399,7 @@ test('sitemap, robots y cabeceras reales en el build compilado', async t => {
     'https://www.siglo21sur.com/teclab',
     'https://www.siglo21sur.com/teclab/test-vocacional',
     'https://www.siglo21sur.com/clases-apoyo',
+    'https://www.siglo21sur.com/clases-apoyo/computacion/excel',
     'https://www.siglo21sur.com/contacto',
     'https://www.siglo21sur.com/faq',
     'https://www.siglo21sur.com/test-vocacional',
@@ -499,6 +538,7 @@ test('sitemap, robots y cabeceras reales en el build compilado', async t => {
   for (const esperado of [
     '- [Licenciatura en Administración](https://www.siglo21sur.com/carreras/licenciatura-en-administracion):',
     '- [Matemática](https://www.siglo21sur.com/clases-apoyo/matematica):',
+    '- [Clases de Excel](https://www.siglo21sur.com/clases-apoyo/computacion/excel):',
     '- [Novedad destacada sintética](https://www.siglo21sur.com/novedades/articulo/novedad-sintetica-1):',
     '- [Contacto](https://www.siglo21sur.com/contacto):',
   ]) {
@@ -596,6 +636,7 @@ test('sitemap con D1 vacío: sólo las páginas fijas y /novedades/1', async t =
     'https://www.siglo21sur.com/teclab',
     'https://www.siglo21sur.com/teclab/test-vocacional',
     'https://www.siglo21sur.com/clases-apoyo',
+    'https://www.siglo21sur.com/clases-apoyo/computacion/excel',
     'https://www.siglo21sur.com/contacto',
     'https://www.siglo21sur.com/faq',
     'https://www.siglo21sur.com/test-vocacional',

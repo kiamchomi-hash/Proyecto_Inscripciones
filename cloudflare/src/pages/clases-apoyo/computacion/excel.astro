@@ -1,0 +1,253 @@
+---
+import Sitio from '../../../layouts/Sitio.astro';
+import { BASE } from '../../../entrega/sitemap-xml';
+import { jsonLdScript } from '@/lib/json-ld';
+import { POSTAL_ADDRESS } from '@/lib/sede';
+import {
+  CLASES_EXCEL, DESCRIPCION_EXCEL, DIRECCION_EXCEL, RUTA_EXCEL, TEMAS_EXCEL,
+  TITULO_EXCEL, WHATSAPP_EXCEL,
+} from '@/lib/clases-excel';
+
+const centro = 'Centro Educativo Villa Lugano';
+const url = `${BASE}${RUTA_EXCEL}`;
+const titulo = `${TITULO_EXCEL} | ${centro}`;
+const imagen = '/imagenes/og/clases-excel.jpg';
+const logo = '/imagenes/imagenes_cau/logo_cau-160.webp';
+const foto = '/imagenes/clases-apoyo/computacion-1.jpg';
+const servicio = {
+  '@context': 'https://schema.org', '@type': 'Service', url,
+  name: TITULO_EXCEL, description: DESCRIPCION_EXCEL,
+  provider: { '@type': 'EducationalOrganization', name: centro, logo: `${BASE}${logo}`, address: POSTAL_ADDRESS },
+};
+---
+<Sitio soloCentro titulo={titulo} descripcion={DESCRIPCION_EXCEL} canonical={url} ruta={RUTA_EXCEL}
+  palabrasClave={['clases particulares de Excel', 'Villa Lugano', 'prácticos de Excel']}
+  og={{ sitio: centro, titulo, descripcion: DESCRIPCION_EXCEL, url, locale: 'es_AR',
+    imagen: { url: imagen, ancho: 1200, alto: 630, alt: titulo } }}
+  twitter={{ tarjeta: 'summary_large_image', titulo, descripcion: DESCRIPCION_EXCEL, imagen }}>
+  <main class="excel">
+    <header>
+      <a href="/clases-apoyo/computacion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6" /></svg>
+        Computación
+      </a>
+      <img src={logo} width="72" height="72" alt={centro} />
+    </header>
+    <div class="mosaico">
+      <div class="titulo">
+        <h1>Clases de <em>Excel</em></h1>
+        <p>Finales, trabajos prácticos y práctica de Excel 365 en español.</p>
+      </div>
+      <div class="contacto">
+        <b>Clases individuales y presenciales</b>
+        <p>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0" /></svg>
+          {DIRECCION_EXCEL}
+        </p>
+        <a class="consulta" href={WHATSAPP_EXCEL} target="_blank" rel="noopener noreferrer nofollow">
+          Consultar por WhatsApp
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" /></svg>
+        </a>
+      </div>
+      <div class="grafico" aria-hidden="true">
+        <svg viewBox="0 0 180 155" fill="none" stroke="currentColor" stroke-width="14">
+          <path d="M15 145v-32h17v32M52 145V84h17v61M89 145V55h17v90M126 145V26h17v119" />
+        </svg>
+      </div>
+      <div class="foto">
+        <img src={foto} width="1000" height="750" fetchpriority="high" alt="" />
+      </div>
+    </div>
+    <div class="clases">
+      {CLASES_EXCEL.map(([tipo, detalle]) => (
+        <section>
+          <h2>{tipo}</h2>
+          <p>{detalle}</p>
+        </section>
+      ))}
+    </div>
+    <section class="temas">
+      <h2>Temas de Excel</h2>
+      <dl>
+        {TEMAS_EXCEL.map(([tema, detalle]) => (
+          <div><dt>{tema}</dt><dd>{detalle}</dd></div>
+        ))}
+      </dl>
+    </section>
+  </main>
+  <script type="application/ld+json" set:html={jsonLdScript(servicio)} />
+  <script>
+    import { trackWhatsappClase } from '@/lib/analytics';
+    document.querySelector('.excel .consulta')?.addEventListener('click', () => trackWhatsappClase('excel'));
+  </script>
+</Sitio>
+
+<style>
+  @font-face {
+    font-family: 'Noto Serif Display';
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fuentes/noto-serif-display-bold-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Noto Serif Display';
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+    src: url('/fuentes/noto-serif-display-bolditalic-latin.woff2') format('woff2');
+  }
+
+  /* La grilla del catálogo reduce el tamaño raíz. Esta ficha usa la escala del navegador. */
+  :global(html:has(body[data-solo-centro])) { font-size: 100%; }
+  :global(body[data-solo-centro]) { background: #051b1b; }
+  :global(body[data-solo-centro])::before, :global(body[data-solo-centro])::after { content: none; }
+  .excel {
+    --papel: #fef8f4;
+    --lima: #d0fe70;
+    --panel: #163733;
+    --radio: 22px;
+    --espacio: 12px;
+    inline-size: min(88%, 1152px);
+    margin-inline: auto;
+    padding-block-end: 50px;
+    color: var(--papel);
+    line-height: 1.5;
+  }
+  header, a, .contacto p { display: flex; align-items: center; gap: 0.55rem; }
+  header { justify-content: space-between; padding-block: 12px; font-size: 0.92rem; }
+  header img { filter: brightness(0) invert(1); }
+  header a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  a { min-block-size: 44px; font-weight: 650; }
+  a:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 4px; }
+  a svg, p svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Mosaico inspirado en la grilla de https://www.raycast.com/keyboard. */
+  .mosaico, .clases { display: grid; gap: var(--espacio); }
+  .mosaico {
+    grid-template-areas: 'titulo grafico contacto' 'titulo foto foto';
+    grid-template-columns: 1fr 0.74fr 0.94fr;
+    grid-template-rows: minmax(184px, auto) minmax(292px, auto);
+  }
+  .mosaico > div, section { border-radius: var(--radio); }
+  .titulo {
+    grid-area: titulo;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 36px;
+    padding: 36px;
+    background: var(--lima);
+    color: #1b1922;
+  }
+  h1 {
+    font: 700 3rem/1.06 'Noto Serif Display', Georgia, serif;
+    font-size: clamp(2.4rem, 1rem + 14cqi, 6rem);
+    letter-spacing: -0.065em;
+  }
+  em { display: block; font-size: 1.53em; line-height: 1.08; }
+  .titulo p {
+    max-inline-size: 35ch;
+    font-size: clamp(1.1rem, 0.93rem + 0.43vw, 1.34rem);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    line-height: 1.45;
+  }
+  .contacto {
+    grid-area: contacto;
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    padding: 24px;
+    background: var(--papel);
+    color: var(--color-deep-dark-bg);
+  }
+  .contacto p { font-size: 0.98rem; font-weight: 500; }
+  .consulta {
+    justify-content: center;
+    gap: 10px;
+    min-block-size: 58px;
+    margin-block-start: 10px;
+    padding: 14px 10px;
+    background: #25d366;
+    color: #002425;
+    border-radius: 10px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  .consulta:hover { background: #5ce78f; }
+  .consulta:focus-visible { outline-color: var(--color-deep-dark-bg); }
+  .grafico {
+    grid-area: grafico;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 24px;
+    background: #006c5b;
+    color: var(--lima);
+  }
+  .grafico svg { width: 100%; height: 145px; }
+  .foto { grid-area: foto; position: relative; }
+  .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 53%; border-radius: inherit; }
+
+  .clases { grid-template-columns: repeat(3, 1fr); padding-block: var(--espacio); }
+  section { background: var(--panel); padding: 26px; }
+  .clases section { display: grid; align-content: start; gap: 0.7rem; }
+  .clases p { color: #fef8f4cf; }
+  h2 { color: var(--lima); font-size: clamp(1.25rem, 1rem + 0.55vw, 1.6rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.045em; }
+  .temas { padding-block-end: 12px; }
+  .temas h2, dt { color: #80e3d4; }
+  .temas h2 { font-size: clamp(1.5rem, 1rem + 1vw, 2rem); margin-block-end: 20px; }
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+    gap: 18px;
+    padding-block: 14px;
+    border-block-start: 1px solid #fef8f433;
+  }
+  dt { font-size: 1.14rem; font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; }
+  dd { color: #dbe9e5; }
+
+  @media (max-width: 1020px) {
+    .mosaico { grid-template-columns: 1fr 0.45fr 1fr; }
+    .titulo { padding: 24px; }
+    .grafico { padding: 10px; }
+    .contacto { padding: 18px; }
+    .consulta { font-size: 0.94rem; }
+  }
+  @media (max-width: 820px) {
+    .excel { --radio: 16px; --espacio: 9px; inline-size: min(89%, 600px); }
+    header img { width: 60px; height: 60px; }
+    .mosaico {
+      grid-template-areas: 'titulo titulo' 'contacto contacto' 'grafico foto';
+      grid-template-columns: 1fr 2fr;
+      grid-template-rows: auto auto 154px;
+    }
+    .titulo { padding: 22px; gap: 14px; }
+    .contacto { gap: 4px; }
+    .consulta { min-block-size: 54px; }
+    .grafico svg { height: 90px; }
+    .clases { grid-template-columns: 1fr; }
+    section { padding: 18px; }
+    .clases section { gap: 6px; }
+    .temas { padding-block-end: 6px; }
+    .temas h2 { margin-block-end: 14px; }
+  }
+  @media (max-width: 620px) {
+    dl > div { grid-template-columns: 1fr; gap: 5px; padding-block: 13px; }
+    dt { font-size: 1.055rem; }
+  }
+  @media (max-width: 420px) {
+    .contacto p { font-size: 0.92rem; }
+  }
+</style>

@@ -865,6 +865,13 @@ a.ca-materia:hover .ca-materia-ico,
 
 a.ca-materia:hover .ca-materia-accion svg { transform: translate(2px, -50%); }
 
+.ca-materia.ca-excel {
+  --ca-card-surface: var(--ca-dark);
+  --ca-card-acento: var(--ca-deep);
+  border: 0;
+}
+.ca-excel .ca-materia-titulo { text-shadow: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .ca-materia-accion,
   .ca-materia-accion svg { transition: none; }

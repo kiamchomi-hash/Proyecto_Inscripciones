@@ -59,7 +59,7 @@ export const LINK_LLMS = '</llms.txt>; rel="describedby"';
 /** Las páginas que tienen versión markdown propia. */
 const VERSION_MARKDOWN: RegExp[] = [
   /^\/carreras\/[^/]+$/,
-  /^\/clases-apoyo\/[^/]+$/,
+  /^\/clases-apoyo\/(?:[^/]+|computacion\/excel)$/,
   /^\/novedades\/articulo\/[^/]+$/,
   /^\/novedades\/\d+$/,
   /^\/(?:faq|contacto|calendario-academico|sobre-nosotros|teclab|clases-apoyo|test-vocacional)$/,
