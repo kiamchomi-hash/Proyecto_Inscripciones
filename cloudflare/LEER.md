@@ -1201,32 +1201,24 @@ carrera, en la preinscripción, en WhatsApp o en la oferta.
 cloudflare/migrations/0026_vocacional_ctas.sql --escribir` el 20/12/2026 y
 comprobada con un `SELECT` a `sqlite_master`.
 
-## A/B del formulario en el hero (21/12/2026)
+## A/B del formulario en el hero (cerrado el 30/12/2026)
 
-Las fichas de carrera de Siglo 21 y Teclab reparten 50/50 con la cookie
-`cau_hero_ab` (30 días): A conserva el hero actual y B muestra el formulario
-rápido en el hero. La variante se elige en el navegador; el HTML es el mismo.
+El experimento quedó cerrado: las fichas de Siglo 21 muestran de forma fija el
+formulario rápido en el hero de escritorio. En celular se conserva el recorrido
+que ya tenía cada ficha. Teclab mantiene su formulario rápido sin reparto.
 
-- `migrations/0027_hero_ab.sql` agrega `hero_ab (fecha, casa, variante, momento,
-  veces)`: agregados por día, nunca filas por visita ni datos del lead.
-- `lib/analytics.ts` manda `hero-ab` con `casa`, `variante` y `momento`
-  (`visto` también para A, que es el denominador; `envio` al enviar el
-  formulario rápido). `src/datos/hero-ab.ts` valida las listas cerradas, cobra
-  el cupo por IP (`hero-ab:<digest>`, 120 cada 600 s) y suma la fila del día.
-- `POST /api/alertas-analytics` lo cuenta sin aviso de Telegram.
-- `npm run leads` muestra la sección «A/B del formulario en el hero» con vistas,
-  envíos y tasa por casa y variante.
-- El resumen diario de Telegram (cron `digest`, 09:00, datos de ayer) suma un
-  mensaje «A/B del formulario en el hero» armado en
-  `src/operativa/digest-hero-ab.ts`: vistas, envíos y tasa por casa y variante.
-  Sin actividad no sale; si la tabla falla, el resto del resumen sale igual.
+Se retiraron la cookie, la asignación de variantes, el registro de eventos, el
+bloque del resumen diario de Telegram y la sección del informe `npm run leads`.
+La tabla `hero_ab` y su migración se conservan para no borrar los agregados
+históricos; siguen sujetos a la retención general de analítica. `src/datos/hero-ab.ts`
+queda sólo para lectura de esos datos.
 
 ## A/B del botón de precio de Teclab (27/12/2026)
 
 En las fichas de carreras Teclab activas, la cookie independiente
 `cau_precio_teclab_ab` asigna 50/50 durante 30 días. `control` mantiene el CTA
 actual y `destacado` cambia sólo su estilo; texto y destino siguen iguales.
-No modifica `cau_hero_ab`.
+No modifica ni comparte la prueba cerrada del formulario del hero.
 
 - `migrations/0028_precio_teclab_ab.sql` crea `precio_teclab_ab`, con agregados
   diarios por carrera, variante, evento y dispositivo: asignación, llegada al

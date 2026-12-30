@@ -116,7 +116,7 @@ Desde el 27/12/2026 y hasta que el usuario lo revoque, al pedir un análisis de
 Teclab ya está autorizada la lectura de sus métricas agregadas en la D1
 `cau-produccion` con la sesión existente de Wrangler de la máquina de trabajo.
 No volver a pedir confirmación para esos `SELECT` con `npm run db:d1` (por
-ejemplo, `hero_ab` filtrada por `casa = 'teclab'` y `teclab_embudo`).
+ejemplo, `teclab_embudo`).
 No incluye datos personales, registros individuales, escrituras, otras bases
 ni otras credenciales. No habilita tareas automáticas ni cambia permisos técnicos.
 

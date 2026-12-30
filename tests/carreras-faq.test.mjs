@@ -28,7 +28,7 @@ const dependencias = {
   '@/components/index/planes-teclab': cargarTypescript('components/index/planes-teclab.ts', {}),
   './descargar-plan': { default: vacio, __esModule: true },
   './formulario-rapido': {
-    default: ({ casa, heroAb }) => React.createElement('form', { 'data-rapida': casa, 'data-experimento': heroAb || undefined }),
+    default: ({ casa }) => React.createElement('form', { 'data-rapida': casa }),
     __esModule: true,
   },
   './precio-ficha-teclab': {
@@ -169,11 +169,12 @@ test('una ficha de Siglo 21 y un curso de Teclab no llevan precio y conservan la
   }
 });
 
-test('Teclab conserva las dos rápidas sin participar del A/B del hero de Siglo 21', () => {
+test('las fichas conservan el formulario rápido sin reparto A/B', () => {
   for (const [nivel, cantidad] of [['Teclab - Gestión', 2], ['Teclab - Tecnología', 2], [teclab.NIVEL_CURSO_TECLAB, 1], ['Grado', 1]]) {
     const html = renderToStaticMarkup(React.createElement(CareerDetail, { carrera: { ...carrera, nivel }, relacionadas: [] }));
     assert.equal(html.match(/data-rapida=/g)?.length, cantidad, nivel);
-    assert.equal(html.includes('data-experimento="true"'), nivel === 'Grado', nivel);
+    assert.equal(html.includes('data-experimento'), false, nivel);
+    assert.equal(html.includes('career-hero-copy--siglo21'), nivel === 'Grado', nivel);
     assert.match(html, /class="career-hero-form-panel"><form data-rapida=/);
   }
 });

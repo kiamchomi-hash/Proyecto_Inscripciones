@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import TurnstileWidget from '@/components/turnstile-widget';
 import { EMAIL_VALIDO, TELEFONO_VALIDO, type CasaId } from '@/components/formularios/casas';
-import { avisarConsultaEnviada, trackHeroAbEnvio, trackHeroAbVisto } from '@/lib/analytics';
+import { avisarConsultaEnviada } from '@/lib/analytics';
 import { useIdempotencia } from '@/components/formularios/idempotencia';
 
 /**
@@ -27,14 +27,11 @@ export default function FormularioRapido({
   casa,
   carrera,
   carreraId,
-  heroAb = false,
   desdePrecio,
 }: {
   casa: CasaId;
   carrera: string;
   carreraId: number;
-  /** Sólo el encabezado de Siglo 21 sigue en la prueba de ubicación. */
-  heroAb?: boolean;
   desdePrecio?: { telefono: string; residencia: string };
 }) {
   const idem = useIdempotencia();
@@ -90,7 +87,6 @@ export default function FormularioRapido({
       if (!respuesta.ok) throw new Error(String(respuesta.status));
       idem.limpiar();
       avisarConsultaEnviada();
-      if (heroAb) trackHeroAbEnvio(casa);
       setListo(true);
       setToken('');
       setValores({ nombre: '', apellido: '', email: '', telefono: '' });
@@ -103,18 +99,7 @@ export default function FormularioRapido({
     } finally {
       setEnviando(false);
     }
-  }, [casa, carrera, carreraId, enviando, heroAb, idem, listo, token, valores]);
-
-  // Sólo comparar visitas de escritorio. Contar también A (sin formulario)
-  // y a quien alcanza el ancho de escritorio después de abrir la ficha.
-  useEffect(() => {
-    if (!heroAb) return;
-    const escritorio = window.matchMedia('(min-width: 901px)');
-    const registrar = () => trackHeroAbVisto(casa);
-    if (escritorio.matches) registrar();
-    else escritorio.addEventListener('change', registrar, { once: true });
-    return () => escritorio.removeEventListener('change', registrar);
-  }, [casa, heroAb]);
+  }, [casa, carrera, carreraId, enviando, idem, listo, token, valores]);
 
   // Con el token en mano —lo trae el captcha recién montado— sale el envío.
   useEffect(() => {

@@ -490,7 +490,9 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
             )}
           </div>
 
-          <div className="career-hero-copy">
+          <div className={conMaterialTeclab
+            ? 'career-hero-copy'
+            : 'career-hero-copy career-hero-copy--siglo21'}>
             {/* En Teclab el prefijo va dentro del H1: "Seguros" a secas no dice
                 que es una tecnicatura, y es lo que la gente busca. Se ve igual
                 que el kicker de las demas fichas. */}
@@ -524,7 +526,6 @@ export default function CareerDetail({ carrera, relacionadas, equivalente = null
                 casa={conMaterialTeclab ? 'teclab' : 'siglo21'}
                 carrera={carrera.nombre}
                 carreraId={carrera.id}
-                heroAb={!conMaterialTeclab}
               />
             </div>
             <div
