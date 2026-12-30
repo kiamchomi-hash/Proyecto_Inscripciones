@@ -73,6 +73,12 @@ directamente en el chat, en escritorio y celular. No alcanza con revisarlas
 internamente, describir el resultado ni dejar sólo enlaces para abrirlas. No
 esperar a que el usuario las pida.
 
+Si el navegador integrado no se conecta o no logra capturar la página, hacer
+la verificación con Playwright en modo sin interfaz sobre el build local
+(`npm --prefix cloudflare run preview`). Comprobar que cargaron las imágenes
+y mostrar las capturas de escritorio y celular en el chat. Si el usuario pidió
+abrir la vista interactiva, avisar si sigue pendiente: una captura no la reemplaza.
+
 ### Los HTML generados son vistas, no fuentes
 
 Decidido el 17/11/2026, después de leer el artículo de Thariq Shihipar sobre
@@ -354,15 +360,24 @@ se prueban las áreas afectadas; el control integral queda para cambios amplios.
 GitHub verifica el código de la raíz y el contrato del publicador, no el `check`
 completo de Cloudflare.
 
-**El índice de git puede tener trabajo de otra sesión (11/11/2026):** cuando
-dos sesiones editan el repo a la vez, una puede dejar archivos en *staging* y
-el commit de la otra se los lleva: `git commit` toma todo lo que está en el
-índice, no sólo lo que esa sesión agregó. Antes de commitear hay que mirar
-`git diff --cached` y confirmar que están sólo los archivos propios; si hay
-trabajo ajeno, se saca del índice con `git restore --staged <archivo>` y queda
-en el árbol de trabajo. Pasó con un commit de accesibilidad que se llevó las
-versiones markdown de otra sesión; el trabajo no se perdió (quedó publicado y
-el otro proceso siguió encima), pero salió del commit que le tocaba.
+**Cómo interpretar las pruebas:** comprobar el código de salida del comando
+completo y el resumen final de la suite. Si falla, identificar el paso y el
+caso que fallaron. En `tests/deploy.test.mjs` hay pruebas que provocan errores
+como `Missing: is-number@7.0.0 from lock file` en un proyecto temporal para
+comprobar que no se publique. Si ese caso pasó, no modificar el lock del sitio
+por ese mensaje. Una corrida interrumpida no cuenta como aprobada.
+
+**Publicar sólo el trabajo de la tarea:** revisar `git status`, `git diff`,
+`git diff --cached` y los commits locales pendientes de push. Seleccionar
+archivos propios por ruta y, si hay ediciones compartidas, sólo los fragmentos
+propios. No descartar ni sacar del índice cambios de otra sesión.
+
+Si hay trabajo paralelo, verificar una copia aislada de `HEAD` con la selección
+aplicada, sin esperar a que el resto del árbol esté limpio. El publicador guiado
+ya verifica esa copia. Si se usa un índice temporal, limitar `GIT_INDEX_FILE`
+a los comandos Git que lo necesitan: si llega a `npm run check`, interfiere con
+los repositorios temporales de las pruebas. Antes del push, confirmar que el
+árbol del commit coincide con el verificado y que no viajan commits ajenos.
 
 ### Las piezas gráficas de Siglo 21 van con el material oficial
 
