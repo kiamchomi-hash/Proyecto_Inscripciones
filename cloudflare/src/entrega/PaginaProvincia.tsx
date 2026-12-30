@@ -2,6 +2,7 @@
 
 import type { Articulo } from '../datos/novedades';
 import ImagenResponsiva from '@/components/imagenes/imagen-responsiva';
+import { clasePortada } from '@/components/novedades/portada';
 import FormularioProvincia from './FormularioProvincia';
 import type { ConfigTurnstile } from './turnstile-contexto';
 
@@ -55,7 +56,7 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
         <main className="prov-main">
           {novedad.imagen_url && (
             <div className="relative aspect-[3/1] overflow-hidden rounded-xl mb-6">
-              <ImagenResponsiva ruta={novedad.imagen_url} alt="" fill className="object-cover" sizes="(max-width: 960px) 100vw, 800px" />
+              <ImagenResponsiva ruta={novedad.imagen_url} alt={`Provincia de ${provincia}`} fill className={clasePortada(novedad.imagen_url)} sizes="(max-width: 960px) 100vw, 800px" />
             </div>
           )}
           {intro && (
