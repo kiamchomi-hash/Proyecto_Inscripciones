@@ -1,6 +1,7 @@
 'use client';
 
 import type { Articulo } from '../datos/novedades';
+import ImagenResponsiva from '@/components/imagenes/imagen-responsiva';
 import FormularioProvincia from './FormularioProvincia';
 import type { ConfigTurnstile } from './turnstile-contexto';
 
@@ -14,7 +15,7 @@ function slugSeccion(i: number) {
 }
 
 export default function PaginaProvincia({ novedad, provincia, intro, secciones, turnstile }: {
-  novedad: Pick<Articulo, 'titulo' | 'extracto' | 'slug'>;
+  novedad: Pick<Articulo, 'titulo' | 'extracto' | 'slug' | 'imagen_url'>;
   provincia: string;
   intro: string;
   secciones: SeccionProvincia[];
@@ -52,6 +53,11 @@ export default function PaginaProvincia({ novedad, provincia, intro, secciones, 
         </aside>
 
         <main className="prov-main">
+          {novedad.imagen_url && (
+            <div className="relative aspect-[3/1] overflow-hidden rounded-xl mb-6">
+              <ImagenResponsiva ruta={novedad.imagen_url} alt="" fill className="object-cover" sizes="(max-width: 960px) 100vw, 800px" />
+            </div>
+          )}
           {intro && (
             <div className="prov-intro prov-prose" dangerouslySetInnerHTML={{ __html: intro }} />
           )}

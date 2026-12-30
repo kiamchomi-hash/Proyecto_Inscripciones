@@ -13,16 +13,17 @@ export default function PaginaArticulo({ novedad, contenido }: {
   const shareUrl = `https://www.siglo21sur.com/novedades/articulo/${novedad.slug}`;
   const shareText = encodeURIComponent(novedad.titulo);
   const shareUrlEncoded = encodeURIComponent(shareUrl);
+  const esGuia = novedad.slug === 'tecnicaturas-pregrado-dos-tres-anos';
   const fecha = new Date(novedad.fecha + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
-    <main className="max-w-3xl mx-auto px-5 sm:px-8 pt-6 pb-28 sm:pb-16">
+    <main className={`${esGuia ? 'guia-tecnicaturas' : 'max-w-3xl'} mx-auto px-5 sm:px-8 pt-6 pb-28 sm:pb-16`}>
       <Link href="/novedades/1" className="inline-flex items-center gap-2 text-sm font-semibold mb-6 transition-colors" style={{ color: 'var(--color-highlight)' }}>
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" /></svg>
         Volver a novedades
       </Link>
       <article className="rounded-2xl overflow-hidden" style={{ background: 'var(--color-card-bg)', border: '1px solid rgba(0,199,177,0.1)' }}>
         {novedad.imagen_url && <div className="relative w-full h-[240px] sm:h-[360px] overflow-hidden">
-          <ImagenResponsiva ruta={novedad.imagen_url} alt={novedad.titulo} fill className="object-cover" sizes="(max-width: 768px) 100vw, 720px" priority />
+          <ImagenResponsiva ruta={novedad.imagen_url} alt={novedad.titulo} fill className="object-cover" sizes={esGuia ? '(max-width: 1120px) 100vw, 1068px' : '(max-width: 768px) 100vw, 720px'} priority />
         </div>}
         <div className="p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3 mb-4">

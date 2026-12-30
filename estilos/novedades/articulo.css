@@ -664,6 +664,21 @@
   }
 }
 
+@media (min-width: 768px) {
+  .guia-tecnicaturas { max-width: 1120px; }
+  .guia-tecnicaturas h1 { font-size: clamp(25px, 2.5vw, 32px); text-wrap: balance; }
+  .guia-tecnicaturas .art,
+  .guia-tecnicaturas .art td { font-size: 16px; }
+  .guia-tecnicaturas .art p { text-wrap: pretty; }
+  .guia-tecnicaturas .art > p:first-child { font-size: 17px; }
+  .guia-tecnicaturas .art h2 { font-size: 23px; text-wrap: balance; }
+  .guia-tecnicaturas .art h3 { font-size: 19px; }
+  .guia-tecnicaturas .art th { font-size: 13px; }
+  .guia-tecnicaturas .art td:first-child { width: 46%; }
+  .guia-tecnicaturas article > div:first-child { height: clamp(300px, 31vw, 400px); }
+  .guia-tecnicaturas article > div:first-child img { object-position: 50% 35%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .art a,
   .art ul.art-tarjetas > li {
