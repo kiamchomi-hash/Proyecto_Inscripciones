@@ -105,10 +105,15 @@ export default function FormularioRapido({
     }
   }, [casa, carrera, carreraId, enviando, heroAb, idem, listo, token, valores]);
 
-  // Una impresión por ficha vista: en la variante A el panel está oculto por
-  // CSS pero este efecto corre igual, porque hace falta el denominador.
+  // Sólo comparar visitas de escritorio. Contar también A (sin formulario)
+  // y a quien alcanza el ancho de escritorio después de abrir la ficha.
   useEffect(() => {
-    if (heroAb) trackHeroAbVisto(casa);
+    if (!heroAb) return;
+    const escritorio = window.matchMedia('(min-width: 901px)');
+    const registrar = () => trackHeroAbVisto(casa);
+    if (escritorio.matches) registrar();
+    else escritorio.addEventListener('change', registrar, { once: true });
+    return () => escritorio.removeEventListener('change', registrar);
   }, [casa, heroAb]);
 
   // Con el token en mano —lo trae el captcha recién montado— sale el envío.
@@ -144,7 +149,11 @@ export default function FormularioRapido({
         <div className="resumen-rapida" id={tituloId}>
           <strong>{carrera}</strong><span>{desdePrecio.residencia}</span>
         </div>
-      ) : <p className="career-form-rapido-titulo" id={tituloId}>Inscripción rápida</p>}
+      ) : (
+        <p className="career-form-rapido-titulo" id={tituloId}>
+          {casa === 'siglo21' ? 'Preinscripción rápida' : 'Inscripción rápida'}
+        </p>
+      )}
       <form aria-labelledby={tituloId} onSubmit={alEnviar} noValidate className={listo ? 'career-form-rapido-form--oculto' : undefined} inert={listo} aria-hidden={listo || undefined}>
         <div className="career-form-rapido-fila">
           <label>

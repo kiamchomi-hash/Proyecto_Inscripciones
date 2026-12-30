@@ -210,35 +210,28 @@
 /* Test A/B del formulario en el hero de Siglo 21. El HTML es el mismo para las dos
    variantes (el borde cachea la ficha): el script del <head> deja
    data-hero-ab="a|b" en <html> antes de pintar y acá se muestra u oculta.
-   En móvil y tablet va debajo del texto; desde 901px ocupa la derecha. */
+   Sólo participa escritorio, desde 901px, igual que la portada de Teclab. */
 .career-hero-form-panel {
   display: none;
-}
-
-html[data-hero-ab="b"] .career-hero-form-panel {
-  display: block;
-  width: 100%;
-  max-width: 30rem;
-  margin-top: 1.5rem;
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido {
   position: relative;
   margin-top: 0;
-  padding: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 1rem;
-  background: #061716;
-  box-shadow: 0 20px 46px rgba(0, 0, 0, .38);
+  padding: calc(clamp(1rem, 1.8vw, 1.5rem) - 1px);
+  border: 1px solid #fff;
+  border-radius: 1.25rem;
+  background: linear-gradient(148deg, #006c5b, #03483e 52%, #071d1b);
   color: #f4f8f7;
   font-family: var(--font-inter), "Inter", sans-serif;
-  backdrop-filter: blur(10px);
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido-titulo {
-  margin: 0 0 1rem;
+  margin: 0 0 1.1rem;
   color: #fff;
-  font-size: 1.05rem;
+  text-align: center;
+  font-size: max(21px, 1.35rem);
+  letter-spacing: -.035em;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -268,8 +261,8 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido label {
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido label > span {
-  color: rgba(244, 248, 247, .8);
-  font-size: .75rem;
+  color: #f0f0f6;
+  font-size: max(14px, .8rem);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -277,14 +270,16 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido label > span 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 2.75rem;
+  min-width: 0;
+  min-height: max(48px, 2.75rem);
   padding: .55rem .7rem;
-  border: 1px solid rgba(255, 255, 255, .26);
-  border-radius: .5rem;
-  background: rgba(255, 255, 255, .06);
-  color: #fff;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  background: #f0f0f6;
+  color: var(--career-ink);
+  color-scheme: light;
   font-family: inherit;
-  font-size: .82rem;
+  font-size: max(16px, 1rem);
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido input:focus-visible {
@@ -294,16 +289,22 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido input:focus-v
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido button {
-  min-height: 2.75rem;
+  min-height: max(50px, 2.85rem);
+  margin-top: .2rem;
   border: 0;
   border-radius: 999px;
-  background: var(--career-accent);
+  background: linear-gradient(110deg, var(--career-accent-bright), var(--career-accent));
   color: var(--career-ink);
   font-family: inherit;
-  font-size: .82rem;
+  font-size: max(16px, 1rem);
   font-weight: 700;
   cursor: pointer;
   transition: filter .2s;
+}
+
+html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido button:hover {
@@ -346,29 +347,33 @@ html[data-hero-ab="b"] .career-hero-form-panel .career-form-rapido-confirmacion 
 
 @media (min-width: 901px) {
   html[data-hero-ab="b"] .career-hero-copy {
-    position: relative;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 360px);
+    column-gap: clamp(24px, 3vw, 48px);
+    align-items: start;
     width: 100%;
     max-width: none;
-    min-height: 24rem;
-    padding-right: clamp(350px, 30vw, 400px);
+  }
+
+  html[data-hero-ab="b"] .career-hero-copy > :not(.career-hero-form-panel) {
+    grid-column: 1;
+    min-width: 0;
   }
 
   html[data-hero-ab="b"] .career-hero-copy > .career-hero-actions {
-    margin-top: auto;
+    align-self: end;
     padding-top: 2rem;
   }
 
   html[data-hero-ab="b"] .career-hero-form-panel {
-    position: absolute;
-    top: auto;
-    right: 0;
-    bottom: 0;
-    width: clamp(320px, 28vw, 360px);
-    max-width: none;
-    margin-top: 0;
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+  }
+
+  html[data-hero-ab="b"] .career-hero-copy:has(> .career-kicker) > .career-hero-form-panel {
+    grid-row-end: span 4;
   }
 }
 
