@@ -126,6 +126,8 @@ No son tareas del CAU ni de Teclab o Siglo 21. Quedan acá porque es en este pro
 
 Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 
+- **Verificar y comunicar la cocreación de Logística de Teclab con FedEx** (descartada el 29/12/2026 a pedido del usuario): no está autorizado el uso del logo de FedEx.
+
 - **Folletos con CTA y lista de carreras para Siglo 21** (51, 41b; descartada el 03/12/2026): piden usar sólo el material oficial, así que no se arman piezas con oferta propia. La de Teclab (8 y 9) sigue vigente, y de Siglo 21 sólo queda la versión de WhatsApp con lo que publica la universidad.
 
 - **Relevar la financiación de Siglo 21 con una preinscripción propia** (26, 37; descartada el 24/11/2026): de Siglo 21 se encarga otra persona, así que no se relevan cuotas, tarjetas ni medios de pago desde acá. La financiación se maneja por WhatsApp.
