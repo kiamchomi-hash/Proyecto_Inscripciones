@@ -144,6 +144,10 @@ Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 
 - **Mirar las fichas de `siglo21online.com.ar` para sumar ideas a las páginas de carreras** (6.3; descartada el 22/11/2026 a pedido del usuario): se retira sin incorporar ideas de ese sitio a las fichas. No confundir con la revisión de las fichas de Teclab contra `siglo21online.com.ar/teclab` (pendiente 11), cerrada el 21/11/2026 con el diferimiento del CSS del formulario.
 
+## Cerradas el 01/01/2027
+
+- **Lectura integral del Reglamento Institucional 2026 de Siglo 21**: 14 capítulos, 52 apartados, tres diagramas y nueve PDF (118 páginas). [Guía de consulta, fuentes y puntos a confirmar](referencias/2027-01-01-reglamento-siglo21.md).
+
 ## Cerradas el 30/12/2026
 
 - **Preinscripción rápida de Siglo 21 y cierre de la prueba A/B**: se publicó el formulario corto en las fichas de escritorio (`a35ca57`) y se dejó fijo el 30/12 (`66ebee2`, workflow `52856139966`). Se verificó en Martillero. La prueba de precio de Teclab sigue aparte.
