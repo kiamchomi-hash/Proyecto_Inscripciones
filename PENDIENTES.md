@@ -37,8 +37,6 @@ Sin pendientes de alta.
 
 - **Retomar el video de Teclab (reel de carreras)** (28/11/2026): la variante B quedó aprobada el 26/11/2026 y el render final está en `contenidos/teclab/en-curso/2026-11-24-reels-carreras-teclab/final-B-1080x1920.mp4` (1080×1920, 30 fps, 30 s). No se movió a `aprobados/` ni hay registro de que se haya publicado en `teclab.villalugano`. Las decisiones, los descartes y el comando de render están en el `proceso.md` de esa carpeta.
 
-- **Ampliar la sección de Excel en las clases de apoyo de Computación** (19/11/2026): sumar funciones lógicas (`Y`, `O`, `SI`, `SI` con `Y` y con `O`) y búsquedas (`BUSCARV`, `INDICE`, `COINCIDIR` e `INDICE` con `COINCIDIR`). Falta retomar el diseño y decidirlo antes de implementar; la vista previa temporal se canceló.
-
 - **Continuar la revisión estética del sitio** (19/11/2026): revisar la portada, la página de cada carrera y los modales de Teclab en escritorio y celular.
 
 - **Modificar la parte del modal del precio** (22/11/2026): pendiente de relevamiento; todavía no se enumeró qué cambiar. El 24/11/2026 se sacó el precio de Siglo 21 de los modales (botón «Ver precios», panel y slide): Teclab sigue como estaba.
@@ -99,7 +97,7 @@ Sin pendientes de alta.
 
 47. **Dar imágenes a todas las carreras de Siglo 21** (46b).
 
-- **Cargar las otras carreras del bloque 4 cuando Teclab las publique** (1.5 y 40; bajada de Altísima a Baja el 20/11/2026 y movida a la última posición de Baja el 20/11/2026): Diseño y Desarrollo de IA y Comunicación Digital. Al 31/10/2026 no estaban publicadas; usar el material de la presentación (`Descargas/Nuevas carreras Teclab Bloque 4 -.pptx`, 65 diapositivas). Gestión de IA y Transformación Digital se publicó el 16/11/2026 y cotizó el 18/11/2026. Absorbe «Empezar a revisar nuevas carreras de Teclab» (39). Sigue al final de la cola activa, a la espera de que Teclab las publique.
+- **Cargar Comunicación Digital cuando Teclab la publique** (1.5 y 40, bloque 4). Sigue aplazada. Material: `Descargas/Nuevas carreras Teclab Bloque 4 -.pptx`. Diseño y Desarrollo de IA ya se cargó el 20/11/2026 (id 251).
 
 - **Migrar las carreras de Teclab a un dominio propio** (pendiente 10; bajada al fondo el 28/11/2026 a pedido del usuario, que no tiene apuro). El plan está en [`docs/plans/2026-11-20-migracion-teclab-dominio-propio.md`](docs/plans/2026-11-20-migracion-teclab-dominio-propio.md). Se hace de a una carrera por deploy, con 301 desde `siglo21sur.com`, canónicas y sitemap por host, sin tocar Siglo 21 ni las páginas `/teclab`, `/teclab/inscripcion` y `/teclab/test-vocacional`. El plan asume `teclab-lugano.com`: hay que confirmar el nombre antes de empezar. La Tarea 5 (compra del dominio, zona en Cloudflare, token y Turnstile) requiere autorización explícita y pasos del usuario. No se retoma hasta que el usuario lo pida.
 
@@ -145,6 +143,14 @@ Se dejan anotadas para que no vuelvan a aparecer como pendientes.
 - **Dar imágenes a las carreras de Identidad Argentina** (46c).
 
 - **Mirar las fichas de `siglo21online.com.ar` para sumar ideas a las páginas de carreras** (6.3; descartada el 22/11/2026 a pedido del usuario): se retira sin incorporar ideas de ese sitio a las fichas. No confundir con la revisión de las fichas de Teclab contra `siglo21online.com.ar/teclab` (pendiente 11), cerrada el 21/11/2026 con el diferimiento del CSS del formulario.
+
+## Cerradas el 30/12/2026
+
+- **Preinscripción rápida de Siglo 21 y cierre de la prueba A/B**: se publicó el formulario corto en las fichas de escritorio (`a35ca57`) y se dejó fijo el 30/12 (`66ebee2`, workflow `52856139966`). Se verificó en Martillero. La prueba de precio de Teclab sigue aparte.
+
+## Cerradas el 29/12/2026
+
+- **Ampliar el temario de Excel de Computación**: la página de clases presenciales de Excel incluye `SI`, `Y`, `O`, `SI` con `Y` y con `O`, `BUSCARV`, `ÍNDICE` y `COINCIDIR` (`8d94d65`, `lib/clases-excel.ts`).
 
 ## Cerradas el 03/12/2026
 
