@@ -32,12 +32,14 @@ test('Diseño y Desarrollo de IA: área, categoría, portada, sin resolución ni
   assert.ok(existsSync(`public${portada}`));
 });
 
-test('el precio de Fintech queda pendiente y el de Diseño y Desarrollo de IA ya se publica', () => {
+test('Fintech y Diseño y Desarrollo de IA admiten cotización cuando están abiertas', () => {
   assert.equal(precioPendiente({ ...ia, activa: true }), false);
   assert.equal(carreraConPrecio({ ...ia, activa: true }), true);
   const fila = { ...negocios, activa: true };
-  assert.equal(precioPendiente(fila), true);
-  assert.equal(carreraConPrecio(fila), false);
+  assert.equal(precioPendiente(fila), false);
+  assert.equal(carreraConPrecio(fila), true);
+  assert.equal(carreraConPrecio({ ...fila, proximamente: true }), false);
+  assert.equal(carreraConPrecio({ ...fila, activa: false }), false);
   assert.equal(precioPendiente({ nombre: 'Tecnicatura Superior en Programación' }), false);
 });
 

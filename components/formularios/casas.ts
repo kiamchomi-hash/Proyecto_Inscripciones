@@ -440,9 +440,7 @@ export function validarPayloadPrecio(
  */
 // Carreras abiertas cuyo precio todavía no publica la casa. No se inventa un
 // número: se muestra «Precio pendiente» y se mantiene la consulta por WhatsApp.
-const PRECIOS_PENDIENTES = new Set([
-  'Tecnicatura Superior en Administración de Negocios Digitales Financieros',
-]);
+const PRECIOS_PENDIENTES = new Set<string>();
 
 export const precioPendiente = (carrera: { nombre: string }): boolean => PRECIOS_PENDIENTES.has(carrera.nombre);
 
